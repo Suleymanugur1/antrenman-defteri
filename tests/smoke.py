@@ -54,7 +54,9 @@ async def run(width):
         await pg.wait_for_timeout(300)
         assert await pg.locator('#p-out .day').count() == 7, 'haftalık program 7 gün değil'
         await shot('02-program')
+        await pg.evaluate("document.querySelector('#p-form').open=true")
         for g in ['yag','tenis','kondisyon','guc','kemik','denge']:
+            await pg.evaluate("document.querySelector('#p-form').open=true")
             await pg.select_option('#p-goal', g); await pg.select_option('#p-run', '4')
             assert len(await pg.inner_text('#p-gdesc')) > 20, 'hedef açıklaması yok'
             await pg.click('#p-make'); await pg.wait_for_timeout(300)
@@ -62,12 +64,14 @@ async def run(width):
             txt = await pg.inner_text('#p-out')
             print(g, 'sert koşu:', txt.count('eşik ya da aralıklı'))
             assert await pg.locator('#p-out .day').count() == 7, g
+        await pg.evaluate("document.querySelector('#p-form').open=true")
         await pg.select_option('#p-goal', 'yag'); await pg.click('#p-extra [data-g="kas"]'); await pg.click('#p-extra [data-g="tenis"]')
         print('dbg', await pg.eval_on_selector('#p-goal','e=>e.value'), await pg.eval_on_selector_all('#p-extra .pri','l=>l.map(x=>x.dataset.g)'))
         await pg.click('#p-make'); await pg.wait_for_timeout(300)
         if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
-        hd = await pg.inner_text('#p-out h2'); print('çoklu:', hd, errs); assert '+' in hd
+        hd = await pg.inner_text('#p-top'); print('çoklu:', hd, errs); assert '+' in hd
         await shot('02b-coklu')
+        await pg.evaluate("document.querySelector('#p-form').open=true")
         await pg.click('#p-extra [data-g="kas"]'); await pg.click('#p-extra [data-g="tenis"]')
         await pg.select_option('#p-goal', 'saglik'); await pg.select_option('#p-run', '0'); await pg.click('#p-make'); await pg.wait_for_timeout(300)
         if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)

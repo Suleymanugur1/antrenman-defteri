@@ -127,7 +127,8 @@ details ol,details ul{padding-left:20px;margin:0 0 12px}details li{margin:4px 0;
 </style>
 <section id="v-program" class="wrap hidden">
   <div class="mu">Bölüm 34'teki soru sırasıyla</div><h1>Haftalık program</h1>
-  <div class="card">
+  <div id="p-top"></div>
+  <details class="card" id="p-form" style="padding:0 14px 14px"><summary id="p-fsum">Programı kur</summary>
     <label class="f">1. Ana hedef (Tablo 34.1)
       <select id="p-goal">
         <option value="saglik">Sağlık ve genel kondisyon</option>
@@ -155,7 +156,7 @@ details ol,details ul{padding-left:20px;margin:0 0 12px}details li{margin:4px 0;
     </div>
     <p class="mu sm" style="margin:8px 0 0">Egzersizler blok boyunca sabit kalır; son hafta hafif hafta ve test haftasıdır. <span class="ev">M-B; hafifletme M-D</span></p>
     <div class="row" style="margin-top:12px"><button class="pri" id="p-make">Programı kur</button></div>
-  </div>
+  </details>
   <div id="p-out"></div>
   <div class="card"><h3>Bu hafta yapılan: kas grubu başına kesirli set</h3>
     <p class="mu sm" style="margin:4px 0 8px">Ana kas 1 set, sinerjist yarım set sayılır (Ek A'daki sinerjist sütunundan). Kırmızı çizgi 10 set (başlangıç), çubuk sonu 20 set. <span class="ev">M-A / M-B</span></p>
@@ -819,20 +820,24 @@ function renderProgramForm(){setTimeout(()=>{gdesc();extraBtns()},0);if(S.progra
   dayBtns($('#p-salon'),pSal);dayBtns($('#p-tenis'),pTen);
 }
 function renderProgram(){
-  const P=S.program,o=$('#p-out');if(!P){o.innerHTML='';return}
+  const P=S.program,o=$('#p-out');const pf=$('#p-form'),pt=$('#p-top');
+  if(pf){if(!P){pf.open=true;$('#p-fsum').textContent='Programı kur'}else{if(!pf.dataset.touched)pf.open=false;$('#p-fsum').textContent='Hedefi ya da günleri değiştir, yeni blok başlat'}}
+  if(pt){const bw0=P&&blockWeek();pt.innerHTML=P?`<div class="card" style="border-left:4px solid var(--ac)"><div class="mu sm">Şu anki blok</div><b style="font-size:18px">${esc(GOALT[P.goal])}${(P.extra||[]).length?' + '+P.extra.map(g=>esc(GOALT[g])).join(' + '):''}</b><p class="sm" style="margin:4px 0 0">Blok ${P.blockNo||1}${bw0?` · hafta ${Math.min(bw0.k,bw0.L)}/${bw0.L}`:''} · ${esc(P.model)} · başlangıç ${esc((P.blockStart||P.made||'').split('-').reverse().join('.'))}</p><p class="mu sm" style="margin:4px 0 0">Haftanın planı aşağıda. Bugünkü seans Bugün ekranında.</p></div>`:''}
+  if(!P){o.innerHTML='';return}
   const bw=blockWeek();
-  o.innerHTML=`<h2>${esc(GOALT[P.goal])}${(P.extra||[]).length?' + '+P.extra.map(g=>esc(GOALT[g])).join(' + '):''} · ${esc(P.model)}</h2>${bw?`<p class="sm" style="margin:0 0 6px"><span class="tag ac">Blok ${P.blockNo||1} · hafta ${Math.min(bw.k,bw.L)}/${bw.L}</span></p>`:''}<p class="mu sm" style="margin-top:-4px">Egzersizleri 6–8 hafta sabit tut; blok sonunda ilk üç soruyu yeniden sor. <span class="ev">M-B</span></p>
+  o.innerHTML=`<h2>Bu haftanın planı</h2><p class="mu sm" style="margin-top:-4px">Egzersizleri 6–8 hafta sabit tut; blok sonunda ilk üç soruyu yeniden sor. <span class="ev">M-B</span></p>
   ${P.warn.map(w=>`<div class="warn">${w}</div>`).join('')}${P.ok.map(w=>`<div class="okm">${w}</div>`).join('')}
   <div class="week">${P.week.map((d,i)=>`<div class="day"><div class="dn">${DN[i]}<small>${i===wd(new Date())?'bugün':''}</small></div><div>${d.items.length?d.items.map(it=>`<div style="margin-bottom:6px"><div class="chips"><span class="tag ${it.kind==='tenis'||it.hard?'ac':''}">${esc(it.label)}</span></div>${it.ex?`<ul class="dose">${it.ex.map((x,xi)=>`<li><button class="exn" data-info="${esc(x.grp+'|'+x.name)}">${esc(x.name)}</button> <span class="mu">· ${esc(x.dose)}</span> <button class="ped" data-ed="${i}|${d.items.indexOf(it)}|${xi}" aria-label="Düzenle">düzenle</button></li>`).join('')}</ul>`:`<div class="mu sm" style="margin-top:4px">${esc(it.note||'')}</div>`}</div>`).join(''):'<span class="mu">Dinlenme</span>'}</div></div>`).join('')}</div>
   <div class="card"><h3>Haftalık kesirli set (plan)</h3><div style="margin-top:8px">${GROUPS.map(g=>`<div class="bar"><span>${esc(g.replace(' ve skapula','').replace(' ve kavrama',''))}</span><span class="tr"><span class="fl" style="width:${Math.min(100,P.vol[g]/20*100)}%"></span><span class="mk" style="left:50%"></span></span><span class="v">${fmt(P.vol[g])}</span></div>`).join('')}</div>
   <p class="mu sm">Doz Ek F Tablo F.7'den. Tükeniş yalnız son sette ve tek eklemli harekette. İlerleme 3–4 hafta durursa kas başına 2–4 set ekle. <span class="ev">M-C</span></p></div>`;
 }
+$('#p-form').addEventListener('toggle',e=>{e.target.dataset.touched=1});
 $('#p-make').onclick=async()=>{
   if(!pSal.size&&!pTen.size){toast('En az bir gün seç.');return}
   if(S.program&&S.program.edited&&!$('#p-make').dataset.ok){modal(`<h3>Program yeniden kurulsun mu?</h3><p class="mu sm">Elle yaptığın hareket ve set değişiklikleri silinir; yeni blok başlar.</p><div class="row"><button class="pri" id="m-y">Yeniden kur</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=()=>{close();$('#p-make').dataset.ok=1;$('#p-make').click();delete $('#p-make').dataset.ok}});return}
   const P=makeProgram($('#p-goal').value,[...pSal],[...pTen].sort(),+$('#p-run').value,$('#p-lvl').value,[...pExt]);
   P.blockLen=+$('#p-blk').value;P.blockNo=(S.program?.blockNo||0)+1;
-  S.program=P;renderProgram();renderToday();$('#p-out').scrollIntoView({behavior:'smooth'});await save('program',P);
+  S.program=P;const pf=$('#p-form');pf.open=false;delete pf.dataset.touched;renderProgram();renderToday();$('#p-top').scrollIntoView({behavior:'smooth'});await save('program',P);
 };
 
 /* ---------- PROFİL ---------- */

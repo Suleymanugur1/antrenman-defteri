@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — Program sekmesinin en üstünde şu anki blok (hedef, hafta, başlangıç); kurulum formu kapalı durur
 - 2026-12-08 — Programda ana hedefin yanına en çok 2 ek hedef: ana hedef ilerler, ekler koruma dozunda tutulur (kitap B14); çatışmalarda uyarı (B7)
 - 2026-12-08 — Yeni hedefler: sıçrama ve sprint gücü, kemik sağlığı, denge ve düşme önleme
 - 2026-12-08 — Yeni program hedefleri: yağ kaybı (kası koruyarak), tenis performansı, kondisyon ve VO2max; seçilen hedefin ne yaptığı altında yazar
