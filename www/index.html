@@ -621,7 +621,7 @@ function quick(type){
     c.querySelector('#q-c').onclick=close;
     const qk=c.querySelector('#q-k'),qm=c.querySelector('#q-m');if(qm)qk.onchange=()=>qm.classList.toggle('hidden',qk.value!=='Maç');
     c.querySelector('#q-s').onclick=async()=>{const v=k=>c.querySelector(k)?.value||'';
-      const s={type,date:v('#q-d')||today(),t:new Date().toTimeString().slice(0,5),title:(ten?'Tenis · ':'Koşu · ')+v('#q-k'),kind:v('#q-k'),dk:num(v('#q-dk')),hiz:num(v('#q-h')),egim:num(v('#q-e')),nabiz:num(v('#q-n')),rpe:num(v('#q-r'))};
+      const s={type,date:v('#q-d')||today(),t:new Date().toTimeString().slice(0,5),title:(ten?'Tenis · ':'Koşu · ')+v('#q-k'),kind:v('#q-k'),dk:num(v('#q-dk')),hiz:num(v('#q-h')),egim:num(v('#q-e')),nabiz:num(v('#q-n')),rpe:num(v('#q-r')),dkFromUser:num(v('#q-dk'))?1:undefined};
       if(ten&&s.kind==='Maç')Object.assign(s,{rakip:v('#q-rk'),skor:v('#q-sk'),sonuc:v('#q-so'),tc:v('#q-tc'),ilkServis:num(v('#q-is')),ciftHata:num(v('#q-ch')),not:v('#q-not')});
       const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();await save(id,s)}});
 }
@@ -1043,6 +1043,50 @@ function restore(file){const r=new FileReader();r.onload=async()=>{try{const o=J
       if(col){for(const k of['program','daily','weights','profile','habits','hlog'])if(S[k])await save(k,S[k]);for(const [id,s] of Object.entries(S.sessions||{}))await save(id,s)}else lsSet();toast('Yedek yüklendi.')}})}catch(e){toast('Bu dosya bir Antrenman Defteri yedeği değil.')}};r.readAsText(file)}
 
 
+
+/* ---------- Health Connect'ten (Garmin Connect vb.) okuma; yalnız APK ---------- */
+const HCP=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.HealthConnect;
+const HC_READ=['Steps','Weight','BodyFat','RestingHeartRate','SleepSession','ExerciseSession','Distance'];
+const HC_EX={56:'kosu',57:'kosu',76:'tenis'}; // androidx: RUNNING, RUNNING_TREADMILL, TENNIS
+const dloc=t=>ymd(new Date(t));
+async function hcReadAll(type,from){const P=HCP();let out=[],tok;for(let i=0;i<20;i++){const r=await P.readRecords({type,timeRangeFilter:{type:'between',startTime:from,endTime:new Date()},pageSize:500,pageToken:tok,failSafe:{mode:'inProcess'}});out=out.concat(r.records||[]);tok=r.pageToken;if(!tok)break}return out}
+async function hcConnect(){
+  const P=HCP();if(!NATIVE()||!P){toast('Bu özellik yalnız Android uygulamasında var.');return}
+  try{const a=await P.checkAvailability();if(a.availability!=='Available'){modal(`<h3>Health Connect gerekli</h3><p class="sm">Telefonunda Health Connect kurulu değil ya da güncel değil. Play Store'dan "Health Connect"i kur, sonra Garmin Connect uygulamasında: Diğer → Ayarlar → Bağlı Uygulamalar → Health Connect'i aç.</p><div class="row"><button class="pri" id="m-n">Tamam</button></div>`,c=>{c.querySelector('#m-n').onclick=close});return}
+    const r=await P.requestHealthPermissions({read:HC_READ,write:[],history:true});
+    if(!r.hasAllPermissions&&!(r.grantedPermissions||[]).length){toast('İzin verilmedi.');return}
+    S.profile={...S.profile,hc:{on:1,last:null}};await save('profile',S.profile);await hcSync(true);
+  }catch(e){toast('Health Connect bağlanamadı: '+String(e&&e.message||e).slice(0,80))}
+}
+async function hcSync(manual){
+  const P=HCP();if(!NATIVE()||!P||!(S.profile.hc&&S.profile.hc.on))return;
+  const last=S.profile.hc.last;if(!manual&&last&&Date.now()-new Date(last).getTime()<3600e3)return;
+  const days=last?Math.min(30,Math.ceil((Date.now()-new Date(last).getTime())/864e5)+2):30;const from=new Date(Date.now()-days*864e5);
+  let n={w:0,d:0,s:0};const D={};(S.daily.list||[]).forEach(x=>D[x.d]={...x});const day=d=>D[d]||(D[d]={d,agri:[]});
+  const safe=async t=>{try{return await hcReadAll(t,from)}catch(e){return[]}};
+  // kilo: o güne elle girilmemişse en son ölçüm
+  const W=await safe('Weight');const wl=[...(S.weights.list||[])];W.forEach(r=>{const d=dloc(r.time);const kg=r.weight&&(r.weight.unit==='pound'?r.weight.value*.4536:r.weight.unit==='gram'?r.weight.value/1000:r.weight.value);if(!kg)return;const ex=wl.find(x=>x.d===d);if(!ex){wl.push({d,kg:Math.round(kg*10)/10,src:'hc'});n.w++}else if(ex.src==='hc'){ex.kg=Math.round(kg*10)/10}});
+  // dinlenik nabız, uyku: elle girilen değerin üstüne yazılmaz
+  (await safe('RestingHeartRate')).forEach(r=>{const x=day(dloc(r.time));if(x.nabiz==null||x.nabizSrc==='hc'){x.nabiz=r.beatsPerMinute;x.nabizSrc='hc';n.d++}});
+  const sl={};(await safe('SleepSession')).forEach(r=>{const d=dloc(r.endTime);sl[d]=(sl[d]||0)+(new Date(r.endTime)-new Date(r.startTime))/36e5});
+  Object.entries(sl).forEach(([d,hrs])=>{const x=day(d);if(x.uyku==null||x.uykuSrc==='hc'){x.uyku=Math.round(hrs*10)/10;x.uykuSrc='hc';n.d++}});
+  // adım: X gününün adımı, X+1'in "dün adım" alanına
+  const st={};(await safe('Steps')).forEach(r=>{const d=dloc(r.startTime);st[d]=(st[d]||0)+r.count});
+  Object.entries(st).forEach(([d,c])=>{const x=day(addDays(d,1));if(x.adim==null||x.adimSrc==='hc'){x.adim=c;x.adimSrc='hc'}});
+  // koşu ve tenis seansları
+  const dist=await safe('Distance');const ses=await safe('ExerciseSession');
+  for(const r of ses){const t=HC_EX[r.exerciseType];if(!t)continue;const id='s_hc_'+String(r.metadata&&r.metadata.id||r.startTime).replace(/[^A-Za-z0-9_-]/g,'').slice(0,60);
+    if(S.sessions[id])continue;const a=new Date(r.startTime),b=new Date(r.endTime);const dk=Math.round((b-a)/6e4);const d=ymd(a);
+    const km=dist.filter(x=>new Date(x.startTime)>=a&&new Date(x.endTime)<=b).reduce((s,x)=>s+(x.distance.unit==='kilometer'?x.distance.value:x.distance.unit==='mile'?x.distance.value*1.609:x.distance.value/1000),0);
+    const manual=sessionsSorted().find(s=>s.type===t&&s.date===d&&!s.hc);
+    if(manual){if(!manual.dkFromUser){manual.dk=dk;if(t==='kosu'&&km)manual.hiz=Math.round(km/(dk/60)*10)/10}const mid=Object.keys(S.sessions).find(k=>S.sessions[k]===manual);if(mid)await save(mid,manual);continue}
+    const s={type:t,date:d,t:a.toTimeString().slice(0,5),hc:1,dk,title:t==='tenis'?'Tenis · Garmin':'Koşu · Garmin',kind:t==='tenis'?'Ders':(r.exerciseType===57?'Koşu bandı':'Kolay'),egim:r.exerciseType===57?1:null,hiz:t==='kosu'&&km&&dk?Math.round(km/(dk/60)*10)/10:null};
+    S.sessions[id]=s;n.s++;await save(id,s)}
+  S.daily={list:Object.values(D).sort((x,y)=>x.d.localeCompare(y.d)).slice(-400)};S.weights={list:wl};
+  S.profile={...S.profile,hc:{...S.profile.hc,last:new Date().toISOString()}};
+  await save('daily',S.daily);await save('weights',S.weights);await save('profile',S.profile);renderAll();
+  if(manual)toast(`Health Connect: ${n.s} seans, ${n.w} tartı, ${n.d} günlük değer alındı.`);
+}
 /* ---------- akşam hatırlatması (yalnız APK, varsayılan kapalı) ---------- */
 const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
 function habitsLeft(d){return habits().filter(h=>!h.auto&&!h.weekly&&due(h,d)&&doneSlots(h,d).length<h.slots.length).length}
@@ -1089,18 +1133,19 @@ async function manualUpdateCheck(){const o=$('#st-u');if(o)o.textContent='Denetl
 function renderSettings(){const el=$('#st-card');if(!el)return;const m=me();
   el.innerHTML=`<div class="row" style="justify-content:space-between"><div style="flex:1 1 12em"><b>${esc(m.ad||'Profil')}</b><div class="mu sm">${m.cins==='K'?'Kadın':'Erkek'} · ${age()} yaş${m.boy?' · '+m.boy+' cm':''}${m.tenis?' · tenis':''}</div></div><button id="st-e" style="flex:0 0 auto">Düzenle</button></div>
    <div class="tools" style="margin-top:10px"><button id="st-b">Yedek al</button><label class="btn-like"><input type="file" id="st-r" accept="application/json,.json" class="hidden">Yedekten yükle</label></div>
+   ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><span style="flex:1 1 12em"><b class="sm">Garmin / Health Connect</b><br><span class="mu sm">${S.profile.hc&&S.profile.hc.on?('Bağlı'+(S.profile.hc.last?' · son alma '+new Date(S.profile.hc.last).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')):'Kilo, uyku, dinlenik nabız, adım, koşu ve tenis kendiliğinden gelsin'}</span></span><button id="st-hc" style="flex:0 0 auto">${S.profile.hc&&S.profile.hc.on?'Şimdi al':'Bağla'}</button></div>`:''}
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 10em"><input type="checkbox" id="st-rem" ${(S.profile.rem||{}).on?'checked':''}>Akşam hatırlatması</label><input type="time" id="st-rt" value="${esc((S.profile.rem||{}).time||'21:30')}" style="flex:0 0 7.5em"></div><div class="mu sm">Yalnız o gün işaretlenmemiş alışkanlık varsa hatırlatır.</div>`:''}
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><span class="mu sm" style="flex:1 1 8em">Sürüm ${esc(VER||'–')}</span><button id="st-ub" style="flex:0 0 auto">Güncelleme var mı?</button></div><div class="mu sm" id="st-u"></div>`:''}
    <p class="mu sm" style="margin:8px 0 0">${NATIVE()?'Kayıtların yalnız bu telefonda. Ayda bir yedek al; telefon değişince yedekten yükle.':(local?'Kayıtların bu tarayıcıda. Yedek, panoya kopyalanır.':'Kayıtların Claude hesabında. Yedek, panoya kopyalanır.')}</p>`;
-  $('#st-e').onclick=()=>setupForm(false);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const sr=$('#st-rem'),srt=$('#st-rt');if(sr){sr.onchange=()=>setRem(sr.checked,srt.value);srt.onchange=()=>{if(sr.checked)setRem(true,srt.value)}}$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
+  $('#st-e').onclick=()=>setupForm(false);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const hb=$('#st-hc');if(hb)hb.onclick=()=>S.profile.hc&&S.profile.hc.on?hcSync(true):hcConnect();const sr=$('#st-rem'),srt=$('#st-rt');if(sr){sr.onchange=()=>setRem(sr.checked,srt.value);srt.onchange=()=>{if(sr.checked)setRem(true,srt.value)}}$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
 }
 (function(){const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.App)return;C.Plugins.App.addListener('backButton',()=>{if(!$('#modal').classList.contains('hidden')){close();return}if(location.hash&&location.hash!=='#bugun'){location.hash='#bugun';return}C.Plugins.App.minimizeApp()})})();
 function renderAll(){renderSettings();checkSetup();renderToday();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
 window.__ad={weekReview,addDays,ymd,weekStart,alerts};
-loadDraft();route();renderAll();initStore().then(()=>{setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000)});
-try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem()})}catch(e){}
+loadDraft();route();renderAll();initStore().then(()=>{setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000);setTimeout(()=>hcSync(false),2500)});
+try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem();hcSync(false)})}catch(e){}
 }
 </script>
 </body>

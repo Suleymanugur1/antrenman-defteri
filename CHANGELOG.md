@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — Garmin verisi Health Connect üzerinden: Profil → Bağla; kilo, uyku, dinlenik nabız, adım, koşu ve tenis kendiliğinden gelir
 - 2026-12-08 — İsteğe bağlı akşam hatırlatması (Profil'den aç, saatini seç); o gün her şey işaretliyse gelmez
 - 2026-12-08 — Zaman yokken "Kısa seans": ana hareketlerde 2 zor set, tek dokunuşla
 - 2026-12-08 — Yazı tipleri uygulamanın içinde; internetsiz de aynı görünür

@@ -35,7 +35,8 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 - ~~Haftalık değerlendirme~~ (yapıldı) `alerts(asOf)` ile; arşiv saklanmaz, yalnız kapatılan haftalar; tek öneri sabit öncelik sırasıyla (kırmızı bayrak > ağrı > uyum <%60 > plato > koşu nabzı > kilo hızı); 4'ten az tartı varsa kilo kısmı atlanır.
 - ~~Programda hareket değiştirme + set ±~~ (yapıldı); "Programı kur" özel düzenlemelerin üstüne yazmadan önce sorsun; tenis koruma hareketleri silinirken uyarı.
 - ~~"Kısa seans" düğmesi~~ (yapıldı) (zaman yokken ana hareketler, 1–3 zor set, tek dokunuş; koruma dozu M-B).
-- Health Connect'ten içe aktarma (kilo, adım, dinlenik nabız, uyku, seanslar) — elle girişi en çok azaltacak iş; büyük.
+- Health Connect'ten içe aktarma — İLK SÜRÜM YAPILDI (2026-12-08): Profil'de "Bağla"; kilo, dinlenik nabız, uyku, adım, koşu (56/57) ve tenis (76) seansları; elle girilen değerin üstüne yazılmaz; açılışta saatte bir. Cihazda denenmedi: Süleyman'dan geri bildirim bekleniyor. Garmin'in HRV/VO2max'ı Health Connect'e yazıp yazmadığı belirsiz.
+- Saat uygulaması (Connect IQ) ve Bluetooth canlı nabız: Süleyman istemedi, yapılmayacak.
 - ~~Akşam hatırlatması~~ (yapıldı) tek bildirim, varsayılan kapalı, Android 13+ izni.
 
 ## Kayıt

@@ -31,3 +31,36 @@ fs.writeFileSync(path.join(res, 'ic_stat_ad.xml'), `<?xml version="1.0" encoding
     <path android:fillColor="#FFFFFFFF" android:pathData="M12,2.5L21.5,9.4L17.9,20.6H6.1L2.5,9.4Z"/>
 </vector>`);
 console.log('bildirim simgesi eklendi');
+
+// Health Connect: okuma izinleri, izin açıklaması etkinliği ve paket sorgusu
+{
+  const mf = 'android/app/src/main/AndroidManifest.xml';
+  let m = fs.readFileSync(mf, 'utf8');
+  const perms = ['READ_STEPS','READ_WEIGHT','READ_BODY_FAT','READ_RESTING_HEART_RATE','READ_SLEEP','READ_EXERCISE','READ_DISTANCE','READ_HEART_RATE_VARIABILITY','READ_VO2_MAX','READ_HEALTH_DATA_HISTORY']
+    .map(p => `    <uses-permission android:name="android.permission.health.${p}" />`).join('\n');
+  m = m.replace('<application', perms + `
+    <queries><package android:name="com.google.android.apps.healthdata" /></queries>
+    <application`);
+  const actEnd = m.indexOf('</activity>');
+  m = m.slice(0, actEnd) + `
+            <intent-filter><action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" /></intent-filter>
+        ` + m.slice(actEnd);
+  m = m.replace('</application>', `    <activity-alias android:name="ViewPermissionUsageActivity" android:exported="true" android:targetActivity=".MainActivity" android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
+    </application>`);
+  fs.writeFileSync(mf, m);
+  console.log('Health Connect izinleri eklendi');
+}
+
+// Health Connect kitaplığı en az Android 8 (API 26) ister
+{
+  const vg = 'android/variables.gradle';
+  let v = fs.readFileSync(vg, 'utf8');
+  v = v.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 26');
+  fs.writeFileSync(vg, v);
+  console.log('minSdk 26');
+}
