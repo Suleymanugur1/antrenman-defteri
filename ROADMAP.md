@@ -22,7 +22,7 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 4. ~~Hareket adına dokununca teknik kartı~~ (yapıldı; eşleşme data.json'da her Ek A satırının `card` alanında, elle denetlendi)
 5. **Hatırlatmalar (isteğe bağlı, varsayılan kapalı)**: @capacitor/local-notifications ile sabah kontrolü ve akşam alışkanlık hatırlatması; saatleri ayarlanabilir.
 6. ~~Güncelleme denetimi~~ (yapıldı)
-7. **Çevrimdışı yazı tipi**: IBM Plex dosyalarını `www/fonts` altına koy, Google Fonts bağlantısını kaldır (yalnız APK'da değil, ikisinde de çalışmalı).
+7. ~~Çevrimdışı yazı tipi~~ (yapıldı: www/fonts, @fontsource IBM Plex) — eski not:: IBM Plex dosyalarını `www/fonts` altına koy, Google Fonts bağlantısını kaldır (yalnız APK'da değil, ikisinde de çalışmalı).
 8. **Karanlık tema denetimi** ve 360 px genişlikte taşma denetimi.
 9. Ana ekran widget'ı (bugünün planı + alışkanlık sayısı) — büyük iş, en sona.
 
