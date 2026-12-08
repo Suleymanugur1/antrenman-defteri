@@ -100,3 +100,13 @@ Kalan kullanılabilirlik: kaydedilmiş seansı düzenleme ve geçmiş tarihli se
 
 ## Yüzme / pilates (2026-12-09 yapıldı: aktivite kaydı, kardiyo türü, pilates günü)
 Sırada: yüzme için teknik/aralık şablonları (kitapta yüzme protokolü yok; dış kaynak gerekirse açıkça yaz), pilates/mobilite hareket listesi (Ek A'da yoksa ekleme, kitapta karşılığı aranacak), aktivite kaydında türe göre kitaptan kısa not.
+
+## Rehabilitasyon ve koruma modülü (Süleyman istedi, 2026-12-09 00:28)
+Amaç: sık yaralanan bölgeler için kitaba dayalı koruma ve dönüş programı. Tanı koymaz; kırmızı bayrakta hekime yönlendirir.
+- Kaynak: önce antrenman kitabı (ağrı karar ağacı Ağaç B, yaralanma bölümleri, Ek A'daki rehab hareketleri: Heavy-slow calf raise, Spanish squat, dış rotasyon, full can, Copenhagen vb.). Kitapta olmayan yerde yalnız kılavuz/meta-analiz (ör. rotator kaf ve patellofemoral ağrıda egzersiz tedavisi birinci basamak; kronik bel ağrısında egzersiz, Cochrane). Süleyman'ın ayrıca fizyoterapi kitapları var (Ortopedik ve Sporcu Rehabilitasyonu, Ortopedik Klinik Protokolleri) ama bu depoda değiller; isterse dosyaları verir.
+- Bölgeler: omuz (rotator kaf, sıkışma), dirsek (lateral/medial epikondilalji — tenisçi için öncelikli), diz (patellofemoral, patellar tendinopati), bel, Aşil, ayak bileği burkulması.
+- Akış: Profil ya da Bugün'de "Ağrı/rehab" → bölge seç → kırmızı bayrak soruları (kitaptaki liste) → evre (ağrılı / yüklenmeye dönüş / koruma) → 3–5 hareketlik program, haftada 2–3 gün; salon günlerinin sonuna "rehab bloğu" olarak eklenebilir.
+- İlerleme: ağrı izleme modeli (seans sırasında ve ertesi sabah 0–10; ≤3–5 ve ertesi gün artmıyorsa ilerle) — kitaptaki ölçüt ve kanıt düzeyiyle.
+- Ağrı kaydı mevcut "Ağrı ya da ayrıntı" ile birleşsin (bölge zaten var); haftalık değerlendirmede bölge bazlı eğilim.
+- Her hareket teknik kartına bağlı; kartı olmayan hareket eklenmez.
+- Kullanıcı testi: kardeş senaryosunda "dizim ağrıyor" akışı denensin.
