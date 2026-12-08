@@ -80,6 +80,7 @@ nav.tabs a.on{color:var(--ac);font-weight:600}
 <section id="v-bugun" class="wrap">
   <div class="today-head"><div><div class="mu" id="t-date"></div><h1>Bugün</h1></div></div>
   <div id="t-alerts"></div>
+  <div id="t-week"></div>
   <div id="t-report"></div>
   <div id="t-block"></div>
   <div id="t-daily"></div>
@@ -382,7 +383,47 @@ function renderToday(){
     $('#t-plan').innerHTML=items.length?`<div class="plan"><div class="mu">Planlanan</div>${items.map(it=>`<h3 style="margin-top:8px">${esc(it.label)}</h3>${it.ex?`<details style="background:transparent;border:0;padding:0;margin:2px 0"><summary style="min-height:36px;color:#fff;background:transparent">${it.ex.length} egzersiz</summary><ol>${it.ex.map(x=>`<li><button class="exn" style="color:#fff" data-info="${esc(x.grp+'|'+x.name)}">${esc(x.name)}</button> <span style="opacity:.8">· ${esc(x.dose)}${esc(sugText(x))}</span></li>`).join('')}</ol></details>`:`<p style="margin:4px 0 0">${esc(it.note||'')}</p>`}${btn(it)}`).join('')}</div>`:`<div class="card"><b>Dinlenme günü.</b> <span class="mu sm">Toparlanma da programın parçası.</span></div>`;
     $('#t-plan').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='same')sameAsLast();else if(q==='start')startDraft();else if(q.endsWith('-d'))quick(q.slice(0,-2));else quickDone(q)});
   }
-  renderDraft();renderWeek();renderHist();renderDaily();renderAlerts();renderBlock();renderReport();
+  renderDraft();renderWeek();renderHist();renderDaily();renderAlerts();renderBlock();renderWeekReview();renderReport();
+}
+
+/* ---------- haftalık değerlendirme (geçen hafta) ---------- */
+function addDays(d,n){const x=pd(d);x.setDate(x.getDate()+n);return ymd(x)}
+function weightRateAsOf(end){const l=(S.weights.list||[]).filter(x=>x.d<=end).sort((a,b)=>a.d.localeCompare(b.d));if(l.length<10)return null;
+  const pts=l.map((x,i)=>{const win=l.slice(Math.max(0,i-6),i+1);return{x:pd(x.d).getTime(),y:win.reduce((a,v)=>a+v.kg,0)/win.length}});const a=pts[pts.length-1],b=pts.find(p=>p.x>=a.x-28*864e5);
+  return b&&a.x-b.x>=13*864e5?-(a.y-b.y)/((a.x-b.x)/6048e5)/a.y*100:null}
+function weekReview(ws){
+  const we=addDays(ws,6);const ss=sessionsSorted().filter(s=>s.date>=ws&&s.date<=we);const P=S.program;
+  const cnt=t=>ss.filter(s=>s.type===t).length;
+  const plan=P?{salon:P.salon.length,tenis:P.tenis.length,kosu:P.runs}:null;
+  const wk=(S.weights.list||[]).filter(x=>x.d>=ws&&x.d<=we);const pw=(S.weights.list||[]).filter(x=>x.d>=addDays(ws,-7)&&x.d<addDays(ws,0));
+  const avg=a=>a.reduce((s,x)=>s+x.kg,0)/a.length;
+  const rate=wk.length>=4?weightRateAsOf(we):null;const G=S.profile.goals;const deficit=G.w1<G.w0;
+  const A=alerts(we);const has=k=>A.find(a=>a.k===k);
+  let ch;
+  if(has('flag'))ch={t:'Kırmızı bayrak işaretlendi: antrenmanı bırak ve değerlendirme yaptır.',ev:'UG; güçlü'};
+  else if(has('pain'))ch={t:'Ağrıyan bölgenin yükünü sırayla azalt (yük, açıklık, eşdeğer hareket, sıklık); ağrısız bölgeleri çalışmaya devam et. Ağrı kuralı tutana dek her sabah ağrıyı gir.',ev:'M-A (Ağaç B)'};
+  else if(has('adher'))ch={t:'Planlanan salon seanslarının çoğu yapılamadı. Program sekmesinde gün sayısını gerçekten ayırabildiğin kadara indir; öncelik dışını koruma dozunda tut.',ev:'M-B (Ağaç C)',re:S.program?addDays(S.program.blockStart||S.program.made,(S.program.blockLen||6)*7):null};
+  else if(has('plateau'))ch={t:'İlerlemesi duran hareket var. Önce setlerin gerçekten hedef RIR\'de bittiğini ve uykuyu kontrol et; sorun yoksa o kas için haftada 2–4 set ekle. Tek şeyi değiştir.',ev:'M-C (Ağaç A)',re:addDays(we,28)};
+  else if(has('runhr')||has('runjump'))ch={t:has('runjump')?'Bir sonraki koşuyu son 30 günün en uzununun altında tut.':'Aynı hızda nabız yüksek: bant eğimini %1, oda sıcaklığını ve vantilatörü sabitle; sürerse yorgunluğu ve hastalığı sorgula.',ev:has('runjump')?'P-B':'M-D (Ağaç D)'};
+  else if(rate!=null&&deficit&&rate<.5)ch={t:'Kilo kaybı hedefin altında. Önce bir hafta yediklerini ve proteini tartarak kaydet ve adım sayına bak; açığı ancak sonra büyüt.',ev:'M-B',re:addDays(we,14),own:1};
+  else if(rate!=null&&deficit&&rate>1)ch={t:'Kilo kaybı haftada %1\'den hızlı; kası korumak için açığı küçült.',ev:'M-B',re:addDays(we,14),own:1};
+  else if(rate!=null&&!deficit&&-rate>.5)ch={t:'Kilo haftada %0,5\'ten hızlı artıyor; fazlalığı azalt.',ev:'M-C',re:addDays(we,14),own:1};
+  else ch={t:'Değişiklik gerekmiyor; programı olduğu gibi sürdür.',ev:''};
+  return{ws,we,cnt:{salon:cnt('salon'),tenis:cnt('tenis'),kosu:cnt('kosu')},plan,wavg:wk.length?avg(wk):null,pavg:pw.length?avg(pw):null,nW:wk.length,rate,deficit,ch,fired:A.filter(a=>a.k&&a.k!=='painok').length,any:ss.length+wk.length};
+}
+function renderWeekReview(){
+  const el=$('#t-week');const ws=addDays(ymd(weekStart()),-7);const R=weekReview(ws);
+  const dis=(S.profile.wrSeen||[]).includes(ws);
+  if(!R.any||dis||!(S.profile&&S.profile.me)){el.innerHTML='';return}
+  const f=d=>d.slice(8)+'.'+d.slice(5,7);const pl=(t,k)=>R.plan&&R.plan[k]?`${R.cnt[k]}/${R.plan[k]}`:`${R.cnt[k]}`;
+  const wline=R.wavg!=null?`Kilo ortalaması ${fmt(R.wavg)} kg${R.pavg!=null?` (önceki hafta ${fmt(R.pavg)})`:''}${R.rate!=null?` · son 4 hafta haftada %${fmt(Math.abs(R.rate),2)} ${R.rate>=0?'kayıp':'artış'} (hedef ${R.deficit?'%0,5–1 kayıp':'en çok %0,25–0,5 artış'})`:''}${R.nW<4?' · tartı az olduğu için hız değerlendirilmedi':''}.`:'Bu hafta tartı yok.';
+  el.innerHTML=`<div class="card" style="border-color:var(--ink)"><div class="mu sm">Geçen hafta · ${f(R.ws)}–${f(R.we)}</div><h3 style="margin:2px 0 8px">Haftalık değerlendirme</h3>
+   <div class="stats"><div class="stat"><div class="mu sm">Salon</div><div class="num">${pl('Salon','salon')}</div></div><div class="stat"><div class="mu sm">Tenis</div><div class="num">${pl('Tenis','tenis')}</div></div><div class="stat"><div class="mu sm">Koşu</div><div class="num">${pl('Koşu','kosu')}</div></div></div>
+   <p class="sm" style="margin:8px 0">${wline}</p>
+   <div class="${R.ch.t.startsWith('Değişiklik')?'okm':'warn'}"><b>Bu hafta tek değişiklik:</b> ${esc(R.ch.t)}${R.ch.ev?` <span class="ev">${esc(R.ch.ev)}</span>`:''}${R.ch.re?`<br><span class="mu sm">Yeniden bak: ${f(R.ch.re)}${R.ch.own?' (uygulamanın eşiği)':''}</span>`:''}</div>
+   ${R.fired>1?`<p class="mu sm" style="margin:6px 0 0">Geçen hafta ${R.fired} uyarı vardı; en öncelikli olanı yukarıda.</p>`:''}
+   <div class="row" style="margin-top:8px"><button id="wr-ok" style="flex:0 0 auto">Tamam</button></div></div>`;
+  $('#wr-ok').onclick=async()=>{S.profile={...S.profile,wrSeen:[...(S.profile.wrSeen||[]).slice(-20),ws]};renderWeekReview();await save('profile',S.profile)};
 }
 /* ---------- blok ve test haftası ---------- */
 function blockWeek(){const P=S.program;if(!P)return null;const st=pd(P.blockStart||P.made);const k=Math.floor((pd(today())-st)/6048e5)+1;return{k,L:P.blockLen||6}}
@@ -453,25 +494,25 @@ function dailyForm(){
       const list=(S.daily.list||[]).filter(x=>x.d!==e.d);list.push(e);while(list.length>400)list.shift();S.daily={list};close();renderToday();await save('daily',S.daily)}});
 }
 /* ---------- otomatik karar tetikleyicileri ---------- */
-function alerts(){
-  const A=[];const D=dailyList();const t=todayDaily();const now=new Date();const dAgo=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
-  if(t&&(t.flags||[]).length)A.push({r:1,h:`<b>Kırmızı bayrak işaretledin:</b> ${t.flags.map(i=>esc(FLAGS[i])).join('; ')}. Antrenmanı bırak ve değerlendirme sağla; şişlik ve koyu idrarda aynı gün. <span class="ev">UG; güçlü</span>`});
+function alerts(asOf){
+  const A=[];const now=asOf?pd(asOf):new Date();const NOW=ymd(now);const D=dailyList().filter(x=>x.d<=NOW);const t=D.find(x=>x.d===NOW);const dAgo=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
+  if(t&&(t.flags||[]).length)A.push({k:'flag',r:1,h:`<b>Kırmızı bayrak işaretledin:</b> ${t.flags.map(i=>esc(FLAGS[i])).join('; ')}. Antrenmanı bırak ve değerlendirme sağla; şişlik ve koyu idrarda aynı gün. <span class="ev">UG; güçlü</span>`});
   if(t)(t.agri||[]).forEach(a=>{const R=TIS[a.bolge]||{};const prev=[...D].reverse().find(x=>x.d<t.d&&(x.agri||[]).some(y=>y.bolge===a.bolge));const ps=prev?prev.agri.find(y=>y.bolge===a.bolge).sabah:null;
     if(R.lim){const bad=(a.sira!=null&&a.sira>R.lim)||(R.ten&&a.sabah!=null&&ps!=null&&a.sabah>ps);
-      A.push({r:0,h:bad?`<b>${esc(a.bolge)}: ağrı kuralı bozuldu</b> (${R.ten?'yük sırasında '+R.lim+'/10 üstü ya da sabah ağrısı arttı':R.lim+'/10 üstü'}). Ağaç B: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt; ağrısız bölgeleri çalışmaya devam et. ${R.ten?'Tendinopatide ağır–yavaş direnç temel alınır.':''} <span class="ev">${R.ev}</span>`:`${esc(a.bolge)}: ağrı kural sınırında (${R.lim}/10 ve sabah artmıyor). Yükü artırmadan sürdür, yarın yeniden gir. <span class="ev">${R.ev}</span>`})}
-    else if((a.sira??0)>0||(a.sabah??0)>0)A.push({r:0,h:`${esc(a.bolge)}: bu bölge için kitapta koşu kadar ayrıntılı ağrı kuralı yok. Ağaç B'yi uygula: son 4–6 haftada ne arttı, yükü sırayla ayarla. Yavaş başlangıçlı ağrıda antrenmanı bırakma. <span class="ev">M-A</span>`})});
-  if(D.some(x=>x.ea&&x.d>=dAgo(6)))A.push({r:1,h:`<b>Düşük enerji erişilebilirliği belirteci işaretledin.</b> Bu bir program değil klinik değerlendirme konusu: enerji açığını sonlandır, belirti sürerse değerlendirme yaptır. <span class="ev">P-B; güçlü</span>`});
-  const st=D.filter(x=>x.adim);const s7=st.filter(x=>x.d>=dAgo(7)),s21=st.filter(x=>x.d<dAgo(7)&&x.d>=dAgo(28));if(s7.length>=4&&s21.length>=7){const m=a=>a.reduce((s,x)=>s+x.adim,0)/a.length;if(m(s7)<m(s21)*.85)A.push({r:0,h:`<b>Günlük adım ortalaman %${fmt((1-m(s7)/m(s21))*100,0)} düştü.</b> Diyet sırasında kendiliğinden azalan hareket, kilo kaybının durmasının önemli bir nedeni; açığı büyütmeden önce adımı geri getir. (%15 eşiği uygulamaya ait.) <span class="ev">M-D</span>`})}
-  const last3=D.filter(x=>x.d>=dAgo(2)&&x.iyi);if(last3.length>=3&&last3.every(x=>x.iyi<=2))A.push({r:0,h:`<b>Üç gündür iyilik hali düşük.</b> Kişinin kendi bildirdiği iyilik hali yük izlemede biyobelirteçlerden daha duyarlıdır <span class="ev">P-B</span>. Uyku, enerji ve hastalığı sorgula; sürerse hafifletme haftası. (3 gün eşiği uygulamaya ait.)`});
-  const hr=D.filter(x=>x.nabiz);if(hr.length>=14){const r7=hr.filter(x=>x.d>=dAgo(6)),b=hr.filter(x=>x.d<dAgo(6)&&x.d>=dAgo(34));if(r7.length>=4&&b.length>=7){const m=a=>a.reduce((s,x)=>s+x.nabiz,0)/a.length;const df=m(r7)-m(b);if(df>=5)A.push({r:0,h:`<b>Sabah nabzının 7 günlük ortalaması önceki 4 haftadan ${fmt(df)} atım yüksek.</b> Tek değere değil eğilime bak; yorgunluk, uyku, hastalık ve sıcağı sorgula. (5 atım eşiği uygulamaya ait.) <span class="ev">UG</span>`})}}
-  const ss=sessionsSorted().reverse();const byEx={};ss.filter(s=>s.type==='salon'&&!s.oneTap).forEach(s=>(s.ex||[]).forEach(e=>{const b=Math.max(0,...e.sets.map(x=>e1rm(x)||0));if(b)(byEx[e.name]=byEx[e.name]||[]).push({d:s.date,b})}));
-  Object.entries(byEx).forEach(([n,a])=>{const rec=a.filter(x=>x.d>=dAgo(20)),old=a.filter(x=>x.d<dAgo(20)&&x.d>=dAgo(48));if(rec.length>=2&&old.length>=2){const mr=Math.max(...rec.map(x=>x.b)),mo=Math.max(...old.map(x=>x.b));if(mr<=mo)A.push({r:0,h:`<b>${esc(n)}: 3–4 haftadır tahmini 1RM artmıyor</b> (${fmt(mo)} → ${fmt(mr)} kg). Ağaç A: önce setlerin hedef RIR'de bitip bitmediğini, uyku ve enerjiyi, ağrıyan bir yapı olup olmadığını denetle; sonra tek değişken değiştir. <span class="ev">M-D</span>`})}});
+      A.push({k:bad?'pain':'painok',r:0,h:bad?`<b>${esc(a.bolge)}: ağrı kuralı bozuldu</b> (${R.ten?'yük sırasında '+R.lim+'/10 üstü ya da sabah ağrısı arttı':R.lim+'/10 üstü'}). Ağaç B: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt; ağrısız bölgeleri çalışmaya devam et. ${R.ten?'Tendinopatide ağır–yavaş direnç temel alınır.':''} <span class="ev">${R.ev}</span>`:`${esc(a.bolge)}: ağrı kural sınırında (${R.lim}/10 ve sabah artmıyor). Yükü artırmadan sürdür, yarın yeniden gir. <span class="ev">${R.ev}</span>`})}
+    else if((a.sira??0)>0||(a.sabah??0)>0)A.push({k:'pain',r:0,h:`${esc(a.bolge)}: bu bölge için kitapta koşu kadar ayrıntılı ağrı kuralı yok. Ağaç B'yi uygula: son 4–6 haftada ne arttı, yükü sırayla ayarla. Yavaş başlangıçlı ağrıda antrenmanı bırakma. <span class="ev">M-A</span>`})});
+  if(D.some(x=>x.ea&&x.d>=dAgo(6)))A.push({k:'flag',r:1,h:`<b>Düşük enerji erişilebilirliği belirteci işaretledin.</b> Bu bir program değil klinik değerlendirme konusu: enerji açığını sonlandır, belirti sürerse değerlendirme yaptır. <span class="ev">P-B; güçlü</span>`});
+  const st=D.filter(x=>x.adim);const s7=st.filter(x=>x.d>=dAgo(7)),s21=st.filter(x=>x.d<dAgo(7)&&x.d>=dAgo(28));if(s7.length>=4&&s21.length>=7){const m=a=>a.reduce((s,x)=>s+x.adim,0)/a.length;if(m(s7)<m(s21)*.85)A.push({k:'steps',r:0,h:`<b>Günlük adım ortalaman %${fmt((1-m(s7)/m(s21))*100,0)} düştü.</b> Diyet sırasında kendiliğinden azalan hareket, kilo kaybının durmasının önemli bir nedeni; açığı büyütmeden önce adımı geri getir. (%15 eşiği uygulamaya ait.) <span class="ev">M-D</span>`})}
+  const last3=D.filter(x=>x.d>=dAgo(2)&&x.iyi);if(last3.length>=3&&last3.every(x=>x.iyi<=2))A.push({k:'well',r:0,h:`<b>Üç gündür iyilik hali düşük.</b> Kişinin kendi bildirdiği iyilik hali yük izlemede biyobelirteçlerden daha duyarlıdır <span class="ev">P-B</span>. Uyku, enerji ve hastalığı sorgula; sürerse hafifletme haftası. (3 gün eşiği uygulamaya ait.)`});
+  const hr=D.filter(x=>x.nabiz);if(hr.length>=14){const r7=hr.filter(x=>x.d>=dAgo(6)),b=hr.filter(x=>x.d<dAgo(6)&&x.d>=dAgo(34));if(r7.length>=4&&b.length>=7){const m=a=>a.reduce((s,x)=>s+x.nabiz,0)/a.length;const df=m(r7)-m(b);if(df>=5)A.push({k:'rhr',r:0,h:`<b>Sabah nabzının 7 günlük ortalaması önceki 4 haftadan ${fmt(df)} atım yüksek.</b> Tek değere değil eğilime bak; yorgunluk, uyku, hastalık ve sıcağı sorgula. (5 atım eşiği uygulamaya ait.) <span class="ev">UG</span>`})}}
+  const ss=sessionsSorted().filter(s=>s.date<=NOW).reverse();const byEx={};ss.filter(s=>s.type==='salon'&&!s.oneTap).forEach(s=>(s.ex||[]).forEach(e=>{const b=Math.max(0,...e.sets.map(x=>e1rm(x)||0));if(b)(byEx[e.name]=byEx[e.name]||[]).push({d:s.date,b})}));
+  Object.entries(byEx).forEach(([n,a])=>{const rec=a.filter(x=>x.d>=dAgo(20)),old=a.filter(x=>x.d<dAgo(20)&&x.d>=dAgo(48));if(rec.length>=2&&old.length>=2){const mr=Math.max(...rec.map(x=>x.b)),mo=Math.max(...old.map(x=>x.b));if(mr<=mo)A.push({k:'plateau',r:0,h:`<b>${esc(n)}: 3–4 haftadır tahmini 1RM artmıyor</b> (${fmt(mo)} → ${fmt(mr)} kg). Ağaç A: önce setlerin hedef RIR'de bitip bitmediğini, uyku ve enerjiyi, ağrıyan bir yapı olup olmadığını denetle; sonra tek değişken değiştir. <span class="ev">M-D</span>`})}});
   const runs=ss.filter(s=>s.type==='kosu'&&s.dk);const lr=runs[runs.length-1];
   if(lr&&lr.date>=dAgo(2)){const prev=runs.filter(s=>s!==lr&&s.date>=ymd(new Date(pd(lr.date).getTime()-30*864e5))&&s.date<lr.date);const len=s=>s.hiz?s.hiz*s.dk/60:s.dk;
-    if(prev.length){const mx=Math.max(...prev.map(len));if(len(lr)>mx*1.1)A.push({r:0,h:`<b>Son koşu, son 30 günün en uzununu %${fmt((len(lr)/mx-1)*100,0)} aştı.</b> Tek seansta %10–30 aşım aşırı kullanım sakatlık riskini artırdı (HR 1,64). Bir sonrakini yeniden 30 günlük en uzunun altında tut. <span class="ev">P-B</span>`})}}
+    if(prev.length){const mx=Math.max(...prev.map(len));if(len(lr)>mx*1.1)A.push({k:'runjump',r:0,h:`<b>Son koşu, son 30 günün en uzununu %${fmt((len(lr)/mx-1)*100,0)} aştı.</b> Tek seansta %10–30 aşım aşırı kullanım sakatlık riskini artırdı (HR 1,64). Bir sonrakini yeniden 30 günlük en uzunun altında tut. <span class="ev">P-B</span>`})}}
   const grp={};runs.filter(s=>s.hiz&&s.nabiz).forEach(s=>{const k=s.hiz+'|'+(s.egim??1);(grp[k]=grp[k]||[]).push(s)});
-  Object.entries(grp).forEach(([k,a])=>{if(a.length<4)return;const l2=a.slice(-2),b=a.slice(0,-2);const m=x=>x.reduce((s,y)=>s+y.nabiz,0)/x.length;const df=m(l2)-m(b);if(df>=5)A.push({r:0,h:`<b>${fmt(+k.split('|')[0])} km/sa'te nabız önceki koşulardan ${fmt(df)} atım yüksek.</b> Ağaç D: önce oda sıcaklığı, vantilatör ve bant eğimini aynı tut; sonra yorgunluk ve hastalığı sorgula. Haftalarca sürerse değerlendirme. <span class="ev">M-D</span>`})});
-  if(S.program&&S.program.made&&S.program.made<=dAgo(14)&&S.program.salon.length){const done=ss.filter(s=>s.type==='salon'&&s.date>=dAgo(13)).length;const plan=S.program.salon.length*2;if(done<plan*.6)A.push({r:0,h:`<b>Son iki haftada planlanan ${plan} salon seansından ${done} tanesi yapıldı.</b> Ağaç C: takvime uyan modele geç; öncelik dışındaki nitelikleri koruma dozuna indir. <span class="ev">M-B</span>`})}
+  Object.entries(grp).forEach(([k,a])=>{if(a.length<4)return;const l2=a.slice(-2),b=a.slice(0,-2);const m=x=>x.reduce((s,y)=>s+y.nabiz,0)/x.length;const df=m(l2)-m(b);if(df>=5)A.push({k:'runhr',r:0,h:`<b>${fmt(+k.split('|')[0])} km/sa'te nabız önceki koşulardan ${fmt(df)} atım yüksek.</b> Ağaç D: önce oda sıcaklığı, vantilatör ve bant eğimini aynı tut; sonra yorgunluk ve hastalığı sorgula. Haftalarca sürerse değerlendirme. <span class="ev">M-D</span>`})});
+  if(S.program&&S.program.made&&(S.program.blockStart||S.program.made)<=dAgo(14)&&S.program.salon.length){const done=ss.filter(s=>s.type==='salon'&&s.date>=dAgo(13)).length;const plan=S.program.salon.length*2;if(done<plan*.6)A.push({k:'adher',r:0,h:`<b>Son iki haftada planlanan ${plan} salon seansından ${done} tanesi yapıldı.</b> Ağaç C: takvime uyan modele geç; öncelik dışındaki nitelikleri koruma dozuna indir. <span class="ev">M-B</span>`})}
   return A;
 }
 function renderAlerts(){const A=alerts().sort((a,b)=>b.r-a.r);const show=A.filter(a=>a.r).concat(A.filter(a=>!a.r).slice(0,2));const rest=A.filter(a=>!show.includes(a));
@@ -990,6 +1031,7 @@ function renderSettings(){const el=$('#st-card');if(!el)return;const m=me();
 function renderAll(){renderSettings();checkSetup();renderToday();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
+window.__ad={weekReview,addDays,ymd,weekStart,alerts};
 loadDraft();route();renderAll();initStore().then(()=>setTimeout(autoUpdateCheck,1500));
 }
 </script>

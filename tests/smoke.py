@@ -73,6 +73,7 @@ async def run(width):
         assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'
         await shot('03-bugun')
 
+        assert await pg.evaluate("(()=>{const a=window.__ad;return !!a.weekReview(a.addDays(a.ymd(a.weekStart()),-7)).ch.t})()"), 'haftalık değerlendirme hesaplanmadı'
         await go('takvim')
         btn = pg.locator('#h-today .slot').first
         if await btn.count():
