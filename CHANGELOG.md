@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — Günün tek önemli işi ve iş sayacı (aylık puan hedefiyle): Profil'den aç, Bugün ekranında görünür
 - 2026-12-08 — Güncelleme uygulamanın içinden iner ve kurulum ekranı açılır; sürüm Profil'in en üstünde
 - 2026-12-08 — İsteğe bağlı otomatik dinlenme sayacı (Profil'den açılır); ekran kapalıyken bildirimle haber verir
 - 2026-12-08 — Kişisel rekor: seansı kaydedince yeni rekor varsa gösterir, geçmişte işaretler

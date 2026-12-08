@@ -91,6 +91,7 @@ nav.tabs a.on{color:var(--ac);font-weight:600}
 <section id="v-bugun" class="wrap">
   <div class="today-head"><div><div class="mu" id="t-date"></div><h1>Bugün</h1></div></div>
   <div id="t-alerts"></div>
+  <div id="t-life"></div>
   <div id="t-week"></div>
   <div id="t-report"></div>
   <div id="t-block"></div>
@@ -382,6 +383,26 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 
 /* ---------- BUGÜN ---------- */
 function todayPlan(){if(!S.program)return null;return S.program.week[wd(new Date())]}
+
+/* ---------- günün tek işi ve iş sayacı (Profil'den açılır, varsayılan kapalı) ---------- */
+const LF=()=>(S.profile&&S.profile.life)||{};
+async function setDay(d,f){const L={...hlog()};const day={...(L[d]||{})};f(day);L[d]=day;S.hlog=L;renderLife();await save('hlog',L)}
+function monthPts(d){const m=d.slice(0,7);let p=0,n=0;Object.entries(hlog()).forEach(([k,v])=>{if(k.slice(0,7)===m&&Array.isArray(v._w)){v._w.forEach(x=>{p+=x;n++})}});return{p,n}}
+function renderLife(){const el=$('#t-life');if(!el)return;const C=LF(),d=today(),day=hlog()[d]||{};let out='';
+  if(C.focus){const f=day._f||{};out+=`<div class="card"><b class="sm">Günün tek önemli işi</b>${f.t?`<label class="chk" style="margin-top:6px"><input type="checkbox" id="lf-ok" ${f.ok?'checked':''}> <span style="${f.ok?'text-decoration:line-through;opacity:.6':''}">${esc(f.t)}</span></label><button class="ghost sm" id="lf-ed" style="margin-top:4px">Değiştir</button>`:`<div class="row" style="margin-top:6px"><input id="lf-t" placeholder="Bugün tek bir şey bitireceksen ne?" style="flex:1 1 12em"><button class="pri" id="lf-s" style="flex:0 0 auto">Yaz</button></div>`}</div>`}
+  if(C.work){const W=C.work,w=day._w||[],M=monthPts(d),g=W.goal||140,pct=Math.min(100,M.p/g*100);
+    const dl=new Date(),left=new Date(dl.getFullYear(),dl.getMonth()+1,0).getDate()-dl.getDate()+1;
+    out+=`<div class="card"><div class="row" style="justify-content:space-between;align-items:baseline"><b class="sm">${esc(W.name||'Rapor')}</b><span class="mu sm">bugün ${w.length} · ${w.reduce((a,x)=>a+x,0)} puan</span></div>
+    <div class="bar" style="margin:8px 0 4px"><span class="sm">Bu ay</span><span class="tr"><span class="fl" style="width:${pct}%"></span></span><span class="v">${M.p}/${g}</span></div>
+    <p class="mu sm" style="margin:0 0 8px">${M.p>=g?'Aylık hedef tamam.':`Kalan ${g-M.p} puan, ${left} gün; günde yaklaşık ${Math.ceil((g-M.p)/left)} puan.`}</p>
+    <div class="tools">${(W.pts||[1,2,3]).map(x=>`<button data-wp="${x}">+1 (${x} puan)</button>`).join('')}${w.length?'<button id="lf-un">Geri al</button>':''}</div></div>`}
+  el.innerHTML=out;
+  const s=$('#lf-s');if(s){const go=()=>{const t=$('#lf-t').value.trim();if(t)setDay(d,x=>x._f={t,ok:0})};s.onclick=go;$('#lf-t').onkeydown=e=>{if(e.key==='Enter')go()}}
+  const ok=$('#lf-ok');if(ok)ok.onchange=()=>setDay(d,x=>x._f={...x._f,ok:ok.checked?1:0});
+  const ed=$('#lf-ed');if(ed)ed.onclick=()=>setDay(d,x=>{delete x._f});
+  el.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>setDay(d,x=>x._w=[...(x._w||[]),+b.dataset.wp]));
+  const un=$('#lf-un');if(un)un.onclick=()=>setDay(d,x=>{x._w=(x._w||[]).slice(0,-1);if(!x._w.length)delete x._w});
+}
 function renderToday(){
   const d=new Date();$('#t-date').textContent=DL[wd(d)]+', '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
   const p=todayPlan();
@@ -1170,15 +1191,21 @@ async function manualUpdateCheck(){const o=$('#st-u');if(o)o.textContent='Denetl
 function renderSettings(){const el=$('#st-card');if(!el)return;const m=me();
   el.innerHTML=`${NATIVE()?`<div class="row" style="align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ln)"><span style="flex:1 1 9em"><b class="sm">Uygulama sürümü</b><br><span class="num" style="font-size:18px">${esc(VER?'v'+String(VER).replace(/^v/,''):'–')}</span></span><button id="st-ub" class="pri" style="flex:0 0 auto">Güncelleme var mı?</button></div><div class="mu sm" id="st-u" style="margin:-4px 0 8px"></div>`:''}<div class="row" style="justify-content:space-between"><div style="flex:1 1 12em"><b>${esc(m.ad||'Profil')}</b><div class="mu sm">${m.cins==='K'?'Kadın':'Erkek'} · ${age()} yaş${m.boy?' · '+m.boy+' cm':''}${m.tenis?' · tenis':''}</div></div><button id="st-e" style="flex:0 0 auto">Düzenle</button></div>
    <div class="tools" style="margin-top:10px"><button id="st-b">Yedek al</button><label class="btn-like"><input type="file" id="st-r" accept="application/json,.json" class="hidden">Yedekten yükle</label></div>
+   <div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-lf" ${LF().focus?'checked':''}> <span><b class="sm">Günün tek önemli işi</b><br><span class="mu sm">Bugün ekranında sabah yazıp akşam işaretlediğin tek satır.</span></span></label></div>
+   <div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-wk" ${LF().work?'checked':''}> <span><b class="sm">İş sayacı</b><br><span class="mu sm">Bitirdiğin işleri puanıyla say, aylık hedefe ne kadar kaldığını gör.</span></span></label></div>
+   ${LF().work?`<div class="grid2" style="margin-top:6px"><label class="f">İşin adı<input id="st-wn" value="${esc(LF().work.name||'Rapor')}"></label><label class="f">Aylık puan hedefi<input inputmode="numeric" id="st-wg" value="${esc(LF().work.goal||140)}"></label></div>`:''}
    <div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-ar" ${S.profile.autoRest===1?'checked':''}> <span><b class="sm">Otomatik dinlenme sayacı</b><br><span class="mu sm">Tekrarı yazınca sayaç kendiliğinden başlar. Dinlenmeyi saatinden takip ediyorsan kapalı bırak.</span></span></label></div>
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><span style="flex:1 1 12em"><b class="sm">Garmin / Health Connect</b><br><span class="mu sm">${S.profile.hc&&S.profile.hc.on?('Bağlı'+(S.profile.hc.last?' · son alma '+new Date(S.profile.hc.last).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')):'Kilo, uyku, dinlenik nabız, adım, koşu ve tenis kendiliğinden gelsin'}</span></span><button id="st-hc" style="flex:0 0 auto">${S.profile.hc&&S.profile.hc.on?'Şimdi al':'Bağla'}</button></div>`:''}
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 10em"><input type="checkbox" id="st-rem" ${(S.profile.rem||{}).on?'checked':''}>Akşam hatırlatması</label><input type="time" id="st-rt" value="${esc((S.profile.rem||{}).time||'21:30')}" style="flex:0 0 7.5em"></div><div class="mu sm">Yalnız o gün işaretlenmemiş alışkanlık varsa hatırlatır.</div>`:''}
 
    <p class="mu sm" style="margin:8px 0 0">${NATIVE()?'Kayıtların yalnız bu telefonda. Ayda bir yedek al; telefon değişince yedekten yükle.':(local?'Kayıtların bu tarayıcıda. Yedek, panoya kopyalanır.':'Kayıtların Claude hesabında. Yedek, panoya kopyalanır.')}</p>`;
-  $('#st-e').onclick=()=>setupForm(false);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const ar=$('#st-ar');if(ar)ar.onchange=async()=>{S.profile={...S.profile,autoRest:ar.checked?1:0};await save('profile',S.profile);toast(ar.checked?'Otomatik sayaç açık.':'Otomatik sayaç kapalı.')};const hb=$('#st-hc');if(hb)hb.onclick=()=>S.profile.hc&&S.profile.hc.on?hcSync(true):hcConnect();const sr=$('#st-rem'),srt=$('#st-rt');if(sr){sr.onchange=()=>setRem(sr.checked,srt.value);srt.onchange=()=>{if(sr.checked)setRem(true,srt.value)}}$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
+  $('#st-e').onclick=()=>setupForm(false);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const setLF=async f=>{const C={...LF()};f(C);S.profile={...S.profile,life:C};await save('profile',S.profile);renderSettings();renderLife()};
+  const lf=$('#st-lf');if(lf)lf.onchange=()=>setLF(C=>C.focus=lf.checked?1:0);const wk=$('#st-wk');if(wk)wk.onchange=()=>setLF(C=>C.work=wk.checked?{name:'Rapor',goal:140,pts:[1,2,3]}:0);
+  const wn=$('#st-wn'),wg=$('#st-wg');if(wn)wn.onchange=()=>setLF(C=>C.work={...C.work,name:wn.value.trim()||'Rapor'});if(wg)wg.onchange=()=>setLF(C=>C.work={...C.work,goal:Math.max(1,num(wg.value)||140)});
+  const ar=$('#st-ar');if(ar)ar.onchange=async()=>{S.profile={...S.profile,autoRest:ar.checked?1:0};await save('profile',S.profile);toast(ar.checked?'Otomatik sayaç açık.':'Otomatik sayaç kapalı.')};const hb=$('#st-hc');if(hb)hb.onclick=()=>S.profile.hc&&S.profile.hc.on?hcSync(true):hcConnect();const sr=$('#st-rem'),srt=$('#st-rt');if(sr){sr.onchange=()=>setRem(sr.checked,srt.value);srt.onchange=()=>{if(sr.checked)setRem(true,srt.value)}}$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
 }
 (function(){const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.App)return;C.Plugins.App.addListener('backButton',()=>{if(!$('#modal').classList.contains('hidden')){close();return}if(location.hash&&location.hash!=='#bugun'){location.hash='#bugun';return}C.Plugins.App.minimizeApp()})})();
-function renderAll(){renderSettings();checkSetup();renderToday();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();renderAtlas()}
+function renderAll(){renderSettings();checkSetup();renderToday();renderLife();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
 window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak};

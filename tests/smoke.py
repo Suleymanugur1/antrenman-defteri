@@ -101,6 +101,13 @@ async def run(width):
         await shot('04-takvim')
 
         await go('profil')
+        await pg.check('#st-lf'); await pg.wait_for_timeout(150); await pg.check('#st-wk'); await pg.wait_for_timeout(150)
+        await go('bugun')
+        await pg.fill('#lf-t', 'Üç rapor bitir'); await pg.click('#lf-s'); await pg.wait_for_timeout(150)
+        await pg.check('#lf-ok'); await pg.click('[data-wp="2"]'); await pg.click('[data-wp="3"]'); await pg.wait_for_timeout(150)
+        lt = await pg.inner_text('#t-life'); assert '5/140' in lt and 'Üç rapor' in lt, lt
+        await shot('03b-hayat')
+        await go('profil')
         await pg.click('text=Test sonucu ekle')
         await pg.fill('#x-grip', '30')
         await pg.fill('#x-jump', '33')
