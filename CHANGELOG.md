@@ -2,6 +2,10 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Düzeltme: açık seans artık başka bir düğmeyle silinmez; yarım kalan seans ertesi gün kaybolmaz
+- 2026-12-09 — Öneriler gri yazılır, yalnız yaptığın setler kaydedilir ("Öneriyi yaz" ile tek dokunuşta doldur)
+- 2026-12-09 — Salon modunda kiloyu yazabilirsin, adım 1/2,5/5 seçilir, dinlenme düğmesi eklendi
+- 2026-12-09 — Garmin eşitlemesi elle girdiğin değerleri ezmez, adımı iki kez saymaz; Profil'de ayarlar katlanır
 - 2026-12-09 — "Bu hafta yoğunum": o hafta program koruma dozuna iner (4 ana hareket, 2 set; kolay koşu yok), pazartesi kendiliğinden kapanır
 - 2026-12-09 — Salon modu: seans sırasında tam ekran, tek set; büyük kg/tekrar düğmeleri ve "Yaptım"
 - 2026-12-08 — Program sekmesinin en üstünde şu anki blok (hedef, hafta, başlangıç); kurulum formu kapalı durur

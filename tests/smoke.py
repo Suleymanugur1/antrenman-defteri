@@ -130,7 +130,7 @@ async def run(width):
         await shot('04-takvim')
 
         await go('profil')
-        await pg.check('#st-lf'); await pg.wait_for_timeout(150); await pg.check('#st-wk'); await pg.wait_for_timeout(150); await pg.fill('#st-wpt','1, 2, 3'); await pg.press('#st-wpt','Tab'); await pg.wait_for_timeout(100); await pg.fill('#st-wg','140'); await pg.press('#st-wg','Tab'); await pg.wait_for_timeout(150)
+        await pg.click('#st-more summary'); await pg.wait_for_timeout(100); await pg.check('#st-lf'); await pg.wait_for_timeout(150); await pg.check('#st-wk'); await pg.wait_for_timeout(150); await pg.fill('#st-wpt','1, 2, 3'); await pg.press('#st-wpt','Tab'); await pg.wait_for_timeout(100); await pg.fill('#st-wg','140'); await pg.press('#st-wg','Tab'); await pg.wait_for_timeout(150)
         await go('bugun')
         await pg.fill('#lf-t', 'Üç rapor bitir'); await pg.click('#lf-s'); await pg.wait_for_timeout(150)
         await pg.check('#lf-ok'); await pg.click('[data-wp="2"]'); await pg.click('[data-wp="3"]'); await pg.wait_for_timeout(150)
