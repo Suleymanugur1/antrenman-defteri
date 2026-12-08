@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — Yeni program hedefleri: yağ kaybı (kası koruyarak), tenis performansı, kondisyon ve VO2max; seçilen hedefin ne yaptığı altında yazar
 - 2026-12-08 — İş sayacı herkese göre ayarlanır: ne sayıldığı, günlük/haftalık/aylık hedef, puanlı ya da yalnız adet
 - 2026-12-08 — Günün tek önemli işi ve iş sayacı (aylık puan hedefiyle): Profil'den aç, Bugün ekranında görünür
 - 2026-12-08 — Güncelleme uygulamanın içinden iner ve kurulum ekranı açılır; sürüm Profil'in en üstünde

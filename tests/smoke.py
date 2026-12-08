@@ -54,6 +54,16 @@ async def run(width):
         await pg.wait_for_timeout(300)
         assert await pg.locator('#p-out .day').count() == 7, 'haftalık program 7 gün değil'
         await shot('02-program')
+        for g in ['yag','tenis','kondisyon']:
+            await pg.select_option('#p-goal', g); await pg.select_option('#p-run', '4')
+            assert len(await pg.inner_text('#p-gdesc')) > 20, 'hedef açıklaması yok'
+            await pg.click('#p-make'); await pg.wait_for_timeout(300)
+            if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
+            txt = await pg.inner_text('#p-out')
+            print(g, 'sert koşu:', txt.count('eşik ya da aralıklı'))
+            assert await pg.locator('#p-out .day').count() == 7, g
+        await pg.select_option('#p-goal', 'saglik'); await pg.select_option('#p-run', '0'); await pg.click('#p-make'); await pg.wait_for_timeout(300)
+        if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
         await pg.locator('#p-out .exn').first.click()
         await pg.wait_for_timeout(200)
         assert 'Hedef' in await pg.locator('#modal-c').inner_text(), 'hareket bilgisi açılmadı'
