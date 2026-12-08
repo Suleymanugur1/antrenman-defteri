@@ -55,3 +55,13 @@ Sıradakiler (önem sırasıyla):
 7. Vücut ölçüleri (bel, kol) — kilo grafiği yanına.
 8. Yıllık ısı haritası (GitHub tarzı) — Takvim'de.
 Yapılmayacak: sosyal akış/liderlik tablosu (tek kullanıcı), yapay zekâ koçu (kitap kuralları zaten var).
+
+## Hayat takibi eklemeleri (Süleyman onayladı, 2026-12-08 23:05) — gece bunlar ÖNCE yapılacak
+Hepsi genel olsun (kardeşi de kullanacak): Profil'den açılıp kapanır, varsayılan kapalı; Süleyman kendi telefonunda açar.
+1. İş sayacı: Takvim'de "bugün bitirdiğim iş" +1 düğmesi, işe puan seçimi (1/2/3), aylık puan hedefi çubuğu (varsayılan 140, ayarlanır), ad ayarlanır (varsayılan "Rapor").
+2. Günün tek önemli işi: Bugün ekranında sabah tek satır, akşam tik; akşam hatırlatmasına "tek işini yaptın mı" eklenir; Takvim'de yapıldı oranı.
+3. Dirsek/ağrı takibi: tenis ve salon kaydından sonra isteğe bağlı 0–10 ağrı ve bölge (dirsek varsayılan seçenek); hangi hareket ya da seanstan sonra arttığını haftalık değerlendirmede göster.
+4. Tenis ekipmanı: raket, kordaj tipi, gerginlik, tarih; 90 gün geçince uyarı.
+5. Piyano dakika + parça, kitap adı + sayfa: alışkanlık işaretlenince isteğe bağlı küçük alan.
+6. "Günde 1 porsiyon sebze/meyve" alışkanlık seçeneği (HOPT'a, varsayılan kapalı).
+Yapılmayacak: kalori sayımı. İlaç ve ruh hali takibi Süleyman isterse eklenecek; kendiliğinden ekleme.
