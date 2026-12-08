@@ -389,10 +389,10 @@ function renderToday(){
   else{
     const items=p.items||[];
     const btn=it=>{const ty=it.kind;if(doneToday(ty))return`<p style="margin:6px 0 0;opacity:.9">✓ Kaydedildi</p>`;
-      if(ty==='salon')return`<div class="tools"><button data-q="same" style="background:#fff;color:var(--ac);border-color:#fff">Önerilen gibi yaptım</button><button data-q="start" style="background:transparent;color:#fff;border-color:#ffffff88">Değerleri gir</button></div>`;
+      if(ty==='salon')return`<div class="tools"><button data-q="same" style="background:#fff;color:var(--ac);border-color:#fff">Önerilen gibi yaptım</button><button data-q="start" style="background:transparent;color:#fff;border-color:#ffffff88">Değerleri gir</button><button data-q="short" style="background:transparent;color:#fff;border-color:#ffffff88">Kısa seans</button></div>`;
       return`<div class="tools"><button data-q="${ty}" style="background:#fff;color:var(--ac);border-color:#fff">Yapıldı${ty==='tenis'?' (90 dk sayılır)':' (40 dk sayılır)'}</button><button data-q="${ty}-d" style="background:transparent;color:#fff;border-color:#ffffff88">Ayrıntı gir</button></div>`};
     $('#t-plan').innerHTML=items.length?`<div class="plan"><div class="mu">Planlanan</div>${items.map(it=>`<h3 style="margin-top:8px">${esc(it.label)}</h3>${it.ex?`<details style="background:transparent;border:0;padding:0;margin:2px 0"><summary style="min-height:36px;color:#fff;background:transparent">${it.ex.length} egzersiz</summary><ol>${it.ex.map(x=>`<li><button class="exn" style="color:#fff" data-info="${esc(x.grp+'|'+x.name)}">${esc(x.name)}</button> <span style="opacity:.8">· ${esc(x.dose)}${esc(sugText(x))}</span></li>`).join('')}</ol></details>`:`<p style="margin:4px 0 0">${esc(it.note||'')}</p>`}${btn(it)}`).join('')}</div>`:`<div class="card"><b>Dinlenme günü.</b> <span class="mu sm">Toparlanma da programın parçası.</span></div>`;
-    $('#t-plan').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='same')sameAsLast();else if(q==='start')startDraft();else if(q.endsWith('-d'))quick(q.slice(0,-2));else quickDone(q)});
+    $('#t-plan').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='same')sameAsLast();else if(q==='short')shortSession();else if(q==='start')startDraft();else if(q.endsWith('-d'))quick(q.slice(0,-2));else quickDone(q)});
   }
   renderDraft();renderWeek();renderHist();renderDaily();renderAlerts();renderBlock();renderWeekReview();renderReport();
 }
@@ -558,6 +558,20 @@ async function sameAsLast(){
   const ups=g.ex.filter(x=>(suggestSets(x)||{}).up).length;
   const id='s_'+Date.now();const s={type:'salon',date:today(),t:new Date().toTimeString().slice(0,5),title:g.label,ex,oneTap:1};S.sessions[id]=s;renderAll();
   toast(ups?`Kaydedildi. ${ups} harekette yük 2,5 kg artırılmış öneriyle.`:'Önerilen değerlerle kaydedildi.');await save(id,s);
+}
+
+/* zaman yokken: ana (çok eklemli) hareketlerde 2 zor set, önerilen yükle; koruma dozu (B14, M-B) */
+async function shortSession(){
+  const p=todayPlan();const g=p&&(p.items||[]).find(i=>i.ex);if(!g)return;
+  const main=g.ex.filter(x=>!x.prot&&/^(3–5|4–6|6–10|8–15)$/.test(x.range||'')).slice(0,3);
+  if(!main.length){toast('Kısa seans için ana hareket bulunamadı.');return}
+  modal(`<h3>Kısa seans</h3><p class="sm" style="margin:6px 0">Zaman yokken ana hareketlerde 1–3 zor set kazanımı korur <span class="ev">M-B</span>. Kaydedilecek: ${main.map(x=>esc(x.name)).join(', ')} · her birinde 2 set, önerilen yükle.</p>
+    <div class="row"><button class="pri" id="ks-y">Yaptım, kaydet</button><button id="ks-d">Değerleri gir</button><button id="ks-n">Vazgeç</button></div>`,c=>{
+    c.querySelector('#ks-n').onclick=close;
+    const ex=main.map(x=>{const sg=suggestSets({...x,sets:2});return{name:x.name,grp:x.grp,range:x.range,rest:x.rest,sets:sg?sg.sets:[{kg:'',r:'',rir:''},{kg:'',r:'',rir:''}]}});
+    c.querySelector('#ks-d').onclick=()=>{close();draft={type:'salon',date:today(),title:g.label+' (kısa)',ex};renderDraft()};
+    c.querySelector('#ks-y').onclick=async()=>{if(ex.some(e=>!num(e.sets[0].kg)&&!num(e.sets[0].r))){close();draft={type:'salon',date:today(),title:g.label+' (kısa)',ex};renderDraft();toast('Önceki kayıt olmayan hareketlerin değerlerini gir.');return}
+      const id='s_'+Date.now();const s={type:'salon',date:today(),t:new Date().toTimeString().slice(0,5),title:g.label+' (kısa)',ex,oneTap:1,short:1};S.sessions[id]=s;close();renderAll();await save(id,s)}});
 }
 async function quickDone(kind){
   const P=todayPlan();const it=(P&&P.items||[]).find(i=>i.kind===kind);
@@ -919,7 +933,7 @@ function plannedAuto(h,wdN){if(h.auto==='tarti'||!S.program)return true;const it
 function due(h,d){const w=wd(pd(d));if(h.auto)return plannedAuto(h,w);if(h.days)return h.days.includes(w);if(h.weekly)return false;return true}
 function doneSlots(h,d){if(h.auto)return autoDone(h,d)?h.slots.map((_,i)=>i):[];return((hlog()[d]||{})[h.id])||[]}
 function dayScore(d){let need=0,got=0;habits().forEach(h=>{const n=h.slots.length,ds=doneSlots(h,d).length;if(due(h,d)){need+=n;got+=Math.min(n,ds)}else if(ds){got+=0}});return need?got/need:null}
-async function toggleSlot(hid,d,i){if(!S.habits||!S.habits.start){S.habits={list:habits(),start:hStart()};save('habits',S.habits)}const L={...hlog()};const day={...(L[d]||{})};const cur=new Set(day[hid]||[]);cur.has(i)?cur.delete(i):cur.add(i);day[hid]=[...cur].sort();L[d]=day;S.hlog=L;renderHabits();await save('hlog',L)}
+async function toggleSlot(hid,d,i){setTimeout(scheduleRem,500);if(!S.habits||!S.habits.start){S.habits={list:habits(),start:hStart()};save('habits',S.habits)}const L={...hlog()};const day={...(L[d]||{})};const cur=new Set(day[hid]||[]);cur.has(i)?cur.delete(i):cur.add(i);day[hid]=[...cur].sort();L[d]=day;S.hlog=L;renderHabits();await save('hlog',L)}
 function weekCount(h,d){const st=weekStart(pd(d));let c=0;for(let k=0;k<7;k++){const x=ymd(new Date(st.getFullYear(),st.getMonth(),st.getDate()+k));if(doneSlots(h,x).length)c++}return c}
 function streak(h){let c=0;const t=new Date();for(let k=0;k<400;k++){const d=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-k));
   if(h.weekly){if(k%7)continue;const ok=weekCount(h,d)>=h.weekly;if(k===0&&!ok)continue;if(!ok)break;c++;continue}
@@ -1028,6 +1042,21 @@ function restore(file){const r=new FileReader();r.onload=async()=>{try{const o=J
     c.querySelector('#m-y').onclick=async()=>{S={...S,...o.S};mig(S.program);Object.values(S.sessions||{}).forEach(mig);close();renderAll();
       if(col){for(const k of['program','daily','weights','profile','habits','hlog'])if(S[k])await save(k,S[k]);for(const [id,s] of Object.entries(S.sessions||{}))await save(id,s)}else lsSet();toast('Yedek yüklendi.')}})}catch(e){toast('Bu dosya bir Antrenman Defteri yedeği değil.')}};r.readAsText(file)}
 
+
+/* ---------- akşam hatırlatması (yalnız APK, varsayılan kapalı) ---------- */
+const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+function habitsLeft(d){return habits().filter(h=>!h.auto&&!h.weekly&&due(h,d)&&doneSlots(h,d).length<h.slots.length).length}
+async function scheduleRem(){
+  const L=LN();if(!NATIVE()||!L)return;const R=(S.profile&&S.profile.rem)||{};
+  try{await L.cancel({notifications:Array.from({length:8},(_,k)=>({id:9100+k}))})}catch(e){}
+  if(!R.on)return;const[hh,mm]=String(R.time||'21:30').split(':').map(Number);const now=new Date();const list=[];
+  for(let k=0;k<8;k++){const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k,hh,mm||0);if(at<=now)continue;const d=ymd(at);
+    if(k===0){const n=habitsLeft(d);if(!n)continue;list.push({id:9100+k,title:'Antrenman Defteri',body:`Bugün takvimde ${n} iş işaretlenmedi.`,schedule:{at,allowWhileIdle:false}})}
+    else list.push({id:9100+k,title:'Antrenman Defteri',body:'Bugünkü alışkanlıklarını işaretlemeyi unutma.',schedule:{at,allowWhileIdle:false}})}
+  if(list.length)try{await L.schedule({notifications:list})}catch(e){}
+}
+async function setRem(on,time){const L=LN();if(on&&L){try{const p=await L.requestPermissions();if(p&&p.display&&p.display!=='granted'){toast('Bildirim izni verilmedi; telefon ayarlarından açabilirsin.');on=false}}catch(e){}}
+  S.profile={...S.profile,rem:{on:!!on,time:time||'21:30'}};renderSettings();await save('profile',S.profile);scheduleRem()}
 /* ---------- sürüm ve güncelleme (yalnız APK) ---------- */
 const REL_API='https://api.github.com/repos/Suleymanugur1/antrenman-defteri/releases/latest';
 const REL_URL='https://github.com/Suleymanugur1/antrenman-defteri/releases/latest/download/AntrenmanDefteri.apk';
@@ -1060,16 +1089,18 @@ async function manualUpdateCheck(){const o=$('#st-u');if(o)o.textContent='Denetl
 function renderSettings(){const el=$('#st-card');if(!el)return;const m=me();
   el.innerHTML=`<div class="row" style="justify-content:space-between"><div style="flex:1 1 12em"><b>${esc(m.ad||'Profil')}</b><div class="mu sm">${m.cins==='K'?'Kadın':'Erkek'} · ${age()} yaş${m.boy?' · '+m.boy+' cm':''}${m.tenis?' · tenis':''}</div></div><button id="st-e" style="flex:0 0 auto">Düzenle</button></div>
    <div class="tools" style="margin-top:10px"><button id="st-b">Yedek al</button><label class="btn-like"><input type="file" id="st-r" accept="application/json,.json" class="hidden">Yedekten yükle</label></div>
+   ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 10em"><input type="checkbox" id="st-rem" ${(S.profile.rem||{}).on?'checked':''}>Akşam hatırlatması</label><input type="time" id="st-rt" value="${esc((S.profile.rem||{}).time||'21:30')}" style="flex:0 0 7.5em"></div><div class="mu sm">Yalnız o gün işaretlenmemiş alışkanlık varsa hatırlatır.</div>`:''}
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><span class="mu sm" style="flex:1 1 8em">Sürüm ${esc(VER||'–')}</span><button id="st-ub" style="flex:0 0 auto">Güncelleme var mı?</button></div><div class="mu sm" id="st-u"></div>`:''}
    <p class="mu sm" style="margin:8px 0 0">${NATIVE()?'Kayıtların yalnız bu telefonda. Ayda bir yedek al; telefon değişince yedekten yükle.':(local?'Kayıtların bu tarayıcıda. Yedek, panoya kopyalanır.':'Kayıtların Claude hesabında. Yedek, panoya kopyalanır.')}</p>`;
-  $('#st-e').onclick=()=>setupForm(false);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
+  $('#st-e').onclick=()=>setupForm(false);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const sr=$('#st-rem'),srt=$('#st-rt');if(sr){sr.onchange=()=>setRem(sr.checked,srt.value);srt.onchange=()=>{if(sr.checked)setRem(true,srt.value)}}$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
 }
 (function(){const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.App)return;C.Plugins.App.addListener('backButton',()=>{if(!$('#modal').classList.contains('hidden')){close();return}if(location.hash&&location.hash!=='#bugun'){location.hash='#bugun';return}C.Plugins.App.minimizeApp()})})();
 function renderAll(){renderSettings();checkSetup();renderToday();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
 window.__ad={weekReview,addDays,ymd,weekStart,alerts};
-loadDraft();route();renderAll();initStore().then(()=>setTimeout(autoUpdateCheck,1500));
+loadDraft();route();renderAll();initStore().then(()=>{setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000)});
+try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem()})}catch(e){}
 }
 </script>
 </body>

@@ -2,6 +2,8 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — İsteğe bağlı akşam hatırlatması (Profil'den aç, saatini seç); o gün her şey işaretliyse gelmez
+- 2026-12-08 — Zaman yokken "Kısa seans": ana hareketlerde 2 zor set, tek dokunuşla
 - 2026-12-08 — Yazı tipleri uygulamanın içinde; internetsiz de aynı görünür
 - 2026-12-08 — Programda her hareketi düzenleyebilirsin: set sayısı, aynı kas grubundan başka hareket, çıkarma
 - 2026-12-08 — Haftalık değerlendirme: her hafta başında geçen haftanın özeti, kilo hızı ve tek değişiklik önerisi
