@@ -15,6 +15,17 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 - Web sürümü (claude.ai artifact) aynı `www/index.html` ile çalışır; `NATIVE()` dalları bozulmamalı.
 - **Her gece oturumunda kullanıcı testi zorunlu (Süleyman istedi, 2026-12-09):** iş yapmadan önce ve sonra ayrı bir ajana (kodu görmemiş) kullanıcı testi yaptır. Ajan Playwright ile 360 ve 390 px'te, açık ve koyu modda, en az üç kullanıcı gibi davransın: (1) yeni kuran kardeş (kadın/erkek, tenis yok, salon 3 gün), (2) Süleyman (tenis 3 gün + salon 3 gün, Garmin, iş sayacı açık), (3) hiç programı olmayan, yalnız takvim kullanan. Her biri: ilk kurulum, program kurma, seans kaydı (liste ve salon modu), yarım seans, geçmiş güne dokunma, ayarlar, yedek alma/yükleme. Bulduğu hataları "kesin/muhtemel" diye sıralasın; kesin olanlar o gece düzeltilsin, smoke testine adım eklensin, kalanlar bu dosyanın "Denetim" bölümüne yazılsın.
 
+## GECE SIRASI (2026-12-09 gecesi; bu sıra aşağıdaki bütün listelerin önüne geçer)
+0. Başta kullanıcı testi (kurallardaki 3 kullanıcı); kesin hataları düzelt.
+1. Önerilerin doğruluğunu kitaptan test et (aşağıdaki bölüm) — yanlışları düzelt, tests/oneriler.json ekle.
+2. Hayat takibi kalanları: dirsek/ağrı takibi, kordaj hatırlatması, piyano/kitap günlüğü, sebze-meyve alışkanlığı.
+3. Freeletics maddeleri: seans sonu Kolay/Tam/Zor, "30 dk / ekipman yok" modu, blok sonu ek hedef sorusu.
+4. Seans sonu özet kartı, kas toparlanma haritası, hareket notu.
+5. Rehabilitasyon ve koruma modülü (aşağıdaki bölüm).
+6. İlk açılış tanıtımı, turnuva modu, kayak hazırlığı, uyku-performans, büyük yazı/tema, uzun basma kısayolları, widget.
+7. Denetim kalanları (seans düzenleme, program sayfası katlanır günler, hareket çeşidi seçimi, kelime birliği).
+Sonda yeniden kullanıcı testi. Her iş bitince ayrı push (derleme sürümü artar); yarım iş push edilmez.
+
 ## Sıradaki işler (öncelik sırasıyla)
 
 1. ~~Duman testleri~~ (yapıldı: `python3 tests/smoke.py [klasör]`; CI'da derlemeden önce çalışır, yeni özellik ekleyince teste de adım ekle)
