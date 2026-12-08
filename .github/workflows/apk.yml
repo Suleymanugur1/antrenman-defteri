@@ -17,6 +17,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Duman testi
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium >/dev/null
+          python tests/smoke.py
       - run: npm install
       - run: npx cap add android
       - name: Uygulama ikonu
@@ -46,8 +54,11 @@ jobs:
         run: |
           keytool -printcert -jarfile AntrenmanDefteri.apk | grep SHA256: | head -1 | tee sig.txt
           grep -q "5C:F0:E4:22:40:8A:9E:2C" sig.txt
+      - name: Sürüm notları (CHANGELOG'un en üstteki satırları)
+        run: grep -m 6 '^- ' CHANGELOG.md | sed -E 's/^- [0-9-]+ — //' > notes.md || true
       - uses: softprops/action-gh-release@v2
         with:
+          body_path: notes.md
           tag_name: v1.${{ github.run_number }}
           name: Antrenman Defteri 1.${{ github.run_number }}
           make_latest: true

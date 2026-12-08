@@ -1,0 +1,110 @@
+"""Duman testi: uygulamanın ana akışlarını tarayıcıda çalıştırır; sayfa hatası ya da beklenen öğe yoksa başarısız olur.
+Kullanım: python3 tests/smoke.py [ekran_görüntüsü_klasörü]"""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'www')
+OUT = sys.argv[1] if len(sys.argv) > 1 else None
+BASE = 'http://app.local/'
+
+
+async def run(width):
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        pg = await b.new_page(viewport={'width': width, 'height': 860})
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.route('**/*fonts.g*', lambda r: r.abort())
+
+        async def serve(r):
+            name = r.request.url.split(BASE)[1].split('#')[0].split('?')[0] or 'index.html'
+            path = os.path.join(ROOT, name)
+            if not os.path.isfile(path):
+                return await r.fulfill(status=404, body='')
+            ct = 'text/html' if name.endswith('.html') else 'application/json' if name.endswith('.json') else None
+            await r.fulfill(path=path, content_type=ct)
+        await pg.route(BASE + '**', serve)
+
+        async def shot(n):
+            if OUT:
+                os.makedirs(OUT, exist_ok=True)
+                await pg.screenshot(path=os.path.join(OUT, f'{width}-{n}.png'), full_page=True)
+
+        async def go(tab):
+            await pg.goto(BASE + 'index.html#' + tab)
+            await pg.wait_for_timeout(350)
+
+        await pg.goto(BASE + 'index.html')
+        await pg.wait_for_selector('#o-s', timeout=5000)  # ilk açılış formu
+        await shot('01-ilk-acilis')
+        await pg.fill('#o-ad', 'Test')
+        await pg.select_option('#o-c', 'K')
+        await pg.fill('#o-y', '1998')
+        await pg.fill('#o-b', '165')
+        await pg.fill('#o-w0', '62')
+        await pg.fill('#o-w1', '58')
+        await pg.select_option('#o-t', '1')
+        await pg.click('#o-s')
+        await pg.wait_for_timeout(300)
+        assert await pg.locator('#modal.hidden').count() == 1, 'ilk açılış formu kapanmadı'
+
+        await go('program')
+        await pg.click('#p-salon button[data-d="0"]') if await pg.locator('#p-salon button.on[data-d="0"]').count() == 0 else None
+        await pg.click('#p-make')
+        await pg.wait_for_timeout(300)
+        assert await pg.locator('#p-out .day').count() == 7, 'haftalık program 7 gün değil'
+        await shot('02-program')
+
+        await go('bugun')
+        await pg.click('#b-start')
+        await pg.wait_for_timeout(200)
+        await pg.select_option('#d-add', index=1)
+        await pg.wait_for_timeout(150)
+        inp = pg.locator('#t-active .ex').last.locator('input')
+        await inp.nth(0).fill('40')
+        await inp.nth(1).fill('8')
+        await inp.nth(2).fill('2')
+        await pg.click('#d-save')
+        await pg.wait_for_timeout(300)
+        assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'
+        await shot('03-bugun')
+
+        await go('takvim')
+        btn = pg.locator('#h-today .slot').first
+        if await btn.count():
+            await btn.click()
+            await pg.wait_for_timeout(200)
+        assert await pg.locator('#h-cal .c').count() >= 28, 'takvim çizilmedi'
+        await shot('04-takvim')
+
+        await go('profil')
+        await pg.click('text=Test sonucu ekle')
+        await pg.fill('#x-grip', '30')
+        await pg.fill('#x-jump', '33')
+        await pg.fill('#x-push', '20')
+        await pg.fill('#x-vo2', '40')
+        await pg.fill('#x-fat', '24')
+        await pg.click('#x-save')
+        await pg.wait_for_timeout(400)
+        txt = await pg.locator('#r-axes').inner_text()
+        assert 'veri yok' not in txt, 'beşgen puanları hesaplanmadı'
+        await shot('05-profil')
+
+        await go('atlas')
+        assert await pg.locator('#a-out .exa').count() >= 3, 'atlas boş'
+        await shot('06-atlas')
+
+        # yatay taşma denetimi
+        over = await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
+        assert not over, f'{width}px genişlikte yatay taşma var'
+
+        await b.close()
+        assert not errs, 'sayfa hataları: ' + ' | '.join(errs)
+
+
+async def main():
+    for w in (390, 360):
+        await run(w)
+    print('DUMAN TESTİ GEÇTİ')
+
+asyncio.run(main())
