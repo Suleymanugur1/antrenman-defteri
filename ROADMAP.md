@@ -83,3 +83,16 @@ Not: çoklu hedef kitapla uyumlu hale getirildi: ek hedef = koruma dozu (B14); k
 7. Uyku ve performans satırı (haftalık değerlendirmede, Health Connect uykusu + seans e1RM)
 8. Büyük yazı seçeneği ve elle açık/koyu tema seçimi (Profil)
 9. Uzun basma kısayolları (Android app shortcuts: Seansı başlat, Tartı gir, İş +1)
+
+## Önerilerin doğruluğunu kitaptan test et (Süleyman istedi, 2026-12-09 00:19) — YÜKSEK ÖNCELİK
+Uygulamadaki her öneri metni, doz, eşik ve kanıt düzeyi kitapla (Claude Docs 3AK9VmWuXwVwFvgKEqQsaa) tek tek karşılaştırılacak:
+- dose() tüm hedefler (set, tekrar, RIR, dinlenme), GDESC metinleri, makeProgram ok/warn notları ve kanıt kodları
+- suggestSets çift ilerleme kuralı ve artış miktarları (Ek F), hint() metinleri, ısınma rampası
+- alerts() eşikleri (ağrı, nabız, adım, plato, koşu), weekReview metinleri, protein hedefi (B8), kilo kayıp hızı
+- normlar ve beşgen yüzdelikleri (FRIEND, Dodds, CHMS, Cooper), test protokolü metinleri
+- yeni hedefler (yağ, tenis, kondisyon, güç, kemik, denge) ve çoklu hedef notları: kitapta karşılığı yoksa dış kaynak (ACSM 2026, DSÖ 2020, LIFTMOR) açıkça yazılsın
+Yöntem: ayrı bir ajan kitabı okuyup her öneriyi "uyumlu / farklı / kitapta yok" diye işaretlesin; farklı olanlar düzeltilsin, test (tests/) ile bir öneri tablosu (tests/oneriler.json) karşılaştırılsın ki sonradan bozulmasın.
+
+## Denetim (2026-12-09) — kalanlar
+Düzeltilen: açık seansın ezilmesi, yarım seansın ertesi gün silinmesi, önerinin yapılmış gibi kaydedilmesi, Bitti metni, Vazgeç/kopyala onayı.
+Kalan kullanılabilirlik: kaydedilmiş seansı düzenleme ve geçmiş tarihli seans; program sayfası uzun (günler katlanır, bugün açık); hareket adlarında çeşit seçimi (Squat → back/front/goblet); kelime birliği (Yaptım/Yapıldı/Kaydedildi); karanlık modda plan kartı kontrastı; restore'un tüm anahtarları değiştirmesi; takvimde alışkanlık başına başlangıç.
