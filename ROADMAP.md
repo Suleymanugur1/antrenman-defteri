@@ -13,6 +13,7 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 - **Güncelleme:** APK açılışta günde bir kez GitHub'daki son sürümü denetler, yeni sürüm varsa yeniliklerle birlikte sorar ("İndir ve güncelle" / "Sonra"; Sonra 3 gün susar). Profil'de sürüm numarası ve elle "Güncelleme var mı?" düğmesi var. Yenilikler CHANGELOG.md'nin en üstteki 6 satırından gelir: **yeni satırları en üste, kullanıcının anlayacağı dille yaz.**
 - **İstenmeyenler:** SMS okuma, sohbet botu, sosyal paylaşım, reklam.
 - Web sürümü (claude.ai artifact) aynı `www/index.html` ile çalışır; `NATIVE()` dalları bozulmamalı.
+- **Her gece oturumunda kullanıcı testi zorunlu (Süleyman istedi, 2026-12-09):** iş yapmadan önce ve sonra ayrı bir ajana (kodu görmemiş) kullanıcı testi yaptır. Ajan Playwright ile 360 ve 390 px'te, açık ve koyu modda, en az üç kullanıcı gibi davransın: (1) yeni kuran kardeş (kadın/erkek, tenis yok, salon 3 gün), (2) Süleyman (tenis 3 gün + salon 3 gün, Garmin, iş sayacı açık), (3) hiç programı olmayan, yalnız takvim kullanan. Her biri: ilk kurulum, program kurma, seans kaydı (liste ve salon modu), yarım seans, geçmiş güne dokunma, ayarlar, yedek alma/yükleme. Bulduğu hataları "kesin/muhtemel" diye sıralasın; kesin olanlar o gece düzeltilsin, smoke testine adım eklensin, kalanlar bu dosyanın "Denetim" bölümüne yazılsın.
 
 ## Sıradaki işler (öncelik sırasıyla)
 
