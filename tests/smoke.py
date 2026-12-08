@@ -65,6 +65,13 @@ async def run(width):
             print(g, 'sert koşu:', txt.count('eşik ya da aralıklı'))
             assert await pg.locator('#p-out .day').count() == 7, g
         await pg.evaluate("document.querySelector('#p-form').open=true")
+        await pg.select_option('#p-goal', 'kemik'); await pg.select_option('#p-run', '3'); await pg.select_option('#p-mod', 'Yüzme'); await pg.select_option('#p-pil', '1')
+        await pg.click('#p-make'); await pg.wait_for_timeout(300)
+        if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
+        po = await pg.inner_text('#p-out'); assert 'Yüzme' in po and 'Pilates' in po and 'yetmez' in po, po[:400]
+        await pg.select_option('#p-mod', 'Koşu') if await pg.locator('#p-form[open]').count() else None
+        await pg.evaluate("document.querySelector('#p-form').open=true"); await pg.select_option('#p-mod', 'Koşu'); await pg.select_option('#p-pil', '0')
+        await pg.evaluate("document.querySelector('#p-form').open=true")
         await pg.select_option('#p-goal', 'yag'); await pg.click('#p-extra [data-g="kas"]'); await pg.click('#p-extra [data-g="tenis"]')
         print('dbg', await pg.eval_on_selector('#p-goal','e=>e.value'), await pg.eval_on_selector_all('#p-extra .pri','l=>l.map(x=>x.dataset.g)'))
         await pg.click('#p-make'); await pg.wait_for_timeout(300)
@@ -111,6 +118,9 @@ async def run(width):
         await pg.click('#d-save')
         await pg.wait_for_timeout(300)
         assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'
+        await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
+        ht = await pg.inner_text('#t-hist'); assert 'Yüzme' in ht, (ht, errs, await pg.inner_text('#banner'))
+        st = await pg.inner_text('#t-stats'); assert 'Diğer' in st, st
         await shot('03-bugun')
 
         assert await pg.evaluate("(()=>{const a=window.__ad;return !!a.weekReview(a.addDays(a.ymd(a.weekStart()),-7)).ch.t})()"), 'haftalık değerlendirme hesaplanmadı'

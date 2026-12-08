@@ -96,3 +96,6 @@ Yöntem: ayrı bir ajan kitabı okuyup her öneriyi "uyumlu / farklı / kitapta 
 ## Denetim (2026-12-09) — kalanlar
 Düzeltilen: açık seansın ezilmesi, yarım seansın ertesi gün silinmesi, önerinin yapılmış gibi kaydedilmesi, Bitti metni, Vazgeç/kopyala onayı.
 Kalan kullanılabilirlik: kaydedilmiş seansı düzenleme ve geçmiş tarihli seans; program sayfası uzun (günler katlanır, bugün açık); hareket adlarında çeşit seçimi (Squat → back/front/goblet); kelime birliği (Yaptım/Yapıldı/Kaydedildi); karanlık modda plan kartı kontrastı; restore'un tüm anahtarları değiştirmesi; takvimde alışkanlık başına başlangıç.
+
+## Yüzme / pilates (2026-12-09 yapıldı: aktivite kaydı, kardiyo türü, pilates günü)
+Sırada: yüzme için teknik/aralık şablonları (kitapta yüzme protokolü yok; dış kaynak gerekirse açıkça yaz), pilates/mobilite hareket listesi (Ek A'da yoksa ekleme, kitapta karşılığı aranacak), aktivite kaydında türe göre kitaptan kısa not.

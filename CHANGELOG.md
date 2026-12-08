@@ -2,6 +2,8 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Yüzme, pilates, bisiklet, yürüyüş, yoga, kayak kaydı ("Diğer aktivite"); Garmin'den de gelir
+- 2026-12-09 — Programda kardiyo türü (koşu, bisiklet, yüzme, karışık) ve haftada 1–2 pilates/yoga günü
 - 2026-12-09 — Düzeltme: açık seans artık başka bir düğmeyle silinmez; yarım kalan seans ertesi gün kaybolmaz
 - 2026-12-09 — Öneriler gri yazılır, yalnız yaptığın setler kaydedilir ("Öneriyi yaz" ile tek dokunuşta doldur)
 - 2026-12-09 — Salon modunda kiloyu yazabilirsin, adım 1/2,5/5 seçilir, dinlenme düğmesi eklendi
