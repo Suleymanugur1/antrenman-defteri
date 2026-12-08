@@ -42,3 +42,16 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 ## Kayıt
 
 Her işten sonra `CHANGELOG.md`'ye tarihli bir satır ekle.
+
+## Araştırmadan gelen sıradaki işler (2026-12-08; Hevy/Strong/Fitbod/Alpha Progression'ın övülen özellikleri)
+Yapıldı: kişisel rekor, ısınma önerisi, hareket gelişim grafiği, otomatik dinlenme sayacı (ayar, varsayılan kapalı), seri esnekliği.
+Sıradakiler (önem sırasıyla):
+1. Seans sonu özet kartı: süre, toplam hacim, çalışan kaslar (atlas renkleriyle), rekorlar; paylaşılabilir görsel.
+2. Kas toparlanma haritası: atlasta son 72 saatte çalışan kaslar renkli; "bugün ne çalışayım" önerisine bağla.
+3. Set notu ve hareket notu (ör. "sırt yuvarlanıyor", koltuk yüksekliği 4).
+4. Ana ekran widget'ı: bu haftaki seans sayısı, bugünkü plan.
+5. CSV dışa aktarma (Strong/Hevy biçimine yakın).
+6. Süper set işaretleme (iki hareketi birlikte dinlenme).
+7. Vücut ölçüleri (bel, kol) — kilo grafiği yanına.
+8. Yıllık ısı haritası (GitHub tarzı) — Takvim'de.
+Yapılmayacak: sosyal akış/liderlik tablosu (tek kullanıcı), yapay zekâ koçu (kitap kuralları zaten var).
