@@ -58,6 +58,17 @@ async def run(width):
         await pg.wait_for_timeout(200)
         assert 'Hedef' in await pg.locator('#modal-c').inner_text(), 'hareket bilgisi açılmadı'
         await pg.click('#xi-c')
+        await pg.locator('#p-out .ped').first.click()
+        await pg.wait_for_timeout(150)
+        await pg.click('#pe-p')
+        await pg.wait_for_timeout(150)
+        alt = pg.locator('#modal-c [data-alt]').first
+        if await alt.count():
+            await alt.click()
+            await pg.wait_for_timeout(200)
+        else:
+            await pg.click('#pe-c')
+        assert await pg.locator('#modal.hidden').count() == 1, 'düzenleme penceresi kapanmadı'
 
         await go('bugun')
         await pg.click('#b-start')

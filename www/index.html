@@ -35,6 +35,7 @@ label.f{display:block;font-size:13px;color:var(--mu)}label.f input,label.f selec
 .okm{border-left:3px solid var(--ok);padding:8px 10px;background:var(--pn);margin:6px 0;font-size:14px}
 .ev{font-size:11px;color:var(--mu);white-space:nowrap}
 .hidden{display:none!important}
+.ped{all:unset;cursor:pointer;font-size:12px;color:var(--sp);padding:2px 4px;border-radius:6px}.ped:focus-visible{outline:2px solid var(--sp)}
 .exn{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px}.exn:focus-visible{outline:2px solid var(--sp);outline-offset:2px}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--pn);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(5,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--mu);font-size:13px;gap:2px}
@@ -683,6 +684,31 @@ function makeProgram(goal,salon,tenis,runs,lvl){
   if(goal==='kosu')ok.push('Ağır alt vücut setlerinden sonra kısa plyometri: 40–60 temasla başla, haftada %10–20\'den fazla artırma. <span class="ev">M-D</span>');
   return{goal,model,week:W,vol,warn,ok,made:today(),salon:sal,tenis,runs,lvl,blockLen:6,blockNo:1,blockStart:today()};
 }
+
+/* ---------- programda hareket düzenleme ---------- */
+const NOSWAP=new Set(['Heavy-slow calf raise (rehab)','Spanish squat','Strapless pulls (deadlift, row, pulldown, pull-up)','Thick-grip, towel or rope pulls','Squat, deadlift, good morning','Tibialis raise (band, weight)']);
+function recalcVol(P){const vol={};GROUPS.forEach(g=>vol[g]=0);P.week.forEach(day=>day.items.filter(i=>i.ex).forEach(it=>it.ex.forEach(e=>{vol[e.grp]+=e.sets;synOf(e.name,e.grp).forEach(g=>vol[g]+=e.sets*.5)})));P.vol=vol}
+function setDose(x,n){x.sets=n;x.dose=String(x.dose).replace(/^(Tenis koruma: )?\d+ ×/,(m,p1)=>(p1||'')+n+' ×')}
+async function saveProg(){S.program.edited=1;recalcVol(S.program);renderProgram();renderToday();await save('program',S.program)}
+function editEx(key){
+  const[di,ii,xi]=key.split('|').map(Number);const it=S.program.week[di].items[ii];const x=it.ex[xi];
+  const seen=new Set();const alts=(DATA.ekA.find(g=>g.grup===x.grp)?.egz||[]).filter(e=>e.ad!==x.name&&!NOSWAP.has(e.ad)&&!seen.has(e.ad)&&seen.add(e.ad));
+  const draw=c=>{c.innerHTML=`<h3>${esc(x.name)}</h3><p class="mu sm" style="margin:4px 0 10px">${esc(DL[di])} · ${esc(it.label)}</p>
+    <div class="row" style="align-items:center"><span style="flex:1">Set sayısı</span><button id="pe-m" style="flex:0 0 44px" aria-label="Azalt">−</button><b class="num" style="flex:0 0 2.2em;text-align:center;font-size:22px">${x.sets}</b><button id="pe-p" style="flex:0 0 44px" aria-label="Artır">+</button></div>
+    <p class="mu sm" style="margin:10px 0 4px">Aynı kas grubundan seçenekler</p>
+    ${alts.map((e,k)=>`<button class="ghost" data-alt="${k}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;height:auto"><b>${esc(e.ad)}</b><br><span class="mu sm">${esc(e.not.slice(0,110))}${e.not.length>110?'…':''}</span></button>`).join('')||'<p class="mu sm">Bu grupta başka seçenek yok.</p>'}
+    <p class="warn" style="margin-top:10px">Hareketleri 6–8 haftalık blok boyunca sabit tutmak önerilir <span class="ev">M-B</span>. Değiştirirsen bu hareketin ilerleme izi baştan başlar.</p>
+    <div class="row" style="margin-top:10px"><button id="pe-del">${x.prot?'Koruma hareketini çıkar':'Programdan çıkar'}</button><button class="pri" id="pe-c">Kapat</button></div>`;
+    c.querySelector('#pe-c').onclick=close;
+    c.querySelector('#pe-m').onclick=async()=>{if(x.sets>1){setDose(x,x.sets-1);draw(c);await saveProg()}};
+    c.querySelector('#pe-p').onclick=async()=>{if(x.sets<8){setDose(x,x.sets+1);draw(c);await saveProg()}};
+    c.querySelectorAll('[data-alt]').forEach(b=>b.onclick=async()=>{const e=alts[+b.dataset.alt];x.name=e.ad;close();await saveProg();toast(`${e.ad} programa alındı.`)});
+    c.querySelector('#pe-del').onclick=()=>{const go=async()=>{it.ex.splice(xi,1);close();await saveProg()};
+      if(x.prot){modal(`<h3>Koruma hareketi çıkarılsın mı?</h3><p class="mu sm">Bu hareket tenis yükü için eklenmişti (dirsek, omuz, kasık, baldır). Çıkarırsan o bölgeyi başka bir harekette çalıştırmıyorsan koruma azalır. <span class="ev">M-D</span></p><div class="row"><button class="pri" id="m-y">Çıkar</button><button id="m-n">Vazgeç</button></div>`,c2=>{c2.querySelector('#m-n').onclick=()=>editEx(key);c2.querySelector('#m-y').onclick=go})}else go()};
+  };
+  modal('',draw);
+}
+$('#p-out').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)editEx(b.dataset.ed)});
 const GOALT={saglik:'Sağlık ve genel kondisyon',kas:'Kas kütlesi',kuvvet:'Maksimal kuvvet',kosu:'10K ya da yarı maraton'};
 let pSal=new Set([0,2,4]),pTen=new Set();
 function dayBtns(el,set){el.innerHTML=DN.map((d,i)=>`<button data-d="${i}" class="${set.has(i)?'on':''}" aria-pressed="${set.has(i)}">${d}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.d;set.has(i)?set.delete(i):set.add(i);dayBtns(el,set)}}
@@ -695,12 +721,13 @@ function renderProgram(){
   const bw=blockWeek();
   o.innerHTML=`<h2>${esc(GOALT[P.goal])} · ${esc(P.model)}</h2>${bw?`<p class="sm" style="margin:0 0 6px"><span class="tag ac">Blok ${P.blockNo||1} · hafta ${Math.min(bw.k,bw.L)}/${bw.L}</span></p>`:''}<p class="mu sm" style="margin-top:-4px">Egzersizleri 6–8 hafta sabit tut; blok sonunda ilk üç soruyu yeniden sor. <span class="ev">M-B</span></p>
   ${P.warn.map(w=>`<div class="warn">${w}</div>`).join('')}${P.ok.map(w=>`<div class="okm">${w}</div>`).join('')}
-  <div class="week">${P.week.map((d,i)=>`<div class="day"><div class="dn">${DN[i]}<small>${i===wd(new Date())?'bugün':''}</small></div><div>${d.items.length?d.items.map(it=>`<div style="margin-bottom:6px"><div class="chips"><span class="tag ${it.kind==='tenis'||it.hard?'ac':''}">${esc(it.label)}</span></div>${it.ex?`<ul class="dose">${it.ex.map(x=>`<li><button class="exn" data-info="${esc(x.grp+'|'+x.name)}">${esc(x.name)}</button> <span class="mu">· ${esc(x.dose)}</span></li>`).join('')}</ul>`:`<div class="mu sm" style="margin-top:4px">${esc(it.note||'')}</div>`}</div>`).join(''):'<span class="mu">Dinlenme</span>'}</div></div>`).join('')}</div>
+  <div class="week">${P.week.map((d,i)=>`<div class="day"><div class="dn">${DN[i]}<small>${i===wd(new Date())?'bugün':''}</small></div><div>${d.items.length?d.items.map(it=>`<div style="margin-bottom:6px"><div class="chips"><span class="tag ${it.kind==='tenis'||it.hard?'ac':''}">${esc(it.label)}</span></div>${it.ex?`<ul class="dose">${it.ex.map((x,xi)=>`<li><button class="exn" data-info="${esc(x.grp+'|'+x.name)}">${esc(x.name)}</button> <span class="mu">· ${esc(x.dose)}</span> <button class="ped" data-ed="${i}|${d.items.indexOf(it)}|${xi}" aria-label="Düzenle">düzenle</button></li>`).join('')}</ul>`:`<div class="mu sm" style="margin-top:4px">${esc(it.note||'')}</div>`}</div>`).join(''):'<span class="mu">Dinlenme</span>'}</div></div>`).join('')}</div>
   <div class="card"><h3>Haftalık kesirli set (plan)</h3><div style="margin-top:8px">${GROUPS.map(g=>`<div class="bar"><span>${esc(g.replace(' ve skapula','').replace(' ve kavrama',''))}</span><span class="tr"><span class="fl" style="width:${Math.min(100,P.vol[g]/20*100)}%"></span><span class="mk" style="left:50%"></span></span><span class="v">${fmt(P.vol[g])}</span></div>`).join('')}</div>
   <p class="mu sm">Doz Ek F Tablo F.7'den. Tükeniş yalnız son sette ve tek eklemli harekette. İlerleme 3–4 hafta durursa kas başına 2–4 set ekle. <span class="ev">M-C</span></p></div>`;
 }
 $('#p-make').onclick=async()=>{
   if(!pSal.size&&!pTen.size){toast('En az bir gün seç.');return}
+  if(S.program&&S.program.edited&&!$('#p-make').dataset.ok){modal(`<h3>Program yeniden kurulsun mu?</h3><p class="mu sm">Elle yaptığın hareket ve set değişiklikleri silinir; yeni blok başlar.</p><div class="row"><button class="pri" id="m-y">Yeniden kur</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=()=>{close();$('#p-make').dataset.ok=1;$('#p-make').click();delete $('#p-make').dataset.ok}});return}
   const P=makeProgram($('#p-goal').value,[...pSal],[...pTen].sort(),+$('#p-run').value,$('#p-lvl').value);
   P.blockLen=+$('#p-blk').value;P.blockNo=(S.program?.blockNo||0)+1;
   S.program=P;renderProgram();renderToday();$('#p-out').scrollIntoView({behavior:'smooth'});await save('program',P);

@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — Programda her hareketi düzenleyebilirsin: set sayısı, aynı kas grubundan başka hareket, çıkarma
 - 2026-12-08 — Haftalık değerlendirme: her hafta başında geçen haftanın özeti, kilo hızı ve tek değişiklik önerisi
 - 2026-12-08 — "Önerilen gibi yaptım": tekrar aralığının üstüne ulaştıysan yük kendiliğinden 2,5 kg artar; planda önerilen kilo görünür
 - 2026-12-08 — Hareket adına dokununca hedef kas, notlar ve teknik kartı açılır
