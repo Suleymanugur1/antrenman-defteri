@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — Güncelleme uygulamanın içinden iner ve kurulum ekranı açılır; sürüm Profil'in en üstünde
 - 2026-12-08 — İsteğe bağlı otomatik dinlenme sayacı (Profil'den açılır); ekran kapalıyken bildirimle haber verir
 - 2026-12-08 — Kişisel rekor: seansı kaydedince yeni rekor varsa gösterir, geçmişte işaretler
 - 2026-12-08 — Harekete dokununca gelişim grafiği; her harekette "Isınma" setleri önerisi

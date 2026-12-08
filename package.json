@@ -2,7 +2,7 @@
   "name": "antrenman-defteri",
   "version": "1.0.0",
   "private": true,
-  "description": "Kanıta dayalı kişisel antrenman ve alışkanlık defteri (Android)",
+  "description": "Kan\u0131ta dayal\u0131 ki\u015fisel antrenman ve al\u0131\u015fkanl\u0131k defteri (Android)",
   "scripts": {},
   "dependencies": {
     "@capacitor/android": "^7.6.11",
@@ -11,7 +11,8 @@
     "@capacitor/filesystem": "^7.1.9",
     "@capacitor/share": "^7.0.4",
     "@capacitor/local-notifications": "^7.0.7",
-    "@kiwi-health/capacitor-health-connect": "0.0.43"
+    "@kiwi-health/capacitor-health-connect": "0.0.43",
+    "@capawesome-team/capacitor-file-opener": "^7.0.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",

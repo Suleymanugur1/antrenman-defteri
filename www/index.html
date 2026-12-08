@@ -1137,8 +1137,19 @@ async function fetchRelease(){const ac=new AbortController(),to=setTimeout(()=>a
 function updModal(rel){
   const notes=rel.notes?rel.notes.split('\n').filter(l=>l.trim()).slice(0,8).map(l=>`<li>${esc(l.replace(/^[-*]\s*/,''))}</li>`).join(''):'';
   modal(`<h3>Yeni sürüm: ${esc(rel.tag)}</h3><p class="mu sm" style="margin:4px 0 8px">Sende ${esc(VER)} var. İndirdiğin dosyayı açıp "Güncelle"ye bas; kayıtların silinmez.</p>${notes?`<p style="margin:8px 0 2px"><b>Yenilikler</b></p><ul class="sm" style="padding-left:18px;margin:0 0 10px">${notes}</ul>`:''}<div class="row"><button class="pri" id="u-go">İndir ve güncelle</button><button id="u-later">Sonra</button></div>`,c=>{
-    c.querySelector('#u-go').onclick=()=>{close();location.href=REL_URL};
+    c.querySelector('#u-go').onclick=()=>inAppUpdate(rel,c);
     c.querySelector('#u-later').onclick=()=>{try{localStorage.setItem('ad-upd-snooze',rel.tag+'|'+today())}catch(e){}close()}});
+}
+async function inAppUpdate(rel,c){
+  const P=window.Capacitor&&window.Capacitor.Plugins||{};const F=P.Filesystem,O=P.FileOpener;
+  if(!F||!F.downloadFile||!O){close();location.href=REL_URL;return}
+  const b=c.querySelector('#u-go');b.disabled=true;b.textContent='İndiriliyor…';let h=null;
+  try{h=await F.addListener('progress',e=>{if(e&&e.contentLength)b.textContent='İndiriliyor… %'+Math.round(e.bytes/e.contentLength*100)})}catch(e){}
+  try{const r=await F.downloadFile({url:rel.apk||REL_URL,path:'guncelleme.apk',directory:'CACHE',progress:true,recursive:true});
+    try{h&&h.remove()}catch(e){}b.textContent='Kuruluyor…';
+    await O.openFile({path:r.path,mimeType:'application/vnd.android.package-archive'});close();
+    toast('Kurulum ekranında "Güncelle"ye bas. İlk seferde "bu kaynağa izin ver" sorulabilir.')}
+  catch(e){try{h&&h.remove()}catch(_){}b.disabled=false;b.textContent='Tarayıcıdan indir';b.onclick=()=>{close();location.href=REL_URL};toast('Uygulama içinden indirilemedi; tarayıcıdan indirebilirsin.')}
 }
 async function autoUpdateCheck(){
   if(!NATIVE())return;
@@ -1157,12 +1168,12 @@ async function manualUpdateCheck(){const o=$('#st-u');if(o)o.textContent='Denetl
   try{const rel=await fetchRelease();if(VER&&!newer(rel.tag,VER)){if($('#st-u'))$('#st-u').textContent=`Son sürümü kullanıyorsun (${VER}).`;return}updModal(rel);if($('#st-u'))$('#st-u').textContent=''}
   catch(e){if($('#st-u'))$('#st-u').textContent='Denetlenemedi; internet bağlantını kontrol et.'}}
 function renderSettings(){const el=$('#st-card');if(!el)return;const m=me();
-  el.innerHTML=`<div class="row" style="justify-content:space-between"><div style="flex:1 1 12em"><b>${esc(m.ad||'Profil')}</b><div class="mu sm">${m.cins==='K'?'Kadın':'Erkek'} · ${age()} yaş${m.boy?' · '+m.boy+' cm':''}${m.tenis?' · tenis':''}</div></div><button id="st-e" style="flex:0 0 auto">Düzenle</button></div>
+  el.innerHTML=`${NATIVE()?`<div class="row" style="align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ln)"><span style="flex:1 1 9em"><b class="sm">Uygulama sürümü</b><br><span class="num" style="font-size:18px">${esc(VER?'v'+String(VER).replace(/^v/,''):'–')}</span></span><button id="st-ub" class="pri" style="flex:0 0 auto">Güncelleme var mı?</button></div><div class="mu sm" id="st-u" style="margin:-4px 0 8px"></div>`:''}<div class="row" style="justify-content:space-between"><div style="flex:1 1 12em"><b>${esc(m.ad||'Profil')}</b><div class="mu sm">${m.cins==='K'?'Kadın':'Erkek'} · ${age()} yaş${m.boy?' · '+m.boy+' cm':''}${m.tenis?' · tenis':''}</div></div><button id="st-e" style="flex:0 0 auto">Düzenle</button></div>
    <div class="tools" style="margin-top:10px"><button id="st-b">Yedek al</button><label class="btn-like"><input type="file" id="st-r" accept="application/json,.json" class="hidden">Yedekten yükle</label></div>
    <div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-ar" ${S.profile.autoRest===1?'checked':''}> <span><b class="sm">Otomatik dinlenme sayacı</b><br><span class="mu sm">Tekrarı yazınca sayaç kendiliğinden başlar. Dinlenmeyi saatinden takip ediyorsan kapalı bırak.</span></span></label></div>
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><span style="flex:1 1 12em"><b class="sm">Garmin / Health Connect</b><br><span class="mu sm">${S.profile.hc&&S.profile.hc.on?('Bağlı'+(S.profile.hc.last?' · son alma '+new Date(S.profile.hc.last).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')):'Kilo, uyku, dinlenik nabız, adım, koşu ve tenis kendiliğinden gelsin'}</span></span><button id="st-hc" style="flex:0 0 auto">${S.profile.hc&&S.profile.hc.on?'Şimdi al':'Bağla'}</button></div>`:''}
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 10em"><input type="checkbox" id="st-rem" ${(S.profile.rem||{}).on?'checked':''}>Akşam hatırlatması</label><input type="time" id="st-rt" value="${esc((S.profile.rem||{}).time||'21:30')}" style="flex:0 0 7.5em"></div><div class="mu sm">Yalnız o gün işaretlenmemiş alışkanlık varsa hatırlatır.</div>`:''}
-   ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><span class="mu sm" style="flex:1 1 8em">Sürüm ${esc(VER||'–')}</span><button id="st-ub" style="flex:0 0 auto">Güncelleme var mı?</button></div><div class="mu sm" id="st-u"></div>`:''}
+
    <p class="mu sm" style="margin:8px 0 0">${NATIVE()?'Kayıtların yalnız bu telefonda. Ayda bir yedek al; telefon değişince yedekten yükle.':(local?'Kayıtların bu tarayıcıda. Yedek, panoya kopyalanır.':'Kayıtların Claude hesabında. Yedek, panoya kopyalanır.')}</p>`;
   $('#st-e').onclick=()=>setupForm(false);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const ar=$('#st-ar');if(ar)ar.onchange=async()=>{S.profile={...S.profile,autoRest:ar.checked?1:0};await save('profile',S.profile);toast(ar.checked?'Otomatik sayaç açık.':'Otomatik sayaç kapalı.')};const hb=$('#st-hc');if(hb)hb.onclick=()=>S.profile.hc&&S.profile.hc.on?hcSync(true):hcConnect();const sr=$('#st-rem'),srt=$('#st-rt');if(sr){sr.onchange=()=>setRem(sr.checked,srt.value);srt.onchange=()=>{if(sr.checked)setRem(true,srt.value)}}$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
 }
