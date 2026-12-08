@@ -394,7 +394,10 @@ function close(){$('#modal').classList.add('hidden')}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 
 /* ---------- BUGÜN ---------- */
-function todayPlan(){if(!S.program)return null;return S.program.week[wd(new Date())]}
+const busyNow=()=>!!(S.profile&&S.profile.busy===ymd(weekStart()));
+function busyDay(day){ // kitap Vaka 2 / B14: koruma dozu — ana hareketler 2 set, kolay koşu önce kesilir
+  return{...day,items:(day.items||[]).filter(i=>!(i.kind==='kosu'&&!i.hard)).map(i=>i.ex?{...i,label:i.label+' · yoğun hafta',ex:i.ex.filter(e=>!e.prot).slice(0,4).map(e=>({...e,sets:Math.min(e.sets||2,2),dose:'Yoğun hafta: 2 set, 1–3 RIR'}))}:i.kind==='kosu'?{...i,note:'Yoğun hafta: 15–20 dk aralıklı ya da hiç. Kolay koşu bu hafta yok.'}:i)}}
+function todayPlan(){if(!S.program)return null;const d=S.program.week[wd(new Date())];return busyNow()?busyDay(d):d}
 
 /* ---------- günün tek işi ve iş sayacı (Profil'den açılır, varsayılan kapalı) ---------- */
 const LF=()=>(S.profile&&S.profile.life)||{};
@@ -857,7 +860,9 @@ function renderProgramForm(){setTimeout(()=>{gdesc();extraBtns()},0);if(S.progra
 function renderProgram(){
   const P=S.program,o=$('#p-out');const pf=$('#p-form'),pt=$('#p-top');
   if(pf){if(!P){pf.open=true;$('#p-fsum').textContent='Programı kur'}else{if(!pf.dataset.touched)pf.open=false;$('#p-fsum').textContent='Hedefi ya da günleri değiştir, yeni blok başlat'}}
-  if(pt){const bw0=P&&blockWeek();pt.innerHTML=P?`<div class="card" style="border-left:4px solid var(--ac)"><div class="mu sm">Şu anki blok</div><b style="font-size:18px">${esc(GOALT[P.goal])}${(P.extra||[]).length?' + '+P.extra.map(g=>esc(GOALT[g])).join(' + '):''}</b><p class="sm" style="margin:4px 0 0">Blok ${P.blockNo||1}${bw0?` · hafta ${Math.min(bw0.k,bw0.L)}/${bw0.L}`:''} · ${esc(P.model)} · başlangıç ${esc((P.blockStart||P.made||'').split('-').reverse().join('.'))}</p><p class="mu sm" style="margin:4px 0 0">Haftanın planı aşağıda. Bugünkü seans Bugün ekranında.</p></div>`:''}
+  if(pt){const bw0=P&&blockWeek();pt.innerHTML=P?`<div class="card" style="border-left:4px solid var(--ac)"><div class="mu sm">Şu anki blok</div><b style="font-size:18px">${esc(GOALT[P.goal])}${(P.extra||[]).length?' + '+P.extra.map(g=>esc(GOALT[g])).join(' + '):''}</b><p class="sm" style="margin:4px 0 0">Blok ${P.blockNo||1}${bw0?` · hafta ${Math.min(bw0.k,bw0.L)}/${bw0.L}`:''} · ${esc(P.model)} · başlangıç ${esc((P.blockStart||P.made||'').split('-').reverse().join('.'))}</p><p class="mu sm" style="margin:4px 0 0">Haftanın planı aşağıda. Bugünkü seans Bugün ekranında.</p>
+   <label class="chk" style="margin-top:10px"><input type="checkbox" id="p-busy" ${busyNow()?'checked':''}> <span><b class="sm">Bu hafta yoğunum</b><br><span class="mu sm">Bu hafta koruma dozu: her seansta 4 ana hareket, 2'şer set; kolay koşular düşer. Haftada 2 salon yeter. Pazartesi kendiliğinden kapanır. <span class="ev">M-B (B14)</span></span></span></label></div>`:''}
+  const pb=$('#p-busy');if(pb)pb.onchange=async()=>{S.profile={...S.profile,busy:pb.checked?ymd(weekStart()):null};await save('profile',S.profile);renderToday();toast(pb.checked?'Bu hafta koruma dozunda.':'Normal programa dönüldü.')};
   if(!P){o.innerHTML='';return}
   const bw=blockWeek();
   o.innerHTML=`<h2>Bu haftanın planı</h2><p class="mu sm" style="margin-top:-4px">Egzersizleri 6–8 hafta sabit tut; blok sonunda ilk üç soruyu yeniden sor. <span class="ev">M-B</span></p>

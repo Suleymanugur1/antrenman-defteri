@@ -71,6 +71,8 @@ async def run(width):
         if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
         hd = await pg.inner_text('#p-top'); print('çoklu:', hd, errs); assert '+' in hd
         await shot('02b-coklu')
+        await pg.check('#p-busy'); await pg.wait_for_timeout(200)
+        assert await pg.is_checked('#p-busy'); await pg.uncheck('#p-busy'); await pg.wait_for_timeout(150)
         await pg.evaluate("document.querySelector('#p-form').open=true")
         await pg.click('#p-extra [data-g="kas"]'); await pg.click('#p-extra [data-g="tenis"]')
         await pg.select_option('#p-goal', 'saglik'); await pg.select_option('#p-run', '0'); await pg.click('#p-make'); await pg.wait_for_timeout(300)
