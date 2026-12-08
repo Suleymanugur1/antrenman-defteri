@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Salon modu: seans sırasında tam ekran, tek set; büyük kg/tekrar düğmeleri ve "Yaptım"
 - 2026-12-08 — Program sekmesinin en üstünde şu anki blok (hedef, hafta, başlangıç); kurulum formu kapalı durur
 - 2026-12-08 — Programda ana hedefin yanına en çok 2 ek hedef: ana hedef ilerler, ekler koruma dozunda tutulur (kitap B14); çatışmalarda uyarı (B7)
 - 2026-12-08 — Yeni hedefler: sıçrama ve sprint gücü, kemik sağlığı, denge ve düşme önleme

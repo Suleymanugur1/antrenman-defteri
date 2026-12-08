@@ -100,6 +100,12 @@ async def run(width):
         await inp.nth(0).fill('40')
         await inp.nth(1).fill('8')
         await inp.nth(2).fill('2')
+        await pg.click('#d-gym'); await pg.wait_for_selector('#g-ok')
+        if OUT: await pg.screenshot(path=os.path.join(OUT, f'{width}-03c-salon.png'))
+        await pg.click('#g-kp'); await pg.click('#g-rp'); await pg.click('[data-rir="1"]'); await pg.click('#g-ok'); await pg.wait_for_timeout(100)
+        await pg.click('#g-x'); await pg.wait_for_timeout(150)
+        filled = await pg.evaluate("JSON.parse(localStorage.getItem('ad-draft')).ex.reduce((a,e)=>a+e.sets.filter(s=>s.r).length,0)")
+        print('salon modu dolu set:', filled); assert filled >= 2
         await pg.click('#d-save')
         await pg.wait_for_timeout(300)
         assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'

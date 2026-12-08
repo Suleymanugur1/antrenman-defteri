@@ -72,3 +72,14 @@ Freeletics: her seans sonrası geri bildirim (kolay/iyi/zor, teknik), bir sonrak
 2. Kısıt modu: "Bugün 30 dk", "Ekipman yok / evdeyim" → hareketleri vücut ağırlığı ya da bant alternatifleriyle değiştir (ACSM 2026: bant ve vücut ağırlığı da etkili).
 3. Blok sonu ekranı: "Blok bitti; ek hedefini ana hedef yapmak ister misin?" (kitap B14: her blokta tek öncelik).
 Not: çoklu hedef kitapla uyumlu hale getirildi: ek hedef = koruma dozu (B14); kas/kuvvet + dayanıklılıkta güncel meta-analize göre kayıp yok, patlayıcı güçte var (B7).
+
+## Süleyman "hepsini yap" dedi (2026-12-08 23:56) — öncelik sırası
+1. Otomatik yedek: YAPILMAYACAK (Süleyman istemedi, 2026-12-08 23:57). Elle yedek kalır.
+2. [YAPILDI v1.24] Salon modu: seans sırasında tam ekran tek set; büyük "Yaptım", "+1 tekrar", "−2,5 kg"
+3. Yoğun hafta modu: "Bu hafta yoğunum" → koruma dozu (tam vücut × 2, ana harekette 1–3 zor set; kitap Vaka 2, B14)
+4. İlk açılış tanıtımı: 3 ekran (program kur, seans kaydet, Takvim), atlanabilir
+5. Turnuva modu: tarih gir → önceki 7–10 gün ağır bacak ve sert koşu azalır, maç günleri boş
+6. Kayak hazırlık bloğu (4–6 hafta; eksantrik bacak, tek bacak denge, diz koruma) — hedef listesine "Kayak hazırlığı"
+7. Uyku ve performans satırı (haftalık değerlendirmede, Health Connect uykusu + seans e1RM)
+8. Büyük yazı seçeneği ve elle açık/koyu tema seçimi (Profil)
+9. Uzun basma kısayolları (Android app shortcuts: Seansı başlat, Tartı gir, İş +1)
