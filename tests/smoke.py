@@ -85,6 +85,13 @@ async def run(width):
         await shot('03-bugun')
 
         assert await pg.evaluate("(()=>{const a=window.__ad;return !!a.weekReview(a.addDays(a.ymd(a.weekStart()),-7)).ch.t})()"), 'haftalık değerlendirme hesaplanmadı'
+        nm = await pg.evaluate("(()=>{for(const k of Object.keys(localStorage)){try{const S=JSON.parse(localStorage[k]);for(const v of Object.values(S.sessions||{}))if(v.type==='salon'&&v.ex&&v.ex[0])return v.ex[0].name}catch(e){}}return ''})()")
+        pr = await pg.evaluate("(n=>{const a=window.__ad;return a.findPRs({date:'2099-01-01',ex:[{name:n,sets:[{kg:'300',r:'5',rir:'1'}]}]}).length})", nm)
+        pb = await pg.evaluate("(n=>window.__ad.progressBox(n).length)", nm)
+        print('hareket:',nm)
+        print('rekor:',pr,'gelişim kutusu:',pb)
+        await pg.evaluate("(()=>window.__ad.warmup({name:'Back Squat',sets:[{kg:'100',r:'',rir:''}]}))()")
+        await pg.wait_for_selector('#wu-c'); wt = await pg.inner_text('.sets >> nth=-1'); print('ısınma:', wt.replace(chr(10),' ')); await pg.click('#wu-c')
         await go('takvim')
         btn = pg.locator('#h-today .slot').first
         if await btn.count():

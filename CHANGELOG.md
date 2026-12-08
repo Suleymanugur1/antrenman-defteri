@@ -2,6 +2,10 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — Dinlenme sayacı tekrarı yazınca kendiliğinden başlar; ekran kapalıyken bildirimle haber verir
+- 2026-12-08 — Kişisel rekor: seansı kaydedince yeni rekor varsa gösterir, geçmişte işaretler
+- 2026-12-08 — Harekete dokununca gelişim grafiği; her harekette "Isınma" setleri önerisi
+- 2026-12-08 — Takvimde tek bir kaçırılan gün seriyi bozmaz, art arda iki gün bozar
 - 2026-12-08 — Garmin verisi Health Connect üzerinden: Profil → Bağla; kilo, uyku, dinlenik nabız, adım, koşu ve tenis kendiliğinden gelir
 - 2026-12-08 — İsteğe bağlı akşam hatırlatması (Profil'den aç, saatini seç); o gün her şey işaretliyse gelmez
 - 2026-12-08 — Zaman yokken "Kısa seans": ana hareketlerde 2 zor set, tek dokunuşla
