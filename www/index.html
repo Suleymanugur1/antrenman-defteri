@@ -761,9 +761,11 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra){
   if(has('denge')){ok.push('Her salon gününe 10 dk denge ekle: tek ayakta durma, topuk-parmak yürüyüşü, basamağa çıkma, sandalyeden kalkma. Zorlaştırmak için gözleri kapat ya da yumuşak zemine geç. <span class="ev">M-A (DSÖ)</span>');if(n<3)warn.push('Denge ve kuvvet haftada en az 3 gün önerilir; salon dışı günlerde 10 dk denge yeterli. <span class="ev">M-A</span>')}
   if(has('kondisyon')&&runs<2)warn.push('VO2max önceliğinde haftada en az 2 koşu seç; biri aralıklı olur. <span class="ev">M-A</span>');
   // birden fazla hedef: çatışmalar (eşzamanlı antrenman etkileşimi)
-  if(extra.length){ok.push(`Ana hedef ${GOALT[goal]}: set ve tekrar dozu ona göre. Ek hedefler (${extra.map(g=>GOALT[g]).join(', ')}) koşu, not ve uyarı ekler. Bir blokta tek öncelik en hızlı ilerlemeyi verir; ek hedefler korunur ya da yavaş ilerler. <span class="ev">M-C</span>`);
+  if(extra.length){ok.push(`Ana hedef ${GOALT[goal]}: set ve tekrar dozu ona göre. Ek hedefler (${extra.map(g=>GOALT[g]).join(', ')}) koruma dozunda tutulur: kaybetmemek için haftada en az 1 seans ve ana harekette 1–3 zor set yeter. Her blokta tek öncelik; blok bitince istersen ek hedefi ana hedef yap. <span class="ev">M-B (B14)</span>`);
     const both=(a,b)=>has(a)&&has(b);
-    if((both('kas','kosu')||both('kuvvet','kosu')||both('kas','kondisyon')||both('kuvvet','kondisyon'))&&runs>=3)warn.push('Kas ya da kuvvet ile yoğun koşu birlikte: çok koşu özellikle bacakta kuvvet ve kas kazancını yavaşlatır. Koşuları çoğunlukla kolay tut, ağır bacak gününden ayır. <span class="ev">M-B</span>');
+    const end=has('kosu')||has('kondisyon')||runs>=3;
+    if(end&&(has('kas')||has('kuvvet')))ok.push('Kuvvet ve dayanıklılık birlikte: güncel analizde (43 çalışma) kas ve maksimal kuvvet kazancında kayıp neredeyse yok. Yine de koşuyu ağır bacak gününden ayır, ertesine sert koşu koyma. <span class="ev">M-B (B7)</span>');
+    if(end&&(has('guc')||has('tenis')))warn.push('Dayanıklılık eklenince en çok patlayıcı güç etkilenir. Sert koşuyu güç seansından ayrı güne koy, kolay koşu hacmini makul tut. <span class="ev">M-B (B7)</span>');
     if(both('kas','yag'))ok.push('Kas + yağ kaybı birlikte: yeni başlayanda ve uzun aradan dönende ikisi aynı anda olabilir; antrenmanlıda yavaş kayıp (%0,5/hafta) ve yüksek protein gerekir. <span class="ev">M-B</span>');
     if(both('kuvvet','yag'))warn.push('Kalori açığında maksimal kuvvet artışı yavaşlar; bu blokta kuvveti korumayı hedefle. <span class="ev">M-B</span>');
     if(both('guc','kas')||both('tenis','kas'))ok.push('Güç ve kas birlikte uyumludur: ağır setlerde kalkışı hızlı yap. <span class="ev">M-C</span>');}

@@ -65,3 +65,10 @@ Hepsi genel olsun (kardeşi de kullanacak): Profil'den açılıp kapanır, varsa
 5. Piyano dakika + parça, kitap adı + sayfa: alışkanlık işaretlenince isteğe bağlı küçük alan.
 6. "Günde 1 porsiyon sebze/meyve" alışkanlık seçeneği (HOPT'a, varsayılan kapalı).
 Yapılmayacak: kalori sayımı. İlaç ve ruh hali takibi Süleyman isterse eklenecek; kendiliğinden ekleme.
+
+## Freeletics'ten alınacaklar (2026-12-08, Süleyman önerdi)
+Freeletics: her seans sonrası geri bildirim (kolay/iyi/zor, teknik), bir sonraki seansı buna göre ayarlar; süreli "yolculuk" (tek hedef, 8–12 hafta); süre/ekipman/yer kısıtına göre seansı uyarlar.
+1. Seans sonu tek dokunuş: "Kolay / Tam kararında / Zor" → bir sonraki öneride yük/set ayarı (çift ilerleme ile birleşir; RIR girmeyen için RIR yerine geçer).
+2. Kısıt modu: "Bugün 30 dk", "Ekipman yok / evdeyim" → hareketleri vücut ağırlığı ya da bant alternatifleriyle değiştir (ACSM 2026: bant ve vücut ağırlığı da etkili).
+3. Blok sonu ekranı: "Blok bitti; ek hedefini ana hedef yapmak ister misin?" (kitap B14: her blokta tek öncelik).
+Not: çoklu hedef kitapla uyumlu hale getirildi: ek hedef = koruma dozu (B14); kas/kuvvet + dayanıklılıkta güncel meta-analize göre kayıp yok, patlayıcı güçte var (B7).
