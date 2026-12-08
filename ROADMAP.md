@@ -19,12 +19,24 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 1. ~~Duman testleri~~ (yapıldı: `python3 tests/smoke.py [klasör]`; CI'da derlemeden önce çalışır, yeni özellik ekleyince teste de adım ekle)
 2. **Haftalık değerlendirme (uygulama içi)**: her pazartesi Bugün sekmesinde geçen haftanın özeti — seans sayıları, kilo eğilimi, tetiklenen karar ağaçları, tek değişiklik önerisi. Mevcut `alerts()` mantığını kullan.
 3. **Programda egzersiz değiştirme**: bir egzersize dokununca aynı kas grubundan Ek A seçenekleri; set sayısını değiştirme; egzersiz silme/ekleme.
-4. **Seansta hareket adına dokununca teknik kartı** (Ek E) açılsın.
+4. ~~Hareket adına dokununca teknik kartı~~ (yapıldı; eşleşme data.json'da her Ek A satırının `card` alanında, elle denetlendi)
 5. **Hatırlatmalar (isteğe bağlı, varsayılan kapalı)**: @capacitor/local-notifications ile sabah kontrolü ve akşam alışkanlık hatırlatması; saatleri ayarlanabilir.
 6. ~~Güncelleme denetimi~~ (yapıldı)
 7. **Çevrimdışı yazı tipi**: IBM Plex dosyalarını `www/fonts` altına koy, Google Fonts bağlantısını kaldır (yalnız APK'da değil, ikisinde de çalışmalı).
 8. **Karanlık tema denetimi** ve 360 px genişlikte taşma denetimi.
 9. Ana ekran widget'ı (bugünün planı + alışkanlık sayısı) — büyük iş, en sona.
+
+## Eleştirmen raporundan eklenenler (2026-12-08)
+
+- ~~Tek dokunuşta ilerleme hatası~~ (yapıldı: "Önerilen gibi yaptım" çift ilerlemeyle yükü artırır; `oneTap` seanslar plato ağacına girmez)
+- ~~Yarım seans telefonda saklanır~~ (yapıldı: `ad-draft`)
+- ~~Bugün sekmesi sadeleşti~~ (yapıldı: kesirli set çubukları Program'a, geçmiş 5 satır + "Tümünü göster")
+- ~~Alışkanlık varsayılanları geneldir~~ (yapıldı: HOPT)
+- Haftalık değerlendirme: `alerts(asOf)` ile; arşiv saklanmaz, yalnız kapatılan haftalar; tek öneri sabit öncelik sırasıyla (kırmızı bayrak > ağrı > uyum <%60 > plato > koşu nabzı > kilo hızı); 4'ten az tartı varsa kilo kısmı atlanır.
+- Programda hareket değiştirme + set ±; "Programı kur" özel düzenlemelerin üstüne yazmadan önce sorsun; tenis koruma hareketleri silinirken uyarı.
+- "Kısa seans" düğmesi (zaman yokken ana hareketler, 1–3 zor set, tek dokunuş; koruma dozu M-B).
+- Health Connect'ten içe aktarma (kilo, adım, dinlenik nabız, uyku, seanslar) — elle girişi en çok azaltacak iş; büyük.
+- Akşam hatırlatması tek bildirim, varsayılan kapalı, Android 13+ izni.
 
 ## Kayıt
 

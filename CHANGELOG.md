@@ -2,6 +2,9 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-08 — "Önerilen gibi yaptım": tekrar aralığının üstüne ulaştıysan yük kendiliğinden 2,5 kg artar; planda önerilen kilo görünür
+- 2026-12-08 — Hareket adına dokununca hedef kas, notlar ve teknik kartı açılır
+- 2026-12-08 — Yarım kalan seans uygulama kapansa da kaybolmaz; Bugün sekmesi sadeleşti
 - 2026-12-08 — Her sürüm yayınlanmadan önce otomatik olarak test ediliyor
 - 2026-12-08 — Uygulama açılışta yeni sürümü kendisi denetler ve sorar; Profil'de sürüm numarası ve "Güncelleme var mı?" düğmesi
 - 2026-12-08 — 1.2: İlk APK. Kişisel ilk açılış (yaş, cinsiyet, kilo, hedef, tenis), cinsiyet ve yaşa göre nüfus normlu beşgen, İngilizce hareket adları, yedekle/geri yükle, Android geri tuşu.

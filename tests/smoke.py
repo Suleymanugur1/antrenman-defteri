@@ -54,6 +54,10 @@ async def run(width):
         await pg.wait_for_timeout(300)
         assert await pg.locator('#p-out .day').count() == 7, 'haftalık program 7 gün değil'
         await shot('02-program')
+        await pg.locator('#p-out .exn').first.click()
+        await pg.wait_for_timeout(200)
+        assert 'Hedef' in await pg.locator('#modal-c').inner_text(), 'hareket bilgisi açılmadı'
+        await pg.click('#xi-c')
 
         await go('bugun')
         await pg.click('#b-start')
