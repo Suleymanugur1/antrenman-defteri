@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Antrenman Defteri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klinik, sakin, hekim defteri. IDEA: toprak kortun skor kartı + laboratuvar defteri.
+   PICTURE: bugünün seansı ve profil beşgeni. COLOUR: kil kırmızısı vurgu, derin lacivert destek, kâğıt zemin.
+   TYPE: IBM Plex Sans Condensed başlık/sayı, IBM Plex Sans metin. LAYOUT: tek sütun, alt sekme çubuğu. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#0f1115);--pn:light-dark(#ffffff,#181b21);--ink:light-dark(#15171b,#ecebe6);--mu:light-dark(#62656c,#9a9da4);--ln:light-dark(#dcd8cf,#2a2e36);--ac:light-dark(#b83a22,#e2633f);--ac2:light-dark(#f6e3dc,#3a221b);--sp:light-dark(#1d4a75,#78a9db);--sp2:light-dark(#e2ebf4,#16263a);--ok:light-dark(#2f6b3a,#7fc28c);--wa:light-dark(#8a5a00,#e3b35c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3,.num{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:32px;text-wrap:balance}h2{font-size:22px;margin:28px 0 10px}h3{font-size:17px}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px}
+.mu{color:var(--mu);font-size:14px}.sm{font-size:13px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:10px 0}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);padding:0 14px;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.ghost{background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--sp);outline-offset:2px}
+input,select{min-height:44px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label.f{display:block;font-size:13px;color:var(--mu)}label.f input,label.f select{margin-top:3px;color:var(--ink)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--sp2);color:var(--sp);white-space:nowrap}
+.tag.ac{background:var(--ac2);color:var(--ac)}
+.warn{border-left:3px solid var(--wa);padding:8px 10px;background:var(--pn);margin:6px 0;font-size:14px}
+.okm{border-left:3px solid var(--ok);padding:8px 10px;background:var(--pn);margin:6px 0;font-size:14px}
+.ev{font-size:11px;color:var(--mu);white-space:nowrap}
+.hidden{display:none!important}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--pn);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(5,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--mu);font-size:13px;gap:2px}
+nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav.tabs a.on{color:var(--ac);font-weight:600}
+#banner{font-size:13px;padding:6px 16px;background:var(--sp2);color:var(--sp);text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+.modal .card{max-width:420px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="banner" class="hidden"></div>
+
+<!-- BUGÜN -->
+<style>
+.today-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.plan{border-radius:14px;padding:16px;background:var(--ac);color:#fff;margin-top:14px}
+.plan h3{font-size:24px}.plan .mu{color:#ffe6dd}
+.plan ol{margin:10px 0 0;padding-left:20px}.plan li{margin:3px 0}
+.ex{border:1px solid var(--ln);border-radius:12px;padding:12px;margin:10px 0;background:var(--pn)}
+.ex .hd{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.sets{display:grid;grid-template-columns:28px repeat(3,minmax(0,1fr)) 40px;gap:6px;align-items:center;margin-top:8px}
+.sets .h{font-size:12px;color:var(--mu)}
+.sets input{min-height:40px;text-align:right}
+.x{min-height:36px;padding:0;width:36px;border:0;background:transparent;color:var(--mu);font-size:20px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bar .tr{position:relative;height:12px;background:var(--bg);border-radius:6px;border:1px solid var(--ln)}
+.bar .fl{position:absolute;inset:0 auto 0 0;background:var(--sp);border-radius:6px}
+.bar .mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ac)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.hist{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.stat .num{font-size:28px}
+.red{border-left:3px solid var(--ac);padding:8px 10px;background:var(--ac2);margin:6px 0;font-size:14px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tools button{min-height:38px;font-size:14px}
+#timer{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:10px;padding:8px 16px;z-index:6}
+#timer .num{font-size:28px;flex:1}#timer button{min-height:38px;background:transparent;color:var(--bg);border-color:var(--mu)}
+.pain{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:end;margin-top:6px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.chk input{width:20px;min-height:20px}
+</style>
+<section id="v-bugun" class="wrap">
+  <div class="today-head"><div><div class="mu" id="t-date"></div><h1>Bugün</h1></div></div>
+  <div id="t-alerts"></div>
+  <div id="t-report"></div>
+  <div id="t-block"></div>
+  <div id="t-daily"></div>
+  <div id="t-plan"></div>
+  <div id="t-active"></div>
+  <div class="row" id="t-quick" style="margin-top:12px">
+    <button class="pri" id="b-start">Salon seansı başlat</button>
+    <button id="b-tenis">Tenis kaydet</button>
+    <button id="b-kosu">Koşu kaydet</button>
+  </div>
+  <h2>Bu hafta</h2>
+  <div class="stats" id="t-stats"></div>
+  <div class="card"><h3>Kas grubu başına kesirli set</h3>
+    <p class="mu sm" style="margin:4px 0 8px">Ana kas 1 set, sinerjist yarım set sayılır (Ek A'daki sinerjist sütunundan). Kırmızı çizgi 10 set (başlangıç), çubuk sonu 20 set. <span class="ev">M-A / M-B</span></p>
+    <div id="t-vol"></div></div>
+  <h2>Son kayıtlar</h2>
+  <div id="t-hist" class="card"></div>
+</section>
+
+<!-- PROGRAM -->
+<style>
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.days button{min-height:40px;padding:0;font-size:13px}
+.days button.on{background:var(--sp);border-color:var(--sp);color:#fff}
+.days.t button.on{background:var(--ac);border-color:var(--ac)}
+.week{display:grid;gap:8px;margin-top:10px}
+.day{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:10px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.day .dn{font-family:"IBM Plex Sans Condensed";font-weight:700;font-size:20px}
+.day .dn small{display:block;font-size:11px;color:var(--mu);font-weight:500}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.dose{font-size:14px;margin:6px 0 0;padding-left:18px}.dose li{margin:2px 0}
+details{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:0 14px;margin:8px 0}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+details ol,details ul{padding-left:20px;margin:0 0 12px}details li{margin:4px 0;font-size:15px}
+</style>
+<section id="v-program" class="wrap hidden">
+  <div class="mu">Bölüm 34'teki soru sırasıyla</div><h1>Haftalık program</h1>
+  <div class="card">
+    <label class="f">1. Bu blokta tek öncelik (Tablo 34.1)
+      <select id="p-goal">
+        <option value="saglik">Sağlık ve genel kondisyon</option>
+        <option value="kas">Kas kütlesi</option>
+        <option value="kuvvet">Maksimal kuvvet</option>
+        <option value="kosu">10K ya da yarı maraton</option>
+      </select></label>
+    <p class="f mu sm" style="margin:12px 0 4px">2. Salon günleri</p>
+    <div class="days" id="p-salon"></div>
+    <p class="f mu sm" style="margin:12px 0 4px">3. Tenis günleri (beceri sporu)</p>
+    <div class="days t" id="p-tenis"></div>
+    <div class="grid2" style="margin-top:12px">
+      <label class="f">4. Haftada koşu<select id="p-run"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label class="f">Seviye<select id="p-lvl"><option value="b">Yeni başlıyorum</option><option value="a" selected>Antrenmanlıyım</option></select></label>
+      <label class="f">Blok uzunluğu<select id="p-blk"><option value="6" selected>6 hafta</option><option value="8">8 hafta</option></select></label>
+    </div>
+    <p class="mu sm" style="margin:8px 0 0">Egzersizler blok boyunca sabit kalır; son hafta hafif hafta ve test haftasıdır. <span class="ev">M-B; hafifletme M-D</span></p>
+    <div class="row" style="margin-top:12px"><button class="pri" id="p-make">Programı kur</button></div>
+  </div>
+  <div id="p-out"></div>
+  <h2>Program aksarsa: dört karar ağacı</h2>
+  <p class="mu sm">Her ağaç aynı iki soruyla başlar: kırmızı bayrak var mı, sorun gerçek ve kalıcı mı? Her dal tek bir değişiklikle ve bir yeniden ölçüm tarihiyle biter.</p>
+  <div class="warn"><b>Kırmızı bayrak, egzersizi bırak:</b> eforla göğüs ağrısı, efor senkopu, yeni çarpıntı, orantısız nefes darlığı; noktasal kemik hassasiyeti, gece ağrısı; bacağa yayılan ağrı, nörolojik bulgu, tendon kopması şüphesi; yoğun seanstan sonra orantısız kas ağrısı, şişlik ve koyu idrar (aynı gün). <span class="ev">UG; güçlü</span></div>
+  <details><summary>A · İlerleme durdu (kuvvet ya da kas)</summary><ol>
+    <li>Gerçek mi? Aynı RIR'de 3–4 hafta ölçüm hatasını aşan ilerleme yok. Kas boyutu için 8–12 haftadan önce karar verme. <span class="ev">M-D</span></li>
+    <li>Uygulama: kaçan seans, setler gerçekten 0–3 RIR'de mi bitiyor, egzersizler 6–8 hafta sabit mi? <span class="ev">M-B</span></li>
+    <li>Toparlanma: uyku, enerji ve protein; aynı kası yükleyen seansların aralığı; ağır bacak ile tenis/koşu yakınlığı.</li>
+    <li>Bir yapı ağrıyor mu? Önce o yapının haftalık yükünü düzelt. <span class="ev">M-D</span></li>
+    <li>Sonra tek değişken: hipertrofide kas başına haftada 2–4 set ekle <span class="ev">M-C</span>; kuvvette yük aralığı ya da varyant değiştir <span class="ev">M-B</span>. Yorgunluk belirginse önce hafifletme haftası.</li>
+    <li>4–6 hafta sonra aynı yöntemle yeniden ölç.</li></ol></details>
+  <details><summary>B · Ağrı başladı</summary><ol>
+    <li>Kırmızı bayrakları ayıkla.</li>
+    <li>Akut sakatlıkta 1–3 gün koru, sonra kademeli yükle <span class="ev">M-B</span>; yavaş başlangıçlı, yükle ilişkili ağrıda antrenmanı sürdür <span class="ev">M-A</span>.</li>
+    <li>Dokuya göre kural: Aşil tendinopatisinde etkinlik sırasında 5/10'a kadar ağrı kabul, ertesi sabaha geçmemeli <span class="ev">M-B</span>; MTSS'de 4/10.</li>
+    <li>Son 4–6 haftada ne arttı: tek seans sıçraması, yeni hareket, bant eğimi, zemin?</li>
+    <li>Sırayla: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt. Tendinopatide ağır–yavaş direnç. <span class="ev">M-A</span></li>
+    <li>Dönüş ölçüte bağlı: ağrı kuralını bozmadan son basamakta 2 hafta, kuvvet farkı yaklaşık %10'un altında. <span class="ev">P-B</span></li></ol></details>
+  <details><summary>C · Zamanım azaldı</summary><ol>
+    <li>Ne kadar, ne süreyle? Birkaç haftalık ara uzun dönem kazanımı bozmaz. <span class="ev">M-B</span></li>
+    <li>Önceliği koru; diğerleri koruma dozuna: kuvvette haftada 1 seans, ana harekette 1–3 zor set. <span class="ev">M-B</span></li>
+    <li>2 gün kaldıysa tam vücut × 2, 3 gün kaldıysa tam vücut × 3.</li>
+    <li>Seansı sıkıştır: yardımcıları süperset yap, ısınmanın genel kısmını kısalt; dinlenmeyi kısaltırsan bir set ekle.</li>
+    <li>Koşuda kolay hacmi kes, eşik/tempo seansını koru. <span class="ev">M-C</span></li>
+    <li>Kısıt bitince hacmi birden eski düzeye çıkarma.</li></ol></details>
+  <details><summary>D · Koşu performansı düştü</summary><ol>
+    <li>Ölçüm aynı mı? Bant eğimi %1, aynı oda sıcaklığı ve vantilatör, aynı saat. Saatin VO2max düşüşü tek başına kanıt değildir. <span class="ev">P-A</span></li>
+    <li>Sağlık: açıklanamayan kondisyon düşüşü, haftalarca yüksek submaksimal nabız, yeni nefes darlığı ya da çarpıntı değerlendirme ister; anemi, tiroid, ilaç, düşük enerji. <span class="ev">UG; güçlü</span></li>
+    <li>Yorgunluk: uyku, sıcak, hastalık; ağır bacak günü kaliteli koşuya 24 saatten yakın mı?</li>
+    <li>Kolay günler gerçekten kolay mı, sert seans haftada 2'yi aşıyor mu, art arda mı?</li>
+    <li>8–12 haftada yanıt yoksa doz ve süreyi gözden geçir. Kuvvet antrenmanını çıkarma. <span class="ev">M-A</span></li></ol></details>
+</section>
+
+<!-- PROFİL -->
+<style>
+.radar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:600px){.radar{grid-template-columns:1fr}}
+.fig{position:relative;height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ax{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--ln)}
+.ax .num{font-size:22px;text-align:right}
+.chart{height:220px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--ln)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<section id="v-profil" class="wrap hidden">
+  <div class="mu">Tenis ve genel atletizm</div><h1>Profil</h1>
+  <div class="card" id="st-card"></div>
+  <div class="card radar">
+    <div class="fig" id="r-fig"><svg id="r-svg" aria-label="Beş eksenli profil"></svg></div>
+    <div id="r-axes"></div>
+  </div>
+  <p class="mu sm" id="r-cap"></p>
+  <details><summary>Test sonucu ekle</summary>
+    <div class="grid2" style="padding-bottom:12px">
+      <label class="f">Tarih<input type="date" id="x-date"></label>
+      <label class="f">Kavrama, iyi el en yüksek (kg)<input inputmode="decimal" id="x-grip"></label>
+      <label class="f">Dikey sıçrama (cm)<input inputmode="decimal" id="x-jump"></label>
+      <label class="f">Şınav, 1 dakikada<input inputmode="numeric" id="x-push"></label>
+      <label class="f">VO2max (mL/kg/dk)<input inputmode="decimal" id="x-vo2"></label>
+      <label class="f">VO2max kaynağı<select id="x-vsrc"><option value="saat">Saat tahmini</option><option value="saha">Saha testi</option><option value="lab">Laboratuvar (KPET)</option></select></label>
+      <label class="f">Vücut yağı (%)<input inputmode="decimal" id="x-fat"></label>
+      <div style="align-self:end"><button class="pri" id="x-save" style="width:100%">Kaydet</button></div>
+    </div>
+    <ul class="mu sm" style="padding-left:18px;margin:0 0 12px">
+      <li>Kavrama: dinamometre, iki elden 3'er deneme, en yüksek değer.</li>
+      <li>Sıçrama: kollar serbest, dizleri bükerek sıçra-uzan; en iyi 3 deneme.</li>
+      <li>Şınav: tam vücut, dirsek 90°, 1 dakikada doğru tekrar.</li>
+      <li>Saatin VO2max tahmini tek kişide yaklaşık ±10 birim hatalıdır; kitap tek saat değerini persentil tablosuna yerleştirmeyi önermez. Uygulama saat değerinde aralığı da gösterir. <span class="ev">P-A; güçlü</span></li>
+      <li>Tartı ya da el cihazı biyoimpedansıyla ölçülen yağ yüzdesi de birkaç puan şaşar; aynı cihaz ve aynı saatte ölç.</li></ul>
+  </details>
+  <details><summary>Kilo hedefi</summary>
+    <div class="grid2" style="padding-bottom:12px">
+      <label class="f">Başlangıç kilo<input inputmode="decimal" id="g-w0"></label>
+      <label class="f">Hedef kilo<input inputmode="decimal" id="g-w1"></label>
+      <label class="f">Hedef tarih<input type="date" id="g-wd"></label>
+      <div style="align-self:end"><button id="g-save" style="width:100%">Hedefleri kaydet</button></div>
+    </div></details>
+  <h2>Beslenme</h2>
+  <div class="card" id="n-card"></div>
+  <h2>Tenis maçları</h2>
+  <div class="card" id="tn-card"></div>
+  <h2>Kilo</h2>
+  <div class="card">
+    <div class="grid3"><label class="f">Kilo (kg)<input inputmode="decimal" id="w-kg"></label><label class="f">Bel (cm, isteğe bağlı)<input inputmode="decimal" id="w-bel"></label><div style="align-self:end"><button class="pri" id="w-save" style="width:100%">Ekle</button></div></div>
+    <div class="fig chart" id="w-fig"><svg id="w-svg"></svg></div>
+    <p id="w-sum" class="sm"></p>
+    <p class="mu sm">Karar tek tartıyla değil, 7 günlük ortalamayla verilir; bel çevresi ayda bir. <span class="ev">M-C</span></p>
+  </div>
+  <details><summary>Norm kaynakları</summary><ul class="sm" style="padding-bottom:6px">
+    <li><b>Dayanıklılık:</b> FRIEND 2022, koşu bandı, cinsiyet ve 10 yıllık yaş grubuna göre (kitabın Bölüm 29 ve 33'te önerdiği referans). %90'ın üstü normal dağılımla uzatıldı.</li>
+    <li><b>Kavrama:</b> Dodds ve ark. 2014, İngiltere'den 12 çalışma, 5 yıllık yaş noktaları (Bölüm 33'teki kaynak). %90'ın üstü uzatıldı.</li>
+    <li><b>Güç:</b> Kanada Sağlık Ölçümleri Anketi (CHMS), kuvvet platformunda dikey sıçrama, 5 yıllık gruplar. Duvar ya da Vertec ölçümü bu değerlerle birebir aynı değildir. %95'in üstü uzatıldı.</li>
+    <li><b>Kas dayanıklılığı:</b> Cooper Enstitüsü 1 dakika şınav normları (erkek 20–59, kadın 20–49). Kadın tablosunda şınavın dizden mi tam mı yapıldığı kaynakta belirtilmiyor.</li>
+    <li><b>Vücut:</b> Cooper Enstitüsü vücut yağı persentilleri (20–59).</li>
+    <li>5-0-5 çeviklik testi için genel nüfus normu yok; beşgende yer almıyor.</li></ul></details>
+  <h2>Kuvvet eğilimi</h2>
+  <div class="card"><select id="e-sel"></select>
+    <div class="fig chart" id="e-fig"><svg id="e-svg"></svg></div>
+    <p class="mu sm">Tahmini 1RM, 10 tekrar ve altındaki setlerden (tekrar + RIR) Epley formülüyle hesaplanır. Değişikliğin etkisini 4–6 haftadan önce değerlendirme. <span class="ev">M-D</span></p></div>
+  <h2>Koşu izleme</h2>
+  <div class="card"><div id="k-tab"></div>
+    <p class="mu sm">En pratik ölçü: aynı bant hızı ve eğimde 8–10 dakikalık koşunun son 2 dakikasının ortalama nabzı, haftada bir. Aynı hızda nabız haftalarca yükseliyorsa önce odayı serinlet, sonra yorgunluk ve hastalığı sorgula. <span class="ev">M-D</span></p></div>
+</section>
+
+<!-- ATLAS -->
+<style>
+.gchips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scroll-snap-type:x mandatory}
+.gchips button{flex:none;min-height:38px;font-size:14px;scroll-snap-align:start}
+.gchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.exa h3{margin-bottom:4px}.exa p{margin:4px 0;font-size:14px}
+.kart dl{margin:0 0 12px;font-size:14px}.kart dt{font-weight:600;margin-top:6px}.kart dd{margin:0}
+</style>
+<section id="v-atlas" class="wrap hidden">
+  <div class="mu">Ek A ve Ek E</div><h1>Kas atlası</h1>
+  <input id="a-q" placeholder="Egzersiz ya da kas ara" style="margin:12px 0 6px">
+  <div class="gchips" id="a-g"></div>
+  <div id="a-out"></div>
+</section>
+
+<!-- TAKVİM -->
+<style>
+.hab-today{display:grid;gap:8px;margin-top:12px}
+.hab{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:8px 10px;min-height:56px}
+.hab .sw{width:10px;align-self:stretch;border-radius:5px}
+.hab .nm{font-weight:600}.hab .st{font-size:12px;color:var(--mu)}
+.slots{display:flex;gap:6px}
+.slot{min-width:64px;min-height:44px;border-radius:10px;border:1.5px solid var(--ln);background:var(--bg);font-size:14px;padding:0 10px}
+.slot.on{color:#fff;border-color:transparent}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.cal-h button{min-width:44px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.cal .dw{font-size:12px;color:var(--mu);text-align:center}
+.cal .c{aspect-ratio:1/1.05;border-radius:8px;border:1px solid var(--ln);background:var(--pn);padding:4px;display:flex;flex-direction:column;justify-content:space-between;min-height:0;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.cal .c.out{opacity:.35}.cal .c.td{outline:2px solid var(--ac);outline-offset:-1px}
+.cal .c .n{font-size:13px;font-weight:600}
+.cal .c .dots{display:flex;flex-wrap:wrap;gap:2px}.cal .c .dots i{width:6px;height:6px;border-radius:3px;display:block}
+.cal .c .fill{height:4px;border-radius:2px;background:var(--ln);overflow:hidden}.cal .c .fill b{display:block;height:100%;background:var(--ac)}
+.hstat{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.hstat .num{font-size:18px;text-align:right;min-width:3.2em}
+.btn-like{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);font-size:14px;cursor:pointer}
+.colors{display:flex;gap:8px;flex-wrap:wrap}.colors button{width:36px;min-height:36px;padding:0;border-radius:18px;border:2px solid transparent}.colors button.on{border-color:var(--ink)}
+</style>
+<section id="v-takvim" class="wrap hidden">
+  <div class="mu" id="h-date"></div><h1>Takvim</h1>
+  <div class="hab-today" id="h-today"></div>
+  <div class="cal-h"><button id="h-prev" aria-label="Önceki ay">‹</button><h2 id="h-month" style="margin:0"></h2><button id="h-next" aria-label="Sonraki ay">›</button></div>
+  <div class="cal" id="h-cal"></div>
+  <p class="mu sm">Günün çubuğu o gün yapılması gerekenlerin ne kadarının yapıldığını gösterir. Bir güne dokunup geçmişi düzeltebilir, not ekleyebilirsin.</p>
+  <h2>Seriler ve son 30 gün</h2>
+  <div class="card" id="h-stats"></div>
+  <details><summary>Alışkanlıkları düzenle</summary><div id="h-edit" style="padding-bottom:12px"></div></details>
+</section>
+
+<div id="timer" class="hidden" role="timer" aria-live="polite"><span class="mu" style="color:inherit;opacity:.7">Dinlenme</span><span class="num" id="tm-v">0:00</span><button id="tm-p">+15 sn</button><button id="tm-x">Bitir</button></div>
+<div id="modal" class="modal hidden"><div class="card" id="modal-c"></div></div>
+
+<nav class="tabs" aria-label="Sekmeler">
+  <a href="#bugun" data-v="bugun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Bugün</a>
+  <a href="#takvim" data-v="takvim"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14l2 2 4-4"/></svg>Takvim</a>
+  <a href="#program" data-v="program"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Program</a>
+  <a href="#profil" data-v="profil"><svg viewBox="0 0 24 24"><path d="M12 3l8.5 6.2-3.2 10H6.7L3.5 9.2z"/></svg>Profil</a>
+  <a href="#atlas" data-v="atlas"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Atlas</a>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ymd(new Date());
+const wd=d=>(d.getDay()+6)%7;
+const DN=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+const DL=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isFinite(x)?x:null};
+const fmt=(x,d=1)=>x==null?'–':x.toLocaleString('tr-TR',{maximumFractionDigits:d});
+const LOWER=['Kalça','Uyluk ön','Hamstring','Adduktorlar','Bacak','Gövde'];
+const GROUPS=['Göğüs','Sırt','Üst sırt ve skapula','Omuz','Kol','Ön kol ve kavrama','Gövde','Kalça','Uyluk ön','Hamstring','Adduktorlar','Bacak'];
+const SYN=[['Kol',/triceps|biceps|brakioradyal|brachioradial/i],['Omuz',/deltoid|rotator/i],['Göğüs',/pectoralis/i],['Sırt',/latissimus/i],['Üst sırt ve skapula',/trapez|rhomboid/i],['Kalça',/gluteus|kalça ekstansör/i],['Uyluk ön',/quadriceps|vastus/i],['Hamstring',/hamstring/i],['Adduktorlar',/addukt|adductor/i],['Gövde',/bel ekstansör/i],['Bacak',/gastrocnemius|soleus/i]];
+
+const RENAME={"Bench press (barbell, Smith, dambıl)": "Bench press (barbell, Smith, dumbbell)", "Makine göğüs press": "Machine chest press", "Dambıl ya da kablo fly": "Dumbbell or cable fly", "Lat pulldown (ön, pronasyon ya da nötral)": "Lat pulldown (front, pronated or neutral grip)", "Pull-up ve chin-up": "Pull-up and chin-up", "Göğüs destekli row, tek kollu dambıl row": "Chest-supported row, single-arm dumbbell row", "Oturarak kablo row": "Seated cable row", "Dambıl pullover, düz kol kablo pulldown": "Dumbbell pullover, straight-arm cable pulldown", "Shrug; kollar yaklaşık 30° abdüksiyonda shrug": "Shrug; 30° abducted-arm shrug", "Row'lar (göğüs destekli, kablo, tek kol)": "Rows (chest-supported, cable, single-arm)", "Yüzüstü \"Y\" ve \"T\", reverse fly, face pull": "Prone Y and T raise, reverse fly, face pull", "Lateral raise (dambıl, kablo, makine)": "Lateral raise (dumbbell, cable, machine)", "Overhead press (dambıl, barbell, makine)": "Overhead press (dumbbell, barbell, machine)", "Reverse fly, reverse peck deck": "Reverse fly, reverse pec deck", "Yan yatarak ya da kabloyla dış rotasyon": "Side-lying or cable external rotation", "Full can (skapula düzleminde kaldırma)": "Full can (scaption)", "Overhead triceps ekstansiyonu (kablo, dambıl)": "Overhead triceps extension (cable, dumbbell)", "Pushdown": "Triceps pushdown", "Incline dambıl curl, arkada tutulan kablo curl": "Incline dumbbell curl, behind-the-body cable curl", "Hammer ve reverse curl": "Hammer curl and reverse curl", "Kayışsız çekişler (deadlift, row, pulldown, barfiks)": "Strapless pulls (deadlift, row, pulldown, pull-up)", "Wrist curl ve reverse wrist curl": "Wrist curl and reverse wrist curl", "Kalın tutamak, havlu ya da halat tutuşlu çekiş": "Thick-grip, towel or rope pulls", "Back extension (45° ya da yatay)": "Back extension (45° or horizontal)", "Rollout (tekerlek ya da top)": "Ab rollout (wheel or ball)", "Kablo crunch, ters crunch, asılarak diz çekme": "Cable crunch, reverse crunch, hanging knee raise", "Yan köprü, tek taraflı taşıma": "Side plank, suitcase carry", "Plank ve varyasyonları": "Plank and variations", "Derin squat (back, front, goblet, belt)": "Deep squat (back, front, goblet, belt)", "Leg press (kalça derin fleksiyonda)": "Leg press (deep hip flexion)", "Hip thrust, köprü": "Hip thrust, glute bridge", "Abdüksiyon (makine, kablo, yan yatarak)": "Hip abduction (machine, cable, side-lying)", "Diz ekstansiyonu (leg extension)": "Leg extension", "İspanyol squat": "Spanish squat", "Oturarak leg curl": "Seated leg curl", "Yüzüstü leg curl": "Lying leg curl", "Nordic hamstring": "Nordic hamstring curl", "45° kalça ekstansiyonu": "45° hip extension", "Romanian ya da stiff-leg deadlift": "Romanian or stiff-leg deadlift", "Derin squat, leg press": "Deep squat, leg press", "Copenhagen adduksiyonu": "Copenhagen adduction", "Elastik bant ya da kabloyla adduksiyon": "Band or cable hip adduction", "Adduksiyon makinesi": "Hip adduction machine", "Ayakta calf raise (makine, Smith, tek bacak dambıl)": "Standing calf raise (machine, Smith, single-leg dumbbell)", "Leg press'te calf raise": "Leg press calf raise", "Oturarak calf raise": "Seated calf raise", "Ağır–yavaş calf raise (rehabilitasyon)": "Heavy-slow calf raise (rehab)", "Ayak bileği dorsifleksiyonu (bant, ağırlık)": "Tibialis raise (band, weight)", "Incline dambıl press (30–45°)": "Incline dumbbell press (30–45°)", "Push-up ve ilerlemesi": "Push-up progression", "Dips (göğüs vurgulu)": "Dips (chest focus)", "Lat pulldown (ön)": "Lat pulldown (front)", "Pull-up, chin-up ve ilerlemesi": "Pull-up, chin-up progression", "Göğüs destekli row ve tek kollu dambıl row": "Chest-supported row and single-arm dumbbell row", "Dambıl pullover ve düz kol kablo pulldown": "Dumbbell pullover and straight-arm cable pulldown", "Shrug ve kollar yaklaşık 30° abdüksiyonda shrug": "Shrug and 30° abducted-arm shrug", "Yüzüstü \"Y\" ve \"T\" kaldırma": "Prone Y and T raise", "Face pull ve bantla pull-apart": "Face pull and band pull-apart", "Reverse fly ve reverse peck deck": "Reverse fly and reverse pec deck", "Yan yatarak ve kabloyla dış rotasyon": "Side-lying and cable external rotation", "Dambıl overhead press": "Dumbbell overhead press", "Overhead triceps ekstansiyonu (kablo ya da dambıl)": "Overhead triceps extension (cable or dumbbell)", "Incline dambıl curl": "Incline dumbbell curl", "Dead hang (bara asılma)": "Dead hang", "Lateral epikondilaljide bilek ekstansörü yükleme dizisi": "Wrist extensor loading for lateral epicondylalgia", "Back extension (45° sehpa)": "Back extension (45° bench)", "Kablo crunch": "Cable crunch", "Yan köprü ve tek taraflı taşıma": "Side plank and suitcase carry", "Abdüksiyon makinesi (oturarak ya da ayakta kablo)": "Hip abduction machine (seated or standing cable)", "Yan yatarak kalça abdüksiyonu": "Side-lying hip abduction", "Elastik bantla ya da kabloyla adduksiyon": "Band or cable hip adduction", "Lateral lunge (yan hamle) ve Kozak squat": "Lateral lunge and Cossack squat", "Ayakta calf raise (makine, Smith ya da basamakta)": "Standing calf raise (machine, Smith or step)", "Ağır–yavaş calf raise (Aşil tendinopatisi)": "Heavy-slow calf raise (Achilles tendinopathy)", "Ayak bileği dorsifleksiyonu (tibialis anterior)": "Tibialis raise"};
+function mig(o){if(!o)return o;const f=x=>{if(x&&x.name&&RENAME[x.name])x.name=RENAME[x.name]};(o.ex||[]).forEach(f);(o.week||[]).forEach(dd=>(dd.items||[]).forEach(it=>(it.ex||[]).forEach(f)));return o}
+let DATA={ekA:[],ekE:[]}, EXMAP={};
+let S={program:null,daily:{list:[]},weights:{list:[]},profile:{tests:[],goals:{sq:1.5,jump:50,vo2:50,f505:2.4,w0:100,w1:90,wd:'2027-06-01'}},sessions:{}};
+let draft=null, db=null, col=null, local=false, loaded=false;
+
+/* ---------- depolama ---------- */
+const LKEY='antrenman-defteri-v1';
+function lsGet(){try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){return null}}
+function lsSet(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
+const wq={};
+async function save(id,obj){
+  if(!col){lsSet();return}
+  const prev=wq[id]||Promise.resolve();
+  const p=prev.then(()=>col.doc(id).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{toast('Kaydedilemedi: '+(e&&e.code||'hata'))});
+  wq[id]=p;return p;
+}
+async function del(id){if(!col){lsSet();return}try{await col.doc(id).delete()}catch(e){toast('Silinemedi')}}
+function apply(docs){
+  const ses={};
+  for(const d of docs){const v=d.data();if(!v)continue;
+    if(d.id==='program')S.program=mig(JSON.parse(JSON.stringify(v)));else if(d.id==='daily')S.daily=v;else if(d.id==='report')S.report=v;else if(d.id==='habits')S.habits=v;else if(d.id==='hlog')S.hlog=v;else if(d.id==='weights')S.weights=v;else if(d.id==='profile')S.profile={...S.profile,...v,goals:{...S.profile.goals,...(v.goals||{})}};else if(d.id.startsWith('s_'))ses[d.id]=mig(JSON.parse(JSON.stringify(v)));}
+  S.sessions=ses;loaded=true;renderAll();
+}
+function banner(t){const b=$('#banner');b.textContent=t;b.classList.toggle('hidden',!t)}
+function toast(t){banner(t);setTimeout(()=>banner(local&&!NATIVE()?'Kayıtlar yalnız bu tarayıcıda tutuluyor.':''),4000)}
+const NATIVE=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+async function initStore(){
+  const ls=lsGet();
+  let timer=setTimeout(()=>banner('Kayıtlara henüz ulaşılamadı; ekrandaki veri eski olabilir.'),10000);
+  try{
+    if(!NATIVE()&&window.claude&&claude.use){
+      db=await claude.use('db');const u=await claude.use('user');
+      const id=u?await u.id():null;
+      if(db&&id){col=db.collection('data/users/'+id);
+        col.onSnapshot(snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);banner('')}apply(snap.docs)},e=>{clearTimeout(timer);banner('Kayıt deposuna bağlanılamadı.')});
+        return;}
+    }
+  }catch(e){}
+  clearTimeout(timer);local=true;if(ls){S={...S,...ls};mig(S.program);Object.values(S.sessions||{}).forEach(mig)}loaded=true;if(!NATIVE())banner('Kayıtlar yalnız bu tarayıcıda tutuluyor.');renderAll();
+}
+
+/* ---------- yardımcılar ---------- */
+function sessionsSorted(){return Object.entries(S.sessions).map(([id,v])=>({...v,id})).sort((a,b)=>(b.date+b.t).localeCompare(a.date+a.t))}
+function weekStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-wd(x));return x}
+function synOf(name,grp){const row=EXMAP[grp+'|'+name];if(!row)return[];const t=row.sinerjist.split(';')[0];return SYN.filter(([g,r])=>g!==grp&&r.test(t)).map(([g])=>g)}
+function e1rm(s){const kg=num(s.kg),r=num(s.r),rir=num(s.rir)||0;if(!kg||!r||r>10)return null;return kg*(1+(r+rir)/30)}
+function modal(html,bind){$('#modal-c').innerHTML=html;$('#modal').classList.remove('hidden');bind&&bind($('#modal-c'))}
+function close(){$('#modal').classList.add('hidden')}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+
+/* ---------- BUGÜN ---------- */
+function todayPlan(){if(!S.program)return null;return S.program.week[wd(new Date())]}
+function renderToday(){
+  const d=new Date();$('#t-date').textContent=DL[wd(d)]+', '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+  const p=todayPlan();
+  if(!S.program)$('#t-plan').innerHTML=`<div class="card"><b>Henüz program yok.</b><p class="mu sm" style="margin:4px 0 0">Program sekmesinde hedefini ve günlerini seç; bugünün seansı burada görünür.</p></div>`;
+  else{
+    const items=p.items||[];
+    const btn=it=>{const ty=it.kind;if(doneToday(ty))return`<p style="margin:6px 0 0;opacity:.9">✓ Kaydedildi</p>`;
+      if(ty==='salon')return`<div class="tools"><button data-q="same" style="background:#fff;color:var(--ac);border-color:#fff">Geçen seferki gibi yaptım</button><button data-q="start" style="background:transparent;color:#fff;border-color:#ffffff88">Değerleri gir</button></div>`;
+      return`<div class="tools"><button data-q="${ty}" style="background:#fff;color:var(--ac);border-color:#fff">Yapıldı${ty==='tenis'?' (90 dk)':' (40 dk)'}</button><button data-q="${ty}-d" style="background:transparent;color:#fff;border-color:#ffffff88">Ayrıntı gir</button></div>`};
+    $('#t-plan').innerHTML=items.length?`<div class="plan"><div class="mu">Planlanan</div>${items.map(it=>`<h3 style="margin-top:8px">${esc(it.label)}</h3>${it.ex?`<details style="background:transparent;border:0;padding:0;margin:2px 0"><summary style="min-height:36px;color:#fff;background:transparent">${it.ex.length} egzersiz</summary><ol>${it.ex.map(x=>`<li>${esc(x.name)} <span style="opacity:.8">· ${esc(x.dose)}</span></li>`).join('')}</ol></details>`:`<p style="margin:4px 0 0">${esc(it.note||'')}</p>`}${btn(it)}`).join('')}</div>`:`<div class="card"><b>Dinlenme günü.</b> <span class="mu sm">Toparlanma da programın parçası.</span></div>`;
+    $('#t-plan').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='same')sameAsLast();else if(q==='start')startDraft();else if(q.endsWith('-d'))quick(q.slice(0,-2));else quickDone(q)});
+  }
+  renderDraft();renderWeek();renderHist();renderDaily();renderAlerts();renderBlock();renderReport();
+}
+/* ---------- blok ve test haftası ---------- */
+function blockWeek(){const P=S.program;if(!P)return null;const st=pd(P.blockStart||P.made);const k=Math.floor((pd(today())-st)/6048e5)+1;return{k,L:P.blockLen||6}}
+function renderBlock(){
+  const b=blockWeek(),el=$('#t-block');if(!b){el.innerHTML='';return}
+  if(b.k>b.L){el.innerHTML=`<div class="card"><b>Blok ${S.program.blockNo||1} bitti.</b><p class="sm" style="margin:4px 0 8px">Kapı sorularını yeniden sor: yeni bir belirti ya da tanı var mı, öncelik değişti mi, takvim değişti mi? Değişmediyse aynı programla yeni blok aç; ilerleme 3–4 hafta durduysa önce tek değişkeni değiştir (Program sekmesi). <span class="ev">UG</span></p><div class="row"><button class="pri" id="bl-new">Aynı programla yeni blok</button><a href="#program" style="align-self:center;flex:0 0 auto">Programı değiştir</a></div></div>`;
+    $('#bl-new').onclick=async()=>{const P={...S.program,blockNo:(S.program.blockNo||1)+1,blockStart:today()};S.program=P;renderAll();await save('program',P)};return}
+  if(b.k===b.L){const done=(S.profile.tests||[]).some(t=>t.date>=ymd(new Date(pd(S.program.blockStart||S.program.made).getTime()+(b.L-1)*6048e5)));
+    el.innerHTML=`<div class="card" style="border-color:var(--sp)"><b>Blok ${S.program.blockNo||1}, son hafta: hafif hafta ve testler.</b><p class="sm" style="margin:4px 0 8px">Ana hareketlerde set sayısını yaklaşık yarıya indir, yükü koru. Bu hafta aynı protokolle ölç: kavrama, dikey sıçrama, 1 dk şınav, standart bant koşusu (aynı hız ve eğimde 8–10 dk, son 2 dk nabzı), bel çevresi. ${done?'<span class="tag">Test girildi</span>':''} <span class="ev">M-D</span></p><a href="#profil">Profilde test gir</a></div>`;return}
+  el.innerHTML=`<p class="mu sm" style="margin:6px 0 0">Blok ${S.program.blockNo||1} · hafta ${b.k}/${b.L}${b.k===b.L-1?' · gelecek hafta test haftası':''}</p>`;
+}
+function renderReport(){const R=S.report,el=$('#t-report');if(!R||!R.text){el.innerHTML='';return}
+  const old=R.date<ymd(new Date(Date.now()-8*864e5));
+  el.innerHTML=`<details class="card" ${old?'':'open'} style="padding:0 14px"><summary>Haftalık değerlendirme · ${esc((R.date||'').split('-').reverse().join('.'))}</summary><div style="padding-bottom:12px;font-size:15px">${esc(R.text).split(/\n+/).map(p=>`<p style="margin:6px 0">${p}</p>`).join('')}</div></details>`}
+/* ---------- dinlenme sayacı ve plaka ---------- */
+let tmEnd=0,tmInt=null,actx=null;
+function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.35)}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function tick(){const s=Math.max(0,Math.round((tmEnd-Date.now())/1000));$('#tm-v').textContent=Math.floor(s/60)+':'+p2(s%60);if(s<=0){clearInterval(tmInt);tmInt=null;beep();$('#tm-v').textContent='Hazır';setTimeout(()=>{if(!tmInt)$('#timer').classList.add('hidden')},4000)}}
+function startTimer(sec){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}tmEnd=Date.now()+sec*1000;$('#timer').classList.remove('hidden');clearInterval(tmInt);tmInt=setInterval(tick,250);tick()}
+$('#tm-p').onclick=()=>{if(!tmInt)return startTimer(15);tmEnd+=15000;tick()};
+$('#tm-x').onclick=()=>{clearInterval(tmInt);tmInt=null;$('#timer').classList.add('hidden')};
+function plateCalc(){
+  modal(`<h3>Plaka hesabı</h3><div class="grid2" style="margin-top:10px"><label class="f">Hedef (kg)<input inputmode="decimal" id="pc-t"></label><label class="f">Bar (kg)<input inputmode="decimal" id="pc-b" value="20"></label></div><p id="pc-o" class="num" style="font-size:22px;margin:14px 0"></p><p class="mu sm">Her tarafa takılacak plakalar: 25, 20, 15, 10, 5, 2,5, 1,25 kg.</p><div class="row"><button id="pc-c">Kapat</button></div>`,c=>{
+    const run=()=>{const t=num(c.querySelector('#pc-t').value),b=num(c.querySelector('#pc-b').value)??20;const o=c.querySelector('#pc-o');if(!t||t<b){o.textContent='';return}
+      let side=(t-b)/2;const out=[];for(const p of[25,20,15,10,5,2.5,1.25]){while(side>=p-1e-9){out.push(p);side-=p}}
+      o.textContent=(out.length?'Her taraf: '+out.map(x=>fmt(x,2)).join(' + '):'Yalnız bar')+(side>.01?` (${fmt(side*2,2)} kg eksik)`:'')};
+    c.querySelector('#pc-t').oninput=run;c.querySelector('#pc-b').oninput=run;c.querySelector('#pc-c').onclick=close;c.querySelector('#pc-t').focus()});
+}
+/* ---------- sabah kontrolü ve ağrı ---------- */
+const TIS={'Aşil tendonu':{lim:5,ten:1,ev:'M-B'},'Patellar tendon (diz önü)':{lim:5,ten:1,ev:'M-D'},'Dirsek dışı (tenisçi dirseği)':{lim:5,ten:1,ev:'M-D'},'Kaval kemiği iç yüzü':{lim:4,ev:'M-B'},'Omuz':{},'Bel':{},'Kasık / adduktor':{},'Diğer':{}};
+const FLAGS=['Noktasal kemik hassasiyeti ya da gece ağrısı','Bacağa yayılan ağrı, uyuşma ya da güç kaybı','Ani "kopma" hissi ya da tendon kopması şüphesi','Yoğun seans sonrası şişlik ve koyu idrar','Eforla göğüs ağrısı, bayılma, yeni çarpıntı ya da orantısız nefes darlığı'];
+function dailyList(){return[...(S.daily.list||[])].sort((a,b)=>a.d.localeCompare(b.d))}
+function todayDaily(){return dailyList().find(x=>x.d===today())}
+async function quickDaily(patch){const t={...(todayDaily()||{d:today(),agri:[]}),...patch};const list=(S.daily.list||[]).filter(x=>x.d!==t.d);list.push(t);while(list.length>400)list.shift();S.daily={list};renderToday();await save('daily',S.daily)}
+async function quickWeight(kg){const list=(S.weights.list||[]).filter(x=>x.d!==today());list.push({d:today(),kg});S.weights={list};renderToday();if(!$('#v-profil').classList.contains('hidden'))renderProfile();await save('weights',S.weights)}
+function renderDaily(){
+  const t=todayDaily();const el=$('#t-daily');const wT=(S.weights.list||[]).find(x=>x.d===today());
+  if(!t||!t.iyi){el.innerHTML=`<div class="card"><b>Bugün nasılsın?</b> <span class="mu sm">tek dokunuş</span>
+    <div class="grid3" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px">${[1,2,3,4,5].map(i=>`<button data-iyi="${i}" aria-label="İyilik ${i}">${i}</button>`).join('')}</div>
+    <div class="row mu sm" style="justify-content:space-between;margin-top:2px"><span style="flex:0 0 auto">kötü</span><span style="flex:0 0 auto;white-space:nowrap">çok iyi</span></div>
+    ${wT?'':`<div class="row" style="margin-top:10px"><input inputmode="decimal" id="qw" placeholder="Sabah kilo (kg)" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`}
+    <div class="tools"><button class="ghost" id="dl-open">Ağrı ya da ayrıntı</button></div></div>`;
+    el.querySelectorAll('[data-iyi]').forEach(b=>b.onclick=()=>quickDaily({iyi:+b.dataset.iyi}));
+    const qs=el.querySelector('#qw-s');if(qs)qs.onclick=()=>{const kg=num(el.querySelector('#qw').value);if(kg)quickWeight(kg)};
+    $('#dl-open').onclick=dailyForm;return}
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b style="flex:1">Sabah kontrolü</b><button class="ghost" id="dl-open" style="flex:0 0 auto">Düzenle</button></div><div class="mu sm">${[t.uyku!=null?'Uyku '+fmt(t.uyku)+' sa':'',t.iyi?'İyilik '+t.iyi+'/5':'',t.yorg?'Yorgunluk '+t.yorg+'/5':'',t.nabiz?'Sabah nabzı '+t.nabiz:'',t.protein?'Protein '+t.protein+' g':'',t.adim?fmt(t.adim,0)+' adım':'',wT?'Kilo '+fmt(wT.kg)+' kg':''].filter(Boolean).join(' · ')}${(t.agri||[]).length?'<br>Ağrı: '+t.agri.map(a=>esc(a.bolge)+' '+(a.sira??'–')+'/'+(a.sabah??'–')).join(', '):''}</div></div>`;
+  $('#dl-open').onclick=dailyForm;
+  if(!wT){el.querySelector('.card').insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:8px"><input inputmode="decimal" id="qw" placeholder="Sabah kilo (kg)" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`);el.querySelector('#qw-s').onclick=()=>{const kg=num(el.querySelector('#qw').value);if(kg)quickWeight(kg)}}
+}
+function dailyForm(){
+  const t=todayDaily()||{d:today(),agri:[]};const opt=(v,sel)=>[1,2,3,4,5].map(i=>`<option ${+sel===i?'selected':''}>${i}</option>`).join('');
+  const painRow=(a={})=>`<div class="pain"><label class="f">Bölge<select data-p="bolge">${Object.keys(TIS).map(k=>`<option ${a.bolge===k?'selected':''}>${k}</option>`).join('')}</select></label><label class="f">Dün, yük sırasında<input inputmode="numeric" data-p="sira" value="${a.sira??''}" placeholder="0–10"></label><label class="f">Bu sabah<input inputmode="numeric" data-p="sabah" value="${a.sabah??''}" placeholder="0–10"></label><button class="x" data-prm aria-label="Sil">×</button></div>`;
+  modal(`<h3>Sabah kontrolü</h3><div class="grid2" style="margin-top:10px">
+    <label class="f">Uyku (saat)<input inputmode="decimal" id="dl-u" value="${t.uyku??''}"></label><label class="f">Sabah nabzı<input inputmode="numeric" id="dl-n" value="${t.nabiz??''}"></label>
+    <label class="f">İyilik hali (1 kötü, 5 çok iyi)<select id="dl-i"><option value="">–</option>${opt(0,t.iyi)}</select></label><label class="f">Yorgunluk / kas ağrısı (1 yok, 5 çok)<select id="dl-y"><option value="">–</option>${opt(0,t.yorg)}</select></label>
+    <label class="f">Dün protein (g)<input inputmode="numeric" id="dl-pr" value="${t.protein??''}"></label><label class="f">Dün adım<input inputmode="numeric" id="dl-ad" value="${t.adim??''}"></label></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="dl-ea" ${t.ea?'checked':''}>Son günlerde libido ya da sabah ereksiyonlarında belirgin azalma (düşük enerji erişilebilirliği belirteci)</label>
+    <p style="margin:14px 0 0"><b>Ağrı</b> <span class="mu sm">0–10</span></p><div id="dl-p">${(t.agri||[]).map(painRow).join('')}</div><button id="dl-pa" style="margin-top:8px">+ Ağrı ekle</button>
+    <p style="margin:14px 0 4px"><b>Kırmızı bayrak</b></p>${FLAGS.map((f,i)=>`<label class="chk"><input type="checkbox" data-f="${i}" ${(t.flags||[]).includes(i)?'checked':''}>${f}</label>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="pri" id="dl-s">Kaydet</button><button id="dl-c">Vazgeç</button></div>`,c=>{
+    c.querySelector('#dl-c').onclick=close;
+    c.querySelector('#dl-pa').onclick=()=>c.querySelector('#dl-p').insertAdjacentHTML('beforeend',painRow());
+    c.querySelector('#dl-p').onclick=e=>{if(e.target.closest('[data-prm]'))e.target.closest('.pain').remove()};
+    c.querySelector('#dl-s').onclick=async()=>{
+      const e={d:today(),uyku:num(c.querySelector('#dl-u').value),nabiz:num(c.querySelector('#dl-n').value),iyi:num(c.querySelector('#dl-i').value),yorg:num(c.querySelector('#dl-y').value),protein:num(c.querySelector('#dl-pr').value),adim:num(c.querySelector('#dl-ad').value),ea:c.querySelector('#dl-ea').checked||undefined,
+        agri:[...c.querySelectorAll('.pain')].map(r=>({bolge:r.querySelector('[data-p=bolge]').value,sira:num(r.querySelector('[data-p=sira]').value),sabah:num(r.querySelector('[data-p=sabah]').value)})),
+        flags:[...c.querySelectorAll('[data-f]:checked')].map(x=>+x.dataset.f)};
+      const list=(S.daily.list||[]).filter(x=>x.d!==e.d);list.push(e);while(list.length>400)list.shift();S.daily={list};close();renderToday();await save('daily',S.daily)}});
+}
+/* ---------- otomatik karar tetikleyicileri ---------- */
+function alerts(){
+  const A=[];const D=dailyList();const t=todayDaily();const now=new Date();const dAgo=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
+  if(t&&(t.flags||[]).length)A.push({r:1,h:`<b>Kırmızı bayrak işaretledin:</b> ${t.flags.map(i=>esc(FLAGS[i])).join('; ')}. Antrenmanı bırak ve değerlendirme sağla; şişlik ve koyu idrarda aynı gün. <span class="ev">UG; güçlü</span>`});
+  if(t)(t.agri||[]).forEach(a=>{const R=TIS[a.bolge]||{};const prev=[...D].reverse().find(x=>x.d<t.d&&(x.agri||[]).some(y=>y.bolge===a.bolge));const ps=prev?prev.agri.find(y=>y.bolge===a.bolge).sabah:null;
+    if(R.lim){const bad=(a.sira!=null&&a.sira>R.lim)||(R.ten&&a.sabah!=null&&ps!=null&&a.sabah>ps);
+      A.push({r:0,h:bad?`<b>${esc(a.bolge)}: ağrı kuralı bozuldu</b> (${R.ten?'yük sırasında '+R.lim+'/10 üstü ya da sabah ağrısı arttı':R.lim+'/10 üstü'}). Ağaç B: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt; ağrısız bölgeleri çalışmaya devam et. ${R.ten?'Tendinopatide ağır–yavaş direnç temel alınır.':''} <span class="ev">${R.ev}</span>`:`${esc(a.bolge)}: ağrı kural sınırında (${R.lim}/10 ve sabah artmıyor). Yükü artırmadan sürdür, yarın yeniden gir. <span class="ev">${R.ev}</span>`})}
+    else if((a.sira??0)>0||(a.sabah??0)>0)A.push({r:0,h:`${esc(a.bolge)}: bu bölge için kitapta koşu kadar ayrıntılı ağrı kuralı yok. Ağaç B'yi uygula: son 4–6 haftada ne arttı, yükü sırayla ayarla. Yavaş başlangıçlı ağrıda antrenmanı bırakma. <span class="ev">M-A</span>`})});
+  if(D.some(x=>x.ea&&x.d>=dAgo(6)))A.push({r:1,h:`<b>Düşük enerji erişilebilirliği belirteci işaretledin.</b> Bu bir program değil klinik değerlendirme konusu: enerji açığını sonlandır, belirti sürerse değerlendirme yaptır. <span class="ev">P-B; güçlü</span>`});
+  const st=D.filter(x=>x.adim);const s7=st.filter(x=>x.d>=dAgo(7)),s21=st.filter(x=>x.d<dAgo(7)&&x.d>=dAgo(28));if(s7.length>=4&&s21.length>=7){const m=a=>a.reduce((s,x)=>s+x.adim,0)/a.length;if(m(s7)<m(s21)*.85)A.push({r:0,h:`<b>Günlük adım ortalaman %${fmt((1-m(s7)/m(s21))*100,0)} düştü.</b> Diyet sırasında kendiliğinden azalan hareket, kilo kaybının durmasının önemli bir nedeni; açığı büyütmeden önce adımı geri getir. (%15 eşiği uygulamaya ait.) <span class="ev">M-D</span>`})}
+  const last3=D.filter(x=>x.d>=dAgo(2)&&x.iyi);if(last3.length>=3&&last3.every(x=>x.iyi<=2))A.push({r:0,h:`<b>Üç gündür iyilik hali düşük.</b> Kişinin kendi bildirdiği iyilik hali yük izlemede biyobelirteçlerden daha duyarlıdır <span class="ev">P-B</span>. Uyku, enerji ve hastalığı sorgula; sürerse hafifletme haftası. (3 gün eşiği uygulamaya ait.)`});
+  const hr=D.filter(x=>x.nabiz);if(hr.length>=14){const r7=hr.filter(x=>x.d>=dAgo(6)),b=hr.filter(x=>x.d<dAgo(6)&&x.d>=dAgo(34));if(r7.length>=4&&b.length>=7){const m=a=>a.reduce((s,x)=>s+x.nabiz,0)/a.length;const df=m(r7)-m(b);if(df>=5)A.push({r:0,h:`<b>Sabah nabzının 7 günlük ortalaması önceki 4 haftadan ${fmt(df)} atım yüksek.</b> Tek değere değil eğilime bak; yorgunluk, uyku, hastalık ve sıcağı sorgula. (5 atım eşiği uygulamaya ait.) <span class="ev">UG</span>`})}}
+  const ss=sessionsSorted().reverse();const byEx={};ss.filter(s=>s.type==='salon').forEach(s=>(s.ex||[]).forEach(e=>{const b=Math.max(0,...e.sets.map(x=>e1rm(x)||0));if(b)(byEx[e.name]=byEx[e.name]||[]).push({d:s.date,b})}));
+  Object.entries(byEx).forEach(([n,a])=>{const rec=a.filter(x=>x.d>=dAgo(20)),old=a.filter(x=>x.d<dAgo(20)&&x.d>=dAgo(48));if(rec.length>=2&&old.length>=2){const mr=Math.max(...rec.map(x=>x.b)),mo=Math.max(...old.map(x=>x.b));if(mr<=mo)A.push({r:0,h:`<b>${esc(n)}: 3–4 haftadır tahmini 1RM artmıyor</b> (${fmt(mo)} → ${fmt(mr)} kg). Ağaç A: önce setlerin hedef RIR'de bitip bitmediğini, uyku ve enerjiyi, ağrıyan bir yapı olup olmadığını denetle; sonra tek değişken değiştir. <span class="ev">M-D</span>`})}});
+  const runs=ss.filter(s=>s.type==='kosu'&&s.dk);const lr=runs[runs.length-1];
+  if(lr&&lr.date>=dAgo(2)){const prev=runs.filter(s=>s!==lr&&s.date>=ymd(new Date(pd(lr.date).getTime()-30*864e5))&&s.date<lr.date);const len=s=>s.hiz?s.hiz*s.dk/60:s.dk;
+    if(prev.length){const mx=Math.max(...prev.map(len));if(len(lr)>mx*1.1)A.push({r:0,h:`<b>Son koşu, son 30 günün en uzununu %${fmt((len(lr)/mx-1)*100,0)} aştı.</b> Tek seansta %10–30 aşım aşırı kullanım sakatlık riskini artırdı (HR 1,64). Bir sonrakini yeniden 30 günlük en uzunun altında tut. <span class="ev">P-B</span>`})}}
+  const grp={};runs.filter(s=>s.hiz&&s.nabiz).forEach(s=>{const k=s.hiz+'|'+(s.egim??1);(grp[k]=grp[k]||[]).push(s)});
+  Object.entries(grp).forEach(([k,a])=>{if(a.length<4)return;const l2=a.slice(-2),b=a.slice(0,-2);const m=x=>x.reduce((s,y)=>s+y.nabiz,0)/x.length;const df=m(l2)-m(b);if(df>=5)A.push({r:0,h:`<b>${fmt(+k.split('|')[0])} km/sa'te nabız önceki koşulardan ${fmt(df)} atım yüksek.</b> Ağaç D: önce oda sıcaklığı, vantilatör ve bant eğimini aynı tut; sonra yorgunluk ve hastalığı sorgula. Haftalarca sürerse değerlendirme. <span class="ev">M-D</span>`})});
+  if(S.program&&S.program.made&&S.program.made<=dAgo(14)&&S.program.salon.length){const done=ss.filter(s=>s.type==='salon'&&s.date>=dAgo(13)).length;const plan=S.program.salon.length*2;if(done<plan*.6)A.push({r:0,h:`<b>Son iki haftada planlanan ${plan} salon seansından ${done} tanesi yapıldı.</b> Ağaç C: takvime uyan modele geç; öncelik dışındaki nitelikleri koruma dozuna indir. <span class="ev">M-B</span>`})}
+  return A;
+}
+function renderAlerts(){const A=alerts().sort((a,b)=>b.r-a.r);const show=A.filter(a=>a.r).concat(A.filter(a=>!a.r).slice(0,2));const rest=A.filter(a=>!show.includes(a));
+  const box=a=>`<div class="${a.r?'red':'warn'}">${a.h}</div>`;
+  $('#t-alerts').innerHTML=show.map(box).join('')+(rest.length?`<details style="margin-top:6px"><summary>${rest.length} uyarı daha</summary>${rest.map(box).join('')}<div style="height:8px"></div></details>`:'')}
+function lastFor(name){for(const s of sessionsSorted()){if(s.type!=='salon')continue;const e=(s.ex||[]).find(x=>x.name===name);if(e&&e.sets.length)return{date:s.date,e}}return null}
+function hint(ex){
+  const L=lastFor(ex.name);if(!L)return'<span class="mu sm">İlk kayıt.</span>';
+  const sets=L.e.sets.map(s=>`${fmt(num(s.kg))}×${s.r||'–'}`).join(', ');
+  let h=`<span class="mu sm">Son (${esc(L.date.slice(5).split('-').reverse().join('.'))}): ${esc(sets)}</span>`;
+  const top=num(String(ex.range||'').split('–')[1]);
+  if(top&&L.e.sets.length&&L.e.sets.every(s=>num(s.r)>=top)){const lo=LOWER.includes(ex.grp);h+=`<br><span class="tag ac">Yükü artır: ${lo?'2,5–5':'1–2,5'} kg</span> <span class="ev">çift ilerleme, M-B</span>`}
+  return h;
+}
+function startDraft(){
+  const p=todayPlan();const g=p&&(p.items||[]).find(i=>i.ex);
+  draft={type:'salon',date:today(),title:g?g.label:'Salon',ex:(g?g.ex:[]).map(x=>({name:x.name,grp:x.grp,range:x.range,rest:x.rest||120,sets:Array.from({length:x.sets||3},()=>({kg:'',r:'',rir:''}))}))};
+  try{draft.ex.forEach(e=>{const L=lastFor(e.name);if(L)e.sets.forEach((s,i)=>{const o=L.e.sets[i]||L.e.sets[L.e.sets.length-1];s.kg=o.kg;s.r=o.r;s.rir=o.rir})})}catch(e){}
+  renderDraft();
+}
+async function sameAsLast(){
+  const p=todayPlan();const g=p&&(p.items||[]).find(i=>i.ex);if(!g)return;
+  const ex=g.ex.map(x=>{const L=lastFor(x.name);return L?{name:x.name,grp:x.grp,range:x.range,rest:x.rest,sets:L.e.sets.map(s=>({kg:s.kg,r:s.r,rir:s.rir}))}:null});
+  if(ex.some(e=>!e)){toast('Bazı egzersizlerin önceki kaydı yok; seansı başlatıp değerleri gir.');startDraft();return}
+  const id='s_'+Date.now();const s={type:'salon',date:today(),t:new Date().toTimeString().slice(0,5),title:g.label,ex};S.sessions[id]=s;renderAll();toast('Seans geçen seferki değerlerle kaydedildi. Değiştirmek için kaydı sil ve yeniden başlat.');await save(id,s);
+}
+async function quickDone(kind){
+  const P=todayPlan();const it=(P&&P.items||[]).find(i=>i.kind===kind);
+  const s=kind==='tenis'?{type:'tenis',kind:'Ders',dk:90,title:'Tenis · Ders'}:{type:'kosu',kind:it&&it.hard?'Tempo/eşik':'Kolay',dk:40,egim:1,title:'Koşu · '+(it&&it.hard?'Tempo/eşik':'Kolay')};
+  Object.assign(s,{date:today(),t:new Date().toTimeString().slice(0,5)});const id='s_'+Date.now();S.sessions[id]=s;renderAll();await save(id,s);
+}
+function doneToday(type){return sessionsSorted().some(s=>s.type===type&&s.date===today())}
+function exOptions(sel){return GROUPS.map(g=>`<optgroup label="${esc(g)}">${(DATA.ekA.find(x=>x.grup===g)?.egz||[]).map(e=>`<option value="${esc(g+'|'+e.ad)}" ${sel===g+'|'+e.ad?'selected':''}>${esc(e.ad)}</option>`).join('')}</optgroup>`).join('')}
+function renderDraft(){
+  const box=$('#t-active');$('#t-quick').classList.toggle('hidden',!!draft);
+  if(!draft){box.innerHTML='';return}
+  box.innerHTML=`<h2>${esc(draft.title)} · kayıt</h2>`+draft.ex.map((e,i)=>`<div class="ex" data-i="${i}"><div class="hd"><div><h3>${esc(e.name)}</h3><span class="tag">${esc(e.grp)}</span> ${e.range?`<span class="tag ac">${esc(e.range)} tekrar</span>`:''}<div style="margin-top:4px">${hint(e)}</div></div><button class="x" data-rmx="${i}" aria-label="Egzersizi çıkar">×</button></div>
+   <div class="sets"><span></span><span class="h">kg</span><span class="h">Tekrar</span><span class="h">RIR</span><span></span>${e.sets.map((s,j)=>`<span class="mu">${j+1}</span><input inputmode="decimal" data-f="kg" data-j="${j}" value="${esc(s.kg)}"><input inputmode="numeric" data-f="r" data-j="${j}" value="${esc(s.r)}"><input inputmode="numeric" data-f="rir" data-j="${j}" value="${esc(s.rir)}"><button class="x" data-rms="${j}" aria-label="Seti sil">×</button>`).join('')}</div>
+   <div class="tools"><button data-adds="${i}">+ Set</button><button data-rest="${e.rest||120}">Dinlenme ${Math.floor((e.rest||120)/60)}:${p2((e.rest||120)%60)}</button><button data-copy="${i}">Son seansı kopyala</button></div></div>`).join('')+
+   `<div class="tools"><button id="d-plate">Plaka hesabı</button></div>`+
+   `<div class="card"><label class="f">Egzersiz ekle<select id="d-add"><option value="">Seç…</option>${exOptions()}</select></label></div>
+    <div class="row"><button class="pri" id="d-save">Seansı kaydet</button><button id="d-cancel">Vazgeç</button></div>`;
+}
+$('#t-active').addEventListener('input',e=>{const t=e.target;const ex=t.closest('.ex');if(!ex||!t.dataset.f)return;draft.ex[+ex.dataset.i].sets[+t.dataset.j][t.dataset.f]=t.value});
+$('#t-active').addEventListener('change',e=>{if(e.target.id==='d-add'&&e.target.value){const[g,n]=e.target.value.split('|');draft.ex.push({name:n,grp:g,range:'',sets:[{kg:'',r:'',rir:''},{kg:'',r:'',rir:''},{kg:'',r:'',rir:''}]});renderDraft()}});
+$('#t-active').addEventListener('click',async e=>{
+  const t=e.target.closest('button');if(!t)return;const ex=t.closest('.ex');
+  if(t.dataset.adds!=null){const s=draft.ex[+t.dataset.adds].sets;const l=s[s.length-1]||{};s.push({kg:l.kg||'',r:'',rir:''});renderDraft()}
+  else if(t.dataset.rms!=null){draft.ex[+ex.dataset.i].sets.splice(+t.dataset.rms,1);renderDraft()}
+  else if(t.dataset.rmx!=null){draft.ex.splice(+t.dataset.rmx,1);renderDraft()}
+  else if(t.dataset.rest!=null)startTimer(+t.dataset.rest);
+  else if(t.dataset.copy!=null){const e=draft.ex[+t.dataset.copy];const L=lastFor(e.name);if(!L){toast('Bu egzersizin önceki kaydı yok.');return}e.sets=L.e.sets.map(s=>({kg:s.kg,r:s.r,rir:s.rir}));renderDraft()}
+  else if(t.id==='d-plate')plateCalc();
+  else if(t.id==='d-cancel'){draft=null;renderDraft()}
+  else if(t.id==='d-save'){draft.ex.forEach(x=>x.sets=x.sets.filter(s=>num(s.r)));draft.ex=draft.ex.filter(x=>x.sets.length);
+    if(!draft.ex.length){toast('Kaydedilecek set yok.');return}
+    const id='s_'+Date.now();draft.t=new Date().toTimeString().slice(0,5);S.sessions[id]=draft;const d=draft;draft=null;renderAll();await save(id,d)}
+});
+function quick(type){
+  const ten=type==='tenis';
+  modal(`<h3>${ten?'Tenis':'Koşu'} kaydı</h3><div class="grid2" style="margin-top:10px">
+   <label class="f">Tarih<input type="date" id="q-d" value="${today()}"></label><label class="f">Süre (dk)<input inputmode="numeric" id="q-dk"></label>
+   ${ten?`<label class="f">Tür<select id="q-k"><option>Ders</option><option>Maç</option><option>Antrenman</option></select></label>
+   <div id="q-m" class="hidden" style="grid-column:1/-1"><div class="grid2"><label class="f">Rakip<input id="q-rk"></label><label class="f">Skor (ör. 6-4 3-6 10-7)<input id="q-sk"></label>
+   <label class="f">Sonuç<select id="q-so"><option value="G">Kazandım</option><option value="M">Kaybettim</option></select></label><label class="f">Tekler / çiftler<select id="q-tc"><option>Tekler</option><option>Çiftler</option></select></label>
+   <label class="f">İlk servis içeri (%)<input inputmode="numeric" id="q-is"></label><label class="f">Çift hata<input inputmode="numeric" id="q-ch"></label></div>
+   <label class="f" style="margin-top:8px">Not (ne bozuldu, ne işe yaradı)<input id="q-not"></label></div>`:`<label class="f">Hız (km/sa)<input inputmode="decimal" id="q-h"></label><label class="f">Eğim (%)<input inputmode="decimal" id="q-e" value="1"></label><label class="f">Tür<select id="q-k"><option>Kolay</option><option>Uzun</option><option>Tempo/eşik</option><option>Aralıklı</option></select></label>`}
+   <label class="f">Ort. nabız<input inputmode="numeric" id="q-n"></label><label class="f">Zorluk (RPE 1–10)<input inputmode="numeric" id="q-r"></label></div>
+   <div class="row" style="margin-top:12px"><button class="pri" id="q-s">Kaydet</button><button id="q-c">Vazgeç</button></div>`,c=>{
+    c.querySelector('#q-c').onclick=close;
+    const qk=c.querySelector('#q-k'),qm=c.querySelector('#q-m');if(qm)qk.onchange=()=>qm.classList.toggle('hidden',qk.value!=='Maç');
+    c.querySelector('#q-s').onclick=async()=>{const v=k=>c.querySelector(k)?.value||'';
+      const s={type,date:v('#q-d')||today(),t:new Date().toTimeString().slice(0,5),title:(ten?'Tenis · ':'Koşu · ')+v('#q-k'),kind:v('#q-k'),dk:num(v('#q-dk')),hiz:num(v('#q-h')),egim:num(v('#q-e')),nabiz:num(v('#q-n')),rpe:num(v('#q-r'))};
+      if(ten&&s.kind==='Maç')Object.assign(s,{rakip:v('#q-rk'),skor:v('#q-sk'),sonuc:v('#q-so'),tc:v('#q-tc'),ilkServis:num(v('#q-is')),ciftHata:num(v('#q-ch')),not:v('#q-not')});
+      const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();await save(id,s)}});
+}
+$('#b-start').onclick=startDraft;$('#b-tenis').onclick=()=>quick('tenis');$('#b-kosu').onclick=()=>quick('kosu');
+function renderWeek(){
+  const ws=ymd(weekStart());const wk=sessionsSorted().filter(s=>s.date>=ws);
+  const c=t=>wk.filter(s=>s.type===t).length;const dk=wk.reduce((a,s)=>a+(s.dk||0),0);
+  $('#t-stats').innerHTML=[['Salon',c('salon')],['Tenis',c('tenis')],['Koşu',c('kosu')]].map(([l,v])=>`<div class="stat"><div class="mu sm">${l}</div><div class="num">${v}</div></div>`).join('')+(dk?`<p class="mu sm" style="grid-column:1/-1;margin:0">Tenis ve koşu toplamı ${dk} dk.</p>`:'');
+  const vol={};GROUPS.forEach(g=>vol[g]=0);
+  wk.filter(s=>s.type==='salon').forEach(s=>(s.ex||[]).forEach(e=>{const n=e.sets.length;vol[e.grp]=(vol[e.grp]||0)+n;synOf(e.name,e.grp).forEach(g=>vol[g]+=n*.5)}));
+  $('#t-vol').innerHTML=GROUPS.map(g=>`<div class="bar"><span>${esc(g.replace(' ve skapula','').replace(' ve kavrama',''))}</span><span class="tr"><span class="fl" style="width:${Math.min(100,vol[g]/20*100)}%"></span><span class="mk" style="left:50%"></span></span><span class="v">${fmt(vol[g])}</span></div>`).join('');
+}
+function renderHist(){
+  const l=sessionsSorted().slice(0,15);
+  $('#t-hist').innerHTML=l.length?l.map(s=>`<div class="hist"><div><b>${esc(s.title||s.type)}</b><div class="mu sm">${esc(s.date.split('-').reverse().join('.'))}${s.type==='salon'?' · '+(s.ex||[]).length+' egzersiz, '+(s.ex||[]).reduce((a,e)=>a+e.sets.length,0)+' set':''}${s.dk?' · '+s.dk+' dk':''}${s.hiz?' · '+fmt(s.hiz)+' km/sa':''}${s.nabiz?' · '+s.nabiz+' atım':''}</div></div><button class="x" data-del="${esc(s.id)}" aria-label="Sil">×</button></div>`).join(''):'<p class="mu" style="margin:0">Henüz kayıt yok. İlk seansını kaydet.</p>';
+}
+$('#t-hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
+  modal(`<h3>Kayıt silinsin mi?</h3><p class="mu">Bu işlem geri alınamaz.</p><div class="row"><button class="pri" id="m-y">Sil</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{delete S.sessions[id];close();renderAll();await del(id)}})});
+
+/* ---------- PROGRAM ---------- */
+const T={
+ FA:{label:'Tam vücut A · ağır bacak',heavy:1,ex:[['Uyluk ön','Squat (back, front, goblet, Smith)','m'],['Göğüs','Bench press (barbell, Smith, dumbbell)','m'],['Sırt','Chest-supported row, single-arm dumbbell row','m'],['Hamstring','Romanian or stiff-leg deadlift','m'],['Omuz','Lateral raise (dumbbell, cable, machine)','s'],['Bacak','Standing calf raise (machine, Smith, single-leg dumbbell)','s']]},
+ FB:{label:'Tam vücut B · hafif bacak',heavy:0,ex:[['Göğüs','Incline press (30–45°)','m'],['Sırt','Lat pulldown (front, pronated or neutral grip)','m'],['Omuz','Overhead press (dumbbell, barbell, machine)','m'],['Hamstring','Seated leg curl','s'],['Kol','Overhead triceps extension (cable, dumbbell)','s'],['Kol','Incline dumbbell curl, behind-the-body cable curl','s']]},
+ FC:{label:'Tam vücut C · orta bacak',heavy:0,ex:[['Uyluk ön','Leg press, hack squat','m'],['Göğüs','Machine chest press','m'],['Sırt','Seated cable row','m'],['Üst sırt ve skapula','Prone Y and T raise, reverse fly, face pull','s'],['Hamstring','Lying leg curl','s'],['Adduktorlar','Copenhagen adduction','s']]},
+ UP:{label:'Üst vücut',heavy:0,ex:[['Göğüs','Bench press (barbell, Smith, dumbbell)','m'],['Sırt','Lat pulldown (front, pronated or neutral grip)','m'],['Omuz','Overhead press (dumbbell, barbell, machine)','m'],['Sırt','Seated cable row','m'],['Omuz','Lateral raise (dumbbell, cable, machine)','s'],['Kol','Overhead triceps extension (cable, dumbbell)','s'],['Kol','Incline dumbbell curl, behind-the-body cable curl','s']]},
+ LO:{label:'Alt vücut · ağır bacak',heavy:1,ex:[['Uyluk ön','Squat (back, front, goblet, Smith)','m'],['Hamstring','Romanian or stiff-leg deadlift','m'],['Kalça','Bulgarian split squat, lunge, step-up','m'],['Hamstring','Seated leg curl','s'],['Bacak','Standing calf raise (machine, Smith, single-leg dumbbell)','s'],['Adduktorlar','Copenhagen adduction','s'],['Gövde','Plank and variations','s']]},
+ PU:{label:'İtme',heavy:0,ex:[['Göğüs','Bench press (barbell, Smith, dumbbell)','m'],['Göğüs','Incline press (30–45°)','m'],['Omuz','Overhead press (dumbbell, barbell, machine)','m'],['Omuz','Lateral raise (dumbbell, cable, machine)','s'],['Kol','Overhead triceps extension (cable, dumbbell)','s'],['Kol','Triceps pushdown','s']]},
+ PL:{label:'Çekme',heavy:0,ex:[['Sırt','Lat pulldown (front, pronated or neutral grip)','m'],['Sırt','Chest-supported row, single-arm dumbbell row','m'],['Omuz','Reverse fly, reverse pec deck','s'],['Üst sırt ve skapula','Prone Y and T raise, reverse fly, face pull','s'],['Kol','Preacher curl','s'],['Kol','Hammer curl and reverse curl','s']]}
+};
+function dose(goal,kind,first,lvl){
+  if(goal==='saglik')return{sets:2,range:'8–15',rest:90,txt:'2 × 8–15, 1–3 RIR, 1–2 dk'};
+  if(goal==='kuvvet'&&first)return{sets:3,range:'3–5',rest:180,txt:'3 × 3–5 (%80–90 1RM), 1–3 RIR, 2–5 dk'};
+  if(goal==='kosu')return kind==='m'?{sets:3,range:'4–6',rest:150,txt:'3 × 4–6 ağır, 1–3 RIR, 2–3 dk'}:{sets:2,range:'10–15',rest:90,txt:'2 × 10–15, 1–3 RIR'};
+  const s=lvl==='b'?2:3;
+  return kind==='m'?{sets:s,range:'6–10',rest:150,txt:s+' × 6–10, 1–3 RIR, 1,5–3 dk'}:{sets:s,range:'10–20',rest:90,txt:s+' × 10–20, 0–2 RIR, 1,5 dk'};
+}
+function fwdGap(d,set){for(let k=1;k<=7;k++)if(set.has((d+k)%7))return k;return 8}
+function makeProgram(goal,salon,tenis,runs,lvl){
+  const W=Array.from({length:7},()=>({items:[]}));const warn=[],ok=[];
+  let sal=[...salon].sort();if(goal==='kosu'&&sal.length>2){warn.push('10K/yarı maraton önceliğinde kuvvet 2 seansla tutulur (Tablo 34.1); ilk iki salon günü kullanıldı.');sal=sal.slice(0,2)}
+  const tset=new Set(tenis);const n=sal.length;
+  const byGap=[...sal].sort((a,b)=>fwdGap(b,tset)-fwdGap(a,tset));
+  let plan={};
+  if(n===1)plan[sal[0]]='FA';
+  else if(n===2){plan[byGap[0]]='FA';plan[byGap[1]]='FC'}
+  else if(n===3){plan[byGap[0]]='FA';plan[byGap[1]]='FC';plan[byGap[2]]='FB'}
+  else if(n===4){let lo=[byGap[0]];const nxt=byGap.slice(1).find(d=>Math.abs(d-lo[0])>1&&Math.abs(d-lo[0])<6)??byGap[1];lo.push(nxt);sal.forEach(d=>plan[d]=lo.includes(d)?'LO':'UP')}
+  else if(n>=5){const lo=[byGap[0]];const nx=byGap.slice(1).find(d=>Math.abs(d-lo[0])>1&&Math.abs(d-lo[0])<6);if(nx!=null)lo.push(nx);const rest=sal.filter(d=>!lo.includes(d));const seq=['PU','PL','UP','PU','PL'];rest.forEach((d,i)=>plan[d]=seq[i]);lo.forEach(d=>plan[d]='LO')}
+  const model=n<=3?'Tam vücut':n===4?'Üst/alt':'İtme–çekme–bacak + üst/alt';
+  Object.entries(plan).forEach(([d,k])=>{const t=T[k];W[d].items.push({kind:'salon',label:t.label,heavy:t.heavy,ex:t.ex.map(([g,nm,kd],i)=>{const ds=dose(goal,kd,i===0,lvl);return{grp:g,name:nm,dose:ds.txt,sets:ds.sets,range:ds.range,rest:ds.rest}})})});
+  if(tenis.length){
+    const PROT=[['Omuz','Side-lying or cable external rotation'],['Omuz','Full can (scaption)'],['Ön kol ve kavrama','Wrist curl and reverse wrist curl'],['Adduktorlar','Copenhagen adduction'],['Bacak','Seated calf raise']];
+    W.forEach(day=>day.items.filter(i=>i.kind==='salon').forEach(it=>{
+      const has=n=>it.ex.some(e=>e.name===n)||(n==='Seated calf raise'&&it.ex.some(e=>/calf raise/i.test(e.name)));
+      PROT.forEach(([g,n])=>{if(!has(n))it.ex.push({grp:g,name:n,prot:1,dose:'Tenis koruma: 2 × 12–15, kontrollü, ağrısız; süperset yapılabilir',sets:2,range:'12–15',rest:60})})}));
+    ok.push('Salon günlerinin sonuna tenis koruma bloğu eklendi: omuz dış rotasyonu ve full can, bilek ekstansörleri, kasık (Copenhagen), baldır. Yaklaşık 10 dakika. Teknik kartları uzman uzlaşısına dayanır; tenisçide sakatlığı önlediği kitapta gösterilmemiştir. <span class="ev">M-D</span>');
+  }
+  tenis.forEach(d=>W[d].items.push({kind:'tenis',label:'Tenis',note:'Beceri sporu: ağır bacak gününden en az 24 sa, mümkünse 48 sa uzakta.'}));
+  // koşular
+  const hardN=runs>=3?1:0;const free=[0,1,2,3,4,5,6].filter(d=>!W[d].items.length);
+  const light=sal.filter(d=>!T[plan[d]].heavy);const cand=[...free,...light,...tenis.filter(d=>!sal.includes(d))];
+  const isHeavy=d=>W[d].items.some(i=>i.heavy);
+  const hardOk=d=>!tset.has((d+6)%7)&&!tset.has((d+1)%7)&&!tset.has(d)&&!isHeavy((d+6)%7)&&!isHeavy(d);
+  let placed=[];
+  if(hardN){const h=cand.find(hardOk)??cand.find(d=>!isHeavy((d+6)%7)&&!isHeavy(d))??cand[0];if(h!=null){placed.push(h);W[h].items.push({kind:'kosu',hard:1,label:'Koşu · eşik ya da aralıklı',note:lvl==='b'?'Yeni başlayan ilk 6–8 haftada yalnız kolay koşar (B18).':'Örnek: 4 × 4 dk, maksimal nabzın yaklaşık %90–95\'i ya da 15–30 dk tempo. Bant eğimi %1.'})}}
+  for(const d of cand){if(placed.length>=runs)break;if(placed.includes(d))continue;placed.push(d);W[d].items.push({kind:'kosu',label:'Koşu · kolay',note:'Zon 1: rahat konuşabildiğin hız, 20–60 dk. Bant eğimi %1.'})}
+  if(placed.length<runs)warn.push('Koşuların hepsine uygun gün bulunamadı; '+placed.length+' koşu yerleşti.');
+  // denetim
+  for(let d=0;d<7;d++){
+    if(!isHeavy(d))continue;const nx=(d+1)%7;
+    if(tset.has(d))warn.push(`${DL[d]}: ağır bacak ve tenis aynı gün. Öncelik önce gelsin, araya en az 3 sa, mümkünse 6 sa koy. <span class="ev">M-C</span>`);
+    if(tset.has(nx))warn.push(`${DL[d]} ağır bacak, ertesi gün (${DL[nx]}) tenis: 24 saat sınırında. Mümkünse ağır bacağı tenisten 48 saat önceye al. <span class="ev">M-C/M-D</span>`);
+    if(W[nx].items.some(i=>i.hard))warn.push(`${DL[nx]} sert koşu, ağır bacağın ertesi günü: yalnız kolay koşu, üst vücut ya da dinlenme olmalı. <span class="ev">M-C</span>`);
+  }
+  for(let d=0;d<7;d++)if(W[d].items.some(i=>i.hard)&&(tset.has((d+1)%7)||tset.has((d+6)%7)))warn.push(`${DL[d]} sert koşu tenise bitişik. Sert seanslar art arda günlere konmaz; yoğun maç da sert sayılır. <span class="ev">M-C</span>`);
+  // hacim
+  const vol={};GROUPS.forEach(g=>vol[g]=0);const freq={};
+  W.forEach(day=>day.items.filter(i=>i.ex).forEach(it=>{const seen=new Set();it.ex.forEach(e=>{vol[e.grp]+=e.sets;seen.add(e.grp);synOf(e.name,e.grp).forEach(g=>{vol[g]+=e.sets*.5;seen.add(g)})});seen.forEach(g=>freq[g]=(freq[g]||0)+1)}));
+  if(n>=2){const low=['Göğüs','Sırt','Uyluk ön','Hamstring','Omuz'].filter(g=>(freq[g]||0)<2);if(low.length)warn.push('Haftada 2 kez çalışmayan büyük gruplar: '+low.join(', ')+'. Her kas haftada en az iki kez çalışmalı. <span class="ev">M-C</span>');else ok.push('Büyük kas grupları haftada en az iki kez çalışıyor. <span class="ev">M-C</span>')}
+  if(n===1)warn.push('Tek salon günü koruma dozudur (ana harekette 1–3 zor set). Kuvvet kazancı haftada en az iki seansla artar. <span class="ev">M-B</span>');
+  if(goal==='kas'){const lowv=GROUPS.filter(g=>['Göğüs','Sırt','Uyluk ön','Hamstring','Kalça','Omuz'].includes(g)&&vol[g]<10);if(lowv.length)warn.push('Hipertrofi başlangıcı kas başına 10–12 kesirli set; altında kalanlar: '+lowv.map(g=>g+' '+fmt(vol[g])).join(', ')+'. Zaman varsa set ekle. <span class="ev">M-A</span>')}
+  if(goal==='kosu')ok.push('Ağır alt vücut setlerinden sonra kısa plyometri: 40–60 temasla başla, haftada %10–20\'den fazla artırma. <span class="ev">M-D</span>');
+  return{goal,model,week:W,vol,warn,ok,made:today(),salon:sal,tenis,runs,lvl,blockLen:6,blockNo:1,blockStart:today()};
+}
+const GOALT={saglik:'Sağlık ve genel kondisyon',kas:'Kas kütlesi',kuvvet:'Maksimal kuvvet',kosu:'10K ya da yarı maraton'};
+let pSal=new Set([0,2,4]),pTen=new Set();
+function dayBtns(el,set){el.innerHTML=DN.map((d,i)=>`<button data-d="${i}" class="${set.has(i)?'on':''}" aria-pressed="${set.has(i)}">${d}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.d;set.has(i)?set.delete(i):set.add(i);dayBtns(el,set)}}
+function renderProgramForm(){
+  if(S.program){pSal=new Set(S.program.salon);pTen=new Set(S.program.tenis);$('#p-goal').value=S.program.goal;$('#p-run').value=S.program.runs;$('#p-lvl').value=S.program.lvl||'a';$('#p-blk').value=S.program.blockLen||6}
+  dayBtns($('#p-salon'),pSal);dayBtns($('#p-tenis'),pTen);
+}
+function renderProgram(){
+  const P=S.program,o=$('#p-out');if(!P){o.innerHTML='';return}
+  const bw=blockWeek();
+  o.innerHTML=`<h2>${esc(GOALT[P.goal])} · ${esc(P.model)}</h2>${bw?`<p class="sm" style="margin:0 0 6px"><span class="tag ac">Blok ${P.blockNo||1} · hafta ${Math.min(bw.k,bw.L)}/${bw.L}</span></p>`:''}<p class="mu sm" style="margin-top:-4px">Egzersizleri 6–8 hafta sabit tut; blok sonunda ilk üç soruyu yeniden sor. <span class="ev">M-B</span></p>
+  ${P.warn.map(w=>`<div class="warn">${w}</div>`).join('')}${P.ok.map(w=>`<div class="okm">${w}</div>`).join('')}
+  <div class="week">${P.week.map((d,i)=>`<div class="day"><div class="dn">${DN[i]}<small>${i===wd(new Date())?'bugün':''}</small></div><div>${d.items.length?d.items.map(it=>`<div style="margin-bottom:6px"><div class="chips"><span class="tag ${it.kind==='tenis'||it.hard?'ac':''}">${esc(it.label)}</span></div>${it.ex?`<ul class="dose">${it.ex.map(x=>`<li>${esc(x.name)} <span class="mu">· ${esc(x.dose)}</span></li>`).join('')}</ul>`:`<div class="mu sm" style="margin-top:4px">${esc(it.note||'')}</div>`}</div>`).join(''):'<span class="mu">Dinlenme</span>'}</div></div>`).join('')}</div>
+  <div class="card"><h3>Haftalık kesirli set (plan)</h3><div style="margin-top:8px">${GROUPS.map(g=>`<div class="bar"><span>${esc(g.replace(' ve skapula','').replace(' ve kavrama',''))}</span><span class="tr"><span class="fl" style="width:${Math.min(100,P.vol[g]/20*100)}%"></span><span class="mk" style="left:50%"></span></span><span class="v">${fmt(P.vol[g])}</span></div>`).join('')}</div>
+  <p class="mu sm">Doz Ek F Tablo F.7'den. Tükeniş yalnız son sette ve tek eklemli harekette. İlerleme 3–4 hafta durursa kas başına 2–4 set ekle. <span class="ev">M-C</span></p></div>`;
+}
+$('#p-make').onclick=async()=>{
+  if(!pSal.size&&!pTen.size){toast('En az bir gün seç.');return}
+  const P=makeProgram($('#p-goal').value,[...pSal],[...pTen].sort(),+$('#p-run').value,$('#p-lvl').value);
+  P.blockLen=+$('#p-blk').value;P.blockNo=(S.program?.blockNo||0)+1;
+  S.program=P;renderProgram();renderToday();$('#p-out').scrollIntoView({behavior:'smooth'});await save('program',P);
+};
+
+/* ---------- PROFİL ---------- */
+function latest(k){const t=[...(S.profile.tests||[])].sort((a,b)=>b.date.localeCompare(a.date)).find(x=>x[k]!=null);return t?t[k]:null}
+function curW(){const l=[...(S.weights.list||[])].sort((a,b)=>a.d.localeCompare(b.d));if(!l.length)return null;const last=l.slice(-7);return last.reduce((a,x)=>a+x.kg,0)/last.length}
+/* Normlar cinsiyet ve yaşa göre. [persentil, değer]; low: düşük değer iyi; sd: tablo dışını normal dağılımla uzatmak için. */
+const VO2T={E:{b:[20,30,40,50,60,70],r:{10:[28.6,24.9,22.1,18.6,15.8,13.6],20:[35.2,29.8,26.7,22.2,18.5,15.9],30:[40.0,33.5,29.7,24.5,20.7,17.3],40:[43.6,37.0,32.4,26.9,22.8,19.1],50:[46.5,39.7,35.3,29.2,24.6,20.6],60:[49.0,43.4,37.9,31.8,26.5,22.2],70:[51.9,46.4,40.9,34.3,28.7,23.8],80:[54.5,50.0,45.2,38.3,32.0,25.9],90:[58.6,55.5,50.8,43.4,37.1,29.4]}},
+ K:{b:[20,30,40,50,60,70],r:{10:[22.5,18.6,17.2,16.5,13.4,12.3],20:[27.2,21.9,19.7,18.5,15.4,14.0],30:[30.8,24.2,21.8,20.1,17.0,15.2],40:[34.0,26.4,23.9,21.5,18.3,16.2],50:[36.6,28.3,25.7,22.9,19.6,17.2],60:[39.0,31.0,27.7,24.6,20.9,18.3],70:[41.8,33.6,30.0,26.3,22.4,19.6],80:[44.8,37.0,33.0,28.4,24.3,20.8],90:[49.0,42.1,37.8,32.4,27.3,22.8]}}};
+const GRIPT={E:{20:[30,35,40,46,52,7.3],25:[36,41,48,55,61,8.7],30:[38,44,51,58,64,9.6],35:[39,45,51,58,64,10.1],40:[38,44,50,57,63,10.3],45:[36,42,49,56,61,10.3],50:[35,41,48,54,60,10.1],55:[34,40,47,53,59,9.8],60:[33,39,45,51,56,9.2],65:[31,37,43,48,53,8.6],70:[29,34,39,44,49,8.1]},
+ K:{20:[21,24,28,32,36,5.1],25:[23,26,30,35,38,5.6],30:[24,27,31,35,39,6.0],35:[23,27,31,35,39,6.2],40:[23,27,31,35,39,6.3],45:[22,26,30,34,38,6.4],50:[21,25,29,33,37,6.4],55:[19,23,28,32,35,6.4],60:[18,22,27,31,34,6.2],65:[17,21,25,29,33,6.0],70:[16,20,24,27,31,5.7]}};
+const JUMPT={E:{18:[32.6,42.2,48.7,54.9,63.2],20:[32.6,42.8,49.4,55.5,63.8],25:[31.5,41.5,48.0,54.0,61.9],30:[30.1,39.7,45.8,51.5,59.1],35:[28.8,37.7,43.5,49.0,56.2],40:[27.5,35.7,41.1,46.3,53.3],45:[26.2,33.7,38.8,43.8,50.5],50:[24.8,31.7,36.4,41.1,47.6],55:[23.4,29.6,33.9,38.3,44.5],60:[21.7,27.3,31.3,35.3,41.2],65:[19.9,24.9,28.5,32.2,37.6]},
+ K:{18:[23.6,28.9,32.8,36.7,42.4],20:[22.8,28.0,31.8,35.8,41.4],25:[22.2,27.4,31.3,35.2,41.0],30:[21.7,27.0,30.9,34.8,40.7],35:[21.0,26.3,30.2,34.2,40.0],40:[20.1,25.2,29.1,33.0,38.7],45:[19.0,24.0,27.7,31.5,37.0],50:[17.7,22.5,26.1,29.6,34.9],55:[16.4,21.0,24.4,27.8,32.7],60:[15.2,19.5,22.7,25.9,30.6],65:[14.1,18.1,21.1,24.1,28.5]}};
+const PUSHP=[99,95,90,85,80,75,70,65,60,55,50,45,40,35,30,25,20,15,10,5,1];
+const PUSHT={E:{20:[100,62,57,51,47,44,41,39,37,35,33,31,29,27,26,24,22,19,18,15,13],30:[86,52,46,41,39,36,34,31,30,29,27,25,24,21,20,19,17,15,13,11,9],40:[64,40,36,34,30,29,26,25,24,22,21,19,18,16,15,13,11,10,9,7,5],50:[51,39,30,28,25,24,21,20,19,17,15,14,13,11,10,9,7,6,5,3,1]},
+ K:{20:[53,42,37,33,28,27,24,23,21,19,18,17,15,14,13,11,10,9,8,6,3],30:[48,39,33,26,23,19,18,16,15,14,14,13,11,10,9,9,8,6,6,4,1],40:[23,20,18,17,15,15,14,13,13,11,11,10,9,8,7,7,6,5,4,1,0]}};
+const FATP=[99,95,90,80,70,60,50,40,30,20,10,5,1];
+const FATT={E:{20:[4.2,6.3,7.9,10.5,12.7,14.8,16.6,18.6,20.6,23.1,26.3,28.9,33.3],30:[7.0,9.9,11.9,14.5,16.5,18.2,19.7,21.3,23.0,24.9,27.8,30.2,34.3],40:[9.2,12.8,14.9,17.4,19.1,20.6,21.9,23.4,24.8,26.6,29.2,31.2,35.0],50:[10.9,14.4,16.7,19.1,20.7,22.1,23.2,24.6,26.0,27.8,30.3,32.5,36.4]},
+ K:{20:[9.8,13.6,14.8,16.5,18.0,19.4,21.0,22.7,24.5,27.1,31.4,35.2,38.9],30:[11.0,14.0,15.6,17.4,19.1,20.8,22.6,24.6,26.7,29.1,33.0,35.8,39.4],40:[12.6,15.6,17.2,19.8,21.9,23.8,25.6,27.6,29.6,31.9,35.4,37.4,39.8],50:[14.6,17.2,19.4,22.5,25.1,27.0,28.8,30.4,32.5,34.5,36.7,38.3,40.4]}};
+function me(){return(S.profile&&S.profile.me)||{cins:'E',dogum:1995}}
+function age(){const m=me();return Math.max(18,new Date().getFullYear()-(+m.dogum||1995))}
+function pick(tab,a){const ks=Object.keys(tab).map(Number).sort((x,y)=>x-y);let k=ks[0];ks.forEach(x=>{if(a>=x)k=x});const exact=a<ks[0]||a<=k+(ks[1]-ks[0]||10)-1+(k===ks[ks.length-1]?0:0);return{k,last:k===ks[ks.length-1]&&a>=k+(ks[1]-ks[0])}}
+let NORM={},NORMINFO={};
+function buildNorms(){
+  const c=me().cins==='K'?'K':'E',a=age();const N={},I={};
+  {const T=VO2T[c];let i=0;T.b.forEach((b,j)=>{if(a>=b)i=j});const arr=[10,20,30,40,50,60,70,80,90].map(p=>[p,T.r[p][i]]);N.vo2={a:arr,sd:(arr[8][1]-arr[0][1])/2.563};I.vo2=T.b[i]+'–'+(T.b[i]+9)}
+  {const p=pick(GRIPT[c],Math.floor(a/5)*5),r=GRIPT[c][p.k];N.grip={a:[[10,r[0]],[25,r[1]],[50,r[2]],[75,r[3]],[90,r[4]]],sd:r[5]};I.grip=p.k+' yaş'}
+  {const p=pick(JUMPT[c],a),r=JUMPT[c][p.k];N.jump={a:[[5,r[0]],[25,r[1]],[50,r[2]],[75,r[3]],[95,r[4]]],sd:(r[4]-r[0])/3.29};I.jump=p.k+'–'+(p.k===18?19:p.k+4)}
+  {const t=PUSHT[c],ks=Object.keys(t).map(Number);const k=ks.filter(x=>a>=x).pop()??ks[0];if(a>=k+10&&k===ks[ks.length-1]){I.push=null}else{N.push={a:PUSHP.map((p,i)=>[p,t[k][i]]).reverse()};I.push=k+'–'+(k+9)}}
+  {const t=FATT[c],ks=Object.keys(t).map(Number);const k=ks.filter(x=>a>=x).pop()??ks[0];N.fat={low:1,a:FATP.map((p,i)=>[p,t[k][i]]).reverse()};I.fat=k+'–'+(k+9)+(a>=k+10?' (en yakın grup)':'')}
+  NORM=N;NORMINFO=I;
+}
+function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);const p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function pct(key,v){
+  if(v==null)return null;const N=NORM[key];if(!N)return null;const a=N.a;const sg=N.low?-1:1;const x=v*sg;const A=a.map(([p,y])=>[p,y*sg]);
+  const lo=A[0],hi=A[A.length-1];
+  if(x>=lo[1]&&x<=hi[1]){for(let i=1;i<A.length;i++)if(x<=A[i][1]){const[p0,y0]=A[i-1],[p1,y1]=A[i];return p0+(p1-p0)*((x-y0)/((y1-y0)||1))}}
+  if(x>hi[1]){if(!N.sd)return Math.min(99.9,hi[0]+ (100-hi[0])*.5);const med=A.find(r=>r[0]===50)[1];return Math.min(99.9,Math.max(hi[0],100*Phi((x-med)/N.sd)))}
+  if(!N.sd)return Math.max(.1,lo[0]/2);const med=A.find(r=>r[0]===50)[1];return Math.max(.1,Math.min(lo[0],100*Phi((x-med)/N.sd)));
+}
+const pts10=p=>p==null?null:Math.min(10,p/99*10);
+function scores(test){
+  buildNorms();
+  const g=k=>test?test[k]:latest(k);
+  const vsrc=test?test.vsrc:(()=>{const t=[...(S.profile.tests||[])].sort((a,b)=>b.date.localeCompare(a.date)).find(x=>x.vo2!=null);return t?t.vsrc:null})();
+  const ax=[['Dayanıklılık','vo2','mL/kg/dk'],['Kavrama','grip','kg'],['Güç','jump','cm sıçrama'],['Kas day.','push','şınav/dk'],['Vücut','fat','% yağ']];
+  return ax.map(([k,key,u])=>{const v=g(key);const p=pct(key,v);const o={k,key,v,u,p,s:pts10(p)};
+    if(key==='vo2'&&v!=null&&vsrc==='saat'){o.r=[pct('vo2',v-10),pct('vo2',v+10)];o.src='saat'}return o});
+}
+function drawRadar(){
+  const svg=$('#r-svg'),W=svg.clientWidth||300,H=svg.clientHeight||300;const cx=W/2,cy=H/2+8,R=Math.min(W,H)/2-44;
+  const sc=scores();const tests=[...(S.profile.tests||[])].sort((a,b)=>a.date.localeCompare(b.date));const prev=tests.length>1?scores(tests[tests.length-2]):null;
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+  const poly=(vals)=>vals.map((v,i)=>pt(i,R*(v??0)/10).map(n=>n.toFixed(1)).join(',')).join(' ');
+  let h='';[2,4,6,8,10].forEach(p=>h+=`<polygon points="${poly([p,p,p,p,p])}" fill="none" stroke="var(--ln)" stroke-width="${p===10?1.5:1}"/>`);
+  h+=`<polygon points="${poly([5,5,5,5,5])}" fill="none" stroke="var(--mu)" stroke-dasharray="2 3"/>`;
+  for(let i=0;i<5;i++){const[x,y]=pt(i,R);h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--ln)"/>`}
+  if(prev)h+=`<polygon points="${poly(prev.map((s,i)=>s.s??sc[i].s))}" fill="none" stroke="var(--sp)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+  h+=`<polygon points="${poly(sc.map(s=>s.s))}" fill="var(--ac)" fill-opacity=".22" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  sc.forEach((s,i)=>{const[x,y]=pt(i,R*(s.s??0)/10);if(s.s!=null)h+=`<circle cx="${x}" cy="${y}" r="4" fill="var(--ac)"/>`;const[lx,ly]=pt(i,R+22);h+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="600" fill="var(--ink)">${esc(s.k)}</text>`});
+  svg.innerHTML=h;
+  {const m=me();$('#r-cap').textContent=`Puan, ${m.cins==='K'?'kadınlar':'erkekler'} ve senin yaş grubun içindeki yüzdelik dilimindir: 10 puan = en iyi %1, 5 puan = ortanca. Kesik çizgi bir önceki testi gösterir. Normlar farklı ülkelerden ve protokollerden geliyor; testini aynı protokolle yap.`+(NORMINFO.push===null?' Şınav için bu yaş grubunda norm yok.':'')}
+  const dil=p=>p>=50?`en iyi %${fmt(Math.max(1,100-p),0)}`:`%${fmt(p,0)}'lik dilim`;
+  $('#r-axes').innerHTML=sc.map(s=>`<div class="ax"><div><b>${esc(s.k)}</b><div class="mu sm">${s.v==null?'veri yok':fmt(s.v)+' '+esc(s.u)+' · '+dil(s.p)}${s.r?`<br>saat ±10: ${fmt(pts10(s.r[0]))}–${fmt(pts10(s.r[1]))} puan`:''}</div></div><div class="num">${s.s==null?'–':fmt(s.s)}</div></div>`).join('')+`<p class="mu sm" style="margin:8px 0 0">Kesikli iç çizgi: ortanca (5 puan).</p>`;
+}
+const rro=new ResizeObserver(()=>drawRadar());rro.observe($('#r-fig'));
+function lineChart(svg,pts,opts={}){
+  const W=svg.clientWidth||320,H=svg.clientHeight||220,P={l:38,r:10,t:10,b:24};
+  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mu)" font-size="14">${pts.length?'Eğilim için en az iki kayıt gerekir.':'Kayıt yok.'}</text>`;return}
+  const xs=pts.map(p=>p.x),ys=pts.flatMap(p=>[p.y,p.y2]).concat(opts.hl??[]).filter(v=>v!=null);
+  let x0=Math.min(...xs),x1=Math.max(...xs);if(opts.xmax)x1=Math.max(x1,opts.xmax);let y0=Math.min(...ys),y1=Math.max(...ys);const pad=(y1-y0)*.1||1;y0-=pad;y1+=pad;
+  const X=x=>P.l+(x-x0)/((x1-x0)||1)*(W-P.l-P.r),Y=y=>P.t+(1-(y-y0)/(y1-y0))*(H-P.t-P.b);
+  let h='';for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3;h+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)"/><text x="${P.l-6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle" font-size="11" fill="var(--mu)">${fmt(v,(y1-y0)<6?1:0)}</text>`}
+  if(opts.hl!=null)h+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(opts.hl)}" y2="${Y(opts.hl)}" stroke="var(--ac)" stroke-dasharray="5 4"/>`;
+  [x0,x1].forEach((x,i)=>{const d=new Date(x);h+=`<text x="${X(x)}" y="${H-6}" text-anchor="${i?'end':'start'}" font-size="11" fill="var(--mu)">${d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}</text>`});
+  h+=pts.map(p=>`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="2.5" fill="var(--mu)"/>`).join('');
+  const l2=pts.filter(p=>p.y2!=null);if(l2.length>1)h+=`<polyline points="${l2.map(p=>X(p.x)+','+Y(p.y2)).join(' ')}" fill="none" stroke="var(--sp)" stroke-width="2.5"/>`;
+  svg.innerHTML=h;
+}
+function drawWeight(){
+  const l=[...(S.weights.list||[])].sort((a,b)=>a.d.localeCompare(b.d));const G=S.profile.goals;
+  const pts=l.map((x,i)=>{const win=l.slice(Math.max(0,i-6),i+1);return{x:pd(x.d).getTime(),y:x.kg,y2:win.reduce((a,v)=>a+v.kg,0)/win.length}});
+  lineChart($('#w-svg'),pts,{hl:G.w1});
+  const w=curW();if(w==null){$('#w-sum').textContent='';return}
+  const weeks=(pd(G.wd)-new Date())/6048e5;const need=weeks>0?(w-G.w1)/weeks:null;
+  let rate='';if(l.length>=14){const a=pts[pts.length-1],b=pts.find(p=>p.x>=a.x-28*864e5);if(b&&a.x>b.x){const r=(a.y2-b.y2)/((a.x-b.x)/6048e5);rate=` Son 4 haftada ${r>0?'+':''}${fmt(r,2)} kg/hafta.`}}
+  $('#w-sum').innerHTML=`7 günlük ortalama <b>${fmt(w)} kg</b>. Hedefe ${fmt(Math.max(0,w-G.w1))} kg; ${need!=null?`${esc(G.wd.split('-').reverse().join('.'))} tarihine kadar haftada yaklaşık ${fmt(need,2)} kg.`:'hedef tarih geçti.'}${rate}`;
+}
+const wro=new ResizeObserver(()=>{drawWeight();drawE1()});wro.observe($('#w-fig'));
+function exNames(){const s=new Set();sessionsSorted().forEach(x=>(x.ex||[]).forEach(e=>s.add(e.name)));return[...s]}
+function drawE1(){
+  const sel=$('#e-sel');const names=exNames();const cur=sel.value;
+  sel.innerHTML=names.length?names.map(n=>`<option ${n===cur?'selected':''}>${esc(n)}</option>`).join(''):'<option>Henüz salon kaydı yok</option>';
+  const n=sel.value;const pts=[];sessionsSorted().reverse().forEach(s=>{const e=(s.ex||[]).find(x=>x.name===n);if(!e)return;const b=Math.max(0,...e.sets.map(x=>e1rm(x)||0));if(b)pts.push({x:pd(s.date).getTime(),y:b,y2:b})});
+  lineChart($('#e-svg'),pts);
+}
+$('#e-sel').onchange=drawE1;
+function drawRuns(){
+  const r=sessionsSorted().filter(s=>s.type==='kosu').slice(0,12);
+  $('#k-tab').innerHTML=r.length?`<table><thead><tr><th>Tarih</th><th>Tür</th><th class="n">Hız</th><th class="n">Eğim</th><th class="n">Nabız</th><th class="n">dk</th></tr></thead><tbody>${r.map(s=>`<tr><td>${esc(s.date.slice(5).split('-').reverse().join('.'))}</td><td>${esc(s.kind||'')}</td><td class="n">${fmt(s.hiz)}</td><td class="n">${s.egim==null?'–':'%'+fmt(s.egim)}</td><td class="n">${s.nabiz??'–'}</td><td class="n">${s.dk??'–'}</td></tr>`).join('')}</tbody></table>`:'<p class="mu" style="margin:0">Koşu kaydı yok.</p>';
+}
+function fillGoals(){const G=S.profile.goals;$('#g-w0').value=G.w0;$('#g-w1').value=G.w1;$('#g-wd').value=G.wd}
+function nutri(){
+  const G=S.profile.goals,w=curW(),fat=latest('fat');const D=dailyList();
+  let base,lo,hi,why,ev;const m=me();const deficit=G.w1<G.w0;const bmi=w&&m.boy?w/((m.boy/100)**2):null;
+  if(!deficit){base=w||G.w0;lo=1.6;hi=2.2;why=`kilo ${fmt(base)} kg × 1,6–2,2`;ev='M-A'}
+  else if(w&&fat!=null&&!(bmi>=30)){const lbm=w*(1-fat/100);base=lbm;lo=2.3;hi=3.1;why=`enerji açığında yağsız kütle ${fmt(lbm)} kg × 2,3–3,1`;ev='M-B'}
+  else if(w&&fat!=null){const lbm=w*(1-fat/100);base=lbm;lo=1.6;hi=2.2;why=`yağsız kütle ${fmt(lbm)} kg × 1,6–2,2 (fazla kiloda toplam kiloyla çarpılmaz)`;ev='UG'}
+  else{base=G.w1;lo=1.6;hi=2.2;why=`yağ ölçümü yok; hedef kilo ${fmt(G.w1)} kg × 1,6–2,2`;ev='UG'}
+  const r7=D.filter(x=>x.protein&&x.d>=ymd(new Date(Date.now()-7*864e5)));const avg=r7.length?r7.reduce((s,x)=>s+x.protein,0)/r7.length:null;
+  const l=[...(S.weights.list||[])].sort((a,b)=>a.d.localeCompare(b.d));let rate=null;
+  if(l.length>=10){const pts=l.map((x,i)=>{const win=l.slice(Math.max(0,i-6),i+1);return{x:pd(x.d).getTime(),y:win.reduce((a,v)=>a+v.kg,0)/win.length}});const a=pts[pts.length-1],b=pts.find(p=>p.x>=a.x-28*864e5);if(b&&a.x-b.x>=13*864e5)rate=-(a.y-b.y)/((a.x-b.x)/6048e5)/a.y*100}
+  return{lo:base*lo,hi:base*hi,meal:base*.4,why,ev,avg,n:r7.length,rate,w}
+}
+function renderNutri(){
+  const N=nutri();let verdict='';
+  const G0=S.profile.goals;if(N.rate!=null&&!(G0.w1<G0.w0)){const g=-N.rate;verdict=g>.5?`<div class="warn">Haftada %${fmt(g,2)} artış: kas kazanımında üst sınır yaklaşık %0,25–0,5; hızlıysa fazlalığı azalt. <span class="ev">M-C</span></div>`:`<div class="okm">Haftalık değişim %${fmt(g,2)}. Kas kazanımında artış haftada en çok %0,25–0,5 olmalı. <span class="ev">M-C</span></div>`}
+  else if(N.rate!=null){if(N.rate>1)verdict=`<div class="warn">Haftada %${fmt(N.rate,2)} kayıp: kası korumak için %1'in üstü hızlı. Açığı küçült. <span class="ev">M-B</span></div>`;
+    else if(N.rate>=.5)verdict=`<div class="okm">Haftada %${fmt(N.rate,2)} kayıp: hedef aralıkta (%0,5–1). Sürdür. <span class="ev">M-B</span></div>`;
+    else verdict=`<div class="warn">Haftada %${fmt(N.rate,2)} değişim: hedefin (%0,5–1) altında. 2–4 hafta böyle sürerse sırayla sor: alım kaydı gerçek mi (bir hafta tartarak), adım düştü mü, açık yeterli mi, protein yeterli mi. Adım düştüyse önce onu geri getir. <span class="ev">M-B / M-D</span></div>`}
+  $('#n-card').innerHTML=`<div class="grid2"><div><div class="mu sm">Günlük protein hedefi</div><div class="num" style="font-size:26px">${fmt(N.lo,0)}–${fmt(N.hi,0)} g</div></div><div><div class="mu sm">Son 7 gün ortalama</div><div class="num" style="font-size:26px">${N.avg==null?'–':fmt(N.avg,0)+' g'}</div></div></div>
+   <p class="mu sm" style="margin:6px 0">${esc(N.why)} <span class="ev">${N.ev}</span>. Öğün başına yaklaşık ${fmt(N.meal,0)} g (0,4 g/kg), 3–4 öğüne böl; zamanlama değil toplam önemli. <span class="ev">M-C / M-B</span></p>
+   ${N.avg!=null&&N.avg<N.lo?`<div class="warn">Ortalama hedefin altında. En sık neden tahmin hatası: ilk haftalarda tartarak kaydet.</div>`:''}
+   ${verdict||'<p class="mu sm">Kayıp hızı için en az iki haftalık tartı gerekir.</p>'}
+   <p class="mu sm" style="margin:4px 0 0">Protein ve adımı sabah kontrolünde "dün" olarak gir. Kilo her sabah aynı koşulda; karar haftalık ortalamayla.</p>`;
+  const M=sessionsSorted().filter(s=>s.type==='tenis'&&s.kind==='Maç');
+  if(!M.length){$('#tn-card').innerHTML='<p class="mu" style="margin:0">Maç kaydı yok. Tenis kaydında türü "Maç" seç.</p>';return}
+  const W=M.filter(m=>m.sonuc==='G').length;const avg=(a,k)=>{const v=a.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};const r5=M.slice(0,5),o=M.slice(5);
+  $('#tn-card').innerHTML=`<div class="grid3"><div><div class="mu sm">Maç</div><div class="num" style="font-size:24px">${M.length}</div></div><div><div class="mu sm">G–M</div><div class="num" style="font-size:24px">${W}–${M.length-W}</div></div><div><div class="mu sm">İlk servis (son 5)</div><div class="num" style="font-size:24px">${avg(r5,'ilkServis')==null?'–':'%'+fmt(avg(r5,'ilkServis'),0)}</div></div></div>
+   <p class="mu sm">Çift hata/maç: son 5 ${fmt(avg(r5,'ciftHata'))}${o.length?', önceki '+fmt(avg(o,'ciftHata')):''}.</p>
+   <table><thead><tr><th>Tarih</th><th>Rakip</th><th>Skor</th><th class="n">İS %</th><th class="n">ÇH</th></tr></thead><tbody>${M.slice(0,8).map(m=>`<tr><td>${esc(m.date.slice(5).split('-').reverse().join('.'))} ${m.sonuc==='G'?'<span class="tag">G</span>':'<span class="tag ac">M</span>'}</td><td>${esc(m.rakip||'')}</td><td>${esc(m.skor||'')}</td><td class="n">${m.ilkServis??'–'}</td><td class="n">${m.ciftHata??'–'}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderProfile(){drawRadar();renderNutri();drawWeight();drawE1();drawRuns()}
+$('#x-date').value=today();
+$('#x-save').onclick=async()=>{const t={date:$('#x-date').value||today(),grip:num($('#x-grip').value),jump:num($('#x-jump').value),push:num($('#x-push').value),vo2:num($('#x-vo2').value),fat:num($('#x-fat').value)};
+  if(t.vo2!=null)t.vsrc=$('#x-vsrc').value;
+  if(['grip','jump','push','vo2','fat'].every(k=>t[k]==null)){toast('En az bir test değeri gir.');return}
+  S.profile.tests=[...(S.profile.tests||[]),t];['#x-grip','#x-jump','#x-push','#x-vo2','#x-fat'].forEach(k=>$(k).value='');renderProfile();await save('profile',S.profile)};
+$('#g-save').onclick=async()=>{const G=S.profile.goals;const v=(k,d)=>num($(k).value)??d;
+  S.profile.goals={...G,w0:v('#g-w0',G.w0),w1:v('#g-w1',G.w1),wd:$('#g-wd').value||G.wd};renderProfile();toast('Kilo hedefi kaydedildi.');await save('profile',S.profile)};
+$('#w-save').onclick=async()=>{const kg=num($('#w-kg').value);if(!kg){toast('Kilo gir.');return}
+  const list=(S.weights.list||[]).filter(x=>x.d!==today());list.push({d:today(),kg,bel:num($('#w-bel').value)});S.weights={list};$('#w-kg').value='';$('#w-bel').value='';renderProfile();await save('weights',S.weights)};
+
+/* ---------- ATLAS ---------- */
+let aG='Göğüs';
+function renderAtlas(){
+  $('#a-g').innerHTML=GROUPS.map(g=>`<button class="${g===aG?'on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  const q=$('#a-q').value.trim().toLocaleLowerCase('tr');
+  const groups=q?DATA.ekA:DATA.ekA.filter(g=>g.grup===aG);
+  let h='';
+  groups.forEach(g=>{
+    const rows=g.egz.filter(e=>!q||(e.ad+' '+e.hedef+' '+e.not).toLocaleLowerCase('tr').includes(q));
+    const cards=DATA.ekE.filter(c=>c.grup===g.grup&&(!q||(c.ad+' '+(c.Kurulum||'')).toLocaleLowerCase('tr').includes(q)));
+    if(!rows.length&&!cards.length)return;
+    if(q)h+=`<h2>${esc(g.grup)}</h2>`;
+    h+=rows.map(e=>`<div class="card exa"><h3>${esc(e.ad)}</h3><p><span class="tag">${esc(e.hedef)}</span></p><p class="mu">Sinerjist ve yük alan: ${esc(e.sinerjist)}</p><p>${esc(e.not)}</p><p class="ev">${esc(e.bolum)}</p></div>`).join('');
+    if(!q&&g.eslestirme)h+=`<div class="okm">${esc(g.eslestirme)}</div>`;
+    if(cards.length)h+=`<h3 style="margin:18px 0 6px">Teknik kartları</h3>`+cards.map(c=>`<details class="kart"><summary>${esc(c.ad)}</summary><dl>${['Kurulum','Hareket','Sık hatalar','İlerleme','Güvenlik','Alternatif','Not'].filter(k=>c[k]).map(k=>`<dt>${k}</dt><dd>${esc(c[k])}</dd>`).join('')}</dl></details>`).join('');
+  });
+  if(!q)h+=`<p class="mu sm">Teknik kartları uygulayıcı uzlaşısına ve biyomekanik akıl yürütmeye dayanır <span class="ev">M-D</span>.</p>`;
+  $('#a-out').innerHTML=h||'<p class="mu">Sonuç yok.</p>';
+}
+$('#a-g').onclick=e=>{const b=e.target.closest('button');if(!b)return;aG=b.dataset.g;$('#a-q').value='';renderAtlas()};
+$('#a-q').oninput=renderAtlas;
+
+/* ---------- yönlendirme ---------- */
+const V=['bugun','takvim','program','profil','atlas'];
+function route(){const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'bugun';V.forEach(x=>$('#v-'+x).classList.toggle('hidden',x!==v));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(v==='profil')renderProfile();if(v==='takvim')renderHabits();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+/* ---------- TAKVİM / ALIŞKANLIKLAR ---------- */
+const HCOL=['#b83a22','#1d4a75','#2f6b3a','#8a5a00','#5b3a8c','#2a7f86'];
+const HDEF=[{id:'dis',name:'Diş fırçalama',color:'#1d4a75',slots:['Sabah','Akşam'],days:null},{id:'krem',name:'Yüz kremi',color:'#2a7f86',slots:['Sabah','Akşam'],days:null},{id:'piyano',name:'Piyano',color:'#5b3a8c',slots:[''],weekly:3},{id:'kitap',name:'Kitap okuma',color:'#2f6b3a',slots:['']},{id:'su',name:'Su',color:'#1d4a75',slots:['']},{id:'tarti',name:'Sabah tartısı',color:'#8a5a00',slots:[''],auto:'tarti'},{id:'kreatin',name:'Kreatin',color:'#2a7f86',slots:['']},{id:'uyku',name:"23:30'dan önce yat",color:'#5b3a8c',slots:['']},{id:'tenis',name:'Tenis',color:'#b83a22',slots:[''],auto:'tenis'},{id:'spor',name:'Spor (salon ya da koşu)',color:'#8a5a00',slots:[''],auto:'spor'}];
+let calM=null;
+const habits=()=>S.habits&&S.habits.list?S.habits.list:HDEF.filter(x=>x.id!=='tenis'||me().tenis);
+const hlog=()=>S.hlog||{};
+function autoDone(h,d){if(!h.auto)return false;if(h.auto==='tarti')return(S.weights.list||[]).some(x=>x.d===d);return sessionsSorted().some(s=>s.date===d&&(h.auto==='spor'?(s.type==='salon'||s.type==='kosu'):s.type===h.auto))}
+function plannedAuto(h,wdN){if(h.auto==='tarti'||!S.program)return true;const it=S.program.week[wdN].items;return h.auto==='spor'?it.some(i=>i.kind==='salon'||i.kind==='kosu'):it.some(i=>i.kind===h.auto)}
+function due(h,d){const w=wd(pd(d));if(h.auto)return plannedAuto(h,w);if(h.days)return h.days.includes(w);if(h.weekly)return false;return true}
+function doneSlots(h,d){if(h.auto)return autoDone(h,d)?h.slots.map((_,i)=>i):[];return((hlog()[d]||{})[h.id])||[]}
+function dayScore(d){let need=0,got=0;habits().forEach(h=>{const n=h.slots.length,ds=doneSlots(h,d).length;if(due(h,d)){need+=n;got+=Math.min(n,ds)}else if(ds){got+=0}});return need?got/need:null}
+async function toggleSlot(hid,d,i){if(!S.habits||!S.habits.start){S.habits={list:habits(),start:hStart()};save('habits',S.habits)}const L={...hlog()};const day={...(L[d]||{})};const cur=new Set(day[hid]||[]);cur.has(i)?cur.delete(i):cur.add(i);day[hid]=[...cur].sort();L[d]=day;S.hlog=L;renderHabits();await save('hlog',L)}
+function weekCount(h,d){const st=weekStart(pd(d));let c=0;for(let k=0;k<7;k++){const x=ymd(new Date(st.getFullYear(),st.getMonth(),st.getDate()+k));if(doneSlots(h,x).length)c++}return c}
+function streak(h){let c=0;const t=new Date();for(let k=0;k<400;k++){const d=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-k));
+  if(h.weekly){if(k%7)continue;const ok=weekCount(h,d)>=h.weekly;if(k===0&&!ok)continue;if(!ok)break;c++;continue}
+  if(!due(h,d)){continue}const full=doneSlots(h,d).length>=h.slots.length;if(k===0&&!full)continue;if(!full)break;c++}return c}
+const hStart=()=>{const k=Object.keys(hlog()).sort()[0];return[S.habits&&S.habits.start,k,today()].filter(Boolean).sort()[0]};
+function rate30(h){let need=0,got=0;const t=new Date();const hs=h.auto?'0':hStart();if(h.weekly){let w=0,okw=0;for(let k=0;k<28;k+=7){const d=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-k));w++;if(weekCount(h,d)>=h.weekly)okw++}return w?okw/w:null}
+  for(let k=0;k<=30;k++){const d=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-k));if(d<hs||!due(h,d))continue;if(k===0&&doneSlots(h,d).length<h.slots.length)continue;need+=h.slots.length;got+=Math.min(h.slots.length,doneSlots(h,d).length)}return need?got/need:null}
+function habRow(h,d){const ds=new Set(doneSlots(h,d));const sub=h.auto==='tarti'?'Bugün sekmesine kilo girince işaretlenir':h.auto?(due(h,d)?'Planlı gün · kayıttan otomatik':'Bugün planlı değil · kayıttan otomatik'):h.weekly?`Bu hafta ${weekCount(h,d)}/${h.weekly}`:(due(h,d)?'':'Bugün gerekmiyor');
+  const btns=h.auto?`<span class="tag ${ds.size?'':'ac'}" style="${ds.size?`background:${h.color};color:#fff`:''}">${ds.size?'✓ Yapıldı':'Bekliyor'}</span>`:`<div class="slots">${h.slots.map((s,i)=>`<button class="slot ${ds.has(i)?'on':''}" style="${ds.has(i)?`background:${h.color}`:''}" data-h="${esc(h.id)}" data-i="${i}" data-d="${d}" aria-pressed="${ds.has(i)}">${ds.has(i)?'✓ ':''}${esc(s||'Yaptım')}</button>`).join('')}</div>`;
+  return`<div class="hab"><span class="sw" style="background:${h.color}"></span><div><div class="nm">${esc(h.name)}</div>${sub?`<div class="st">${esc(sub)}</div>`:''}</div>${btns}</div>`}
+function renderHabits(){
+  const d=today(),now=new Date();$('#h-date').textContent=DL[wd(now)]+', '+now.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+  $('#h-today').innerHTML=habits().map(h=>habRow(h,d)).join('');
+  if(!calM)calM=new Date(now.getFullYear(),now.getMonth(),1);
+  $('#h-month').textContent=calM.toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+  const st=new Date(calM);st.setDate(1-wd(st));let h=DN.map(x=>`<div class="dw">${x}</div>`).join('');
+  for(let k=0;k<42;k++){const x=new Date(st.getFullYear(),st.getMonth(),st.getDate()+k);if(k>=35&&x.getMonth()!==calM.getMonth())break;const ds=ymd(x);const fut=ds>d;const sc=fut||ds<hStart()?null:dayScore(ds);
+    const dots=fut?'':habits().filter(hb=>doneSlots(hb,ds).length).map(hb=>`<i style="background:${hb.color}"></i>`).join('');
+    h+=`<button class="c ${x.getMonth()!==calM.getMonth()?'out':''} ${ds===d?'td':''}" data-day="${ds}" aria-label="${x.getDate()} ${esc(calM.toLocaleDateString('tr-TR',{month:'long'}))}"><span class="n">${x.getDate()}${(hlog()[ds]||{})._n?' ·':''}</span><span class="dots">${dots}</span><span class="fill">${sc==null?'':`<b style="width:${Math.round(sc*100)}%"></b>`}</span></button>`}
+  $('#h-cal').innerHTML=h;
+  $('#h-stats').innerHTML=habits().map(hb=>{const r=rate30(hb),s=streak(hb);return`<div class="hstat"><span class="sw" style="background:${hb.color};width:10px;height:28px;border-radius:5px"></span><span>${esc(hb.name)}<br><span class="mu sm">${hb.weekly?'seri: hedefi tutan hafta':'seri: gün'}</span></span><span class="num">${s}</span><span class="num mu">${r==null?'–':'%'+Math.round(r*100)}</span></div>`}).join('')+`<p class="mu sm" style="margin:8px 0 0">Sol sayı mevcut seri, sağdaki son 30 günde gerekenlerin yapılma oranı. Bugün henüz yapılmadıysa seriyi bozmaz.</p>`;
+  renderHabitEdit();
+}
+$('#v-takvim').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.h)toggleSlot(b.dataset.h,b.dataset.d,+b.dataset.i);
+  else if(b.dataset.day)dayModal(b.dataset.day);
+  else if(b.id==='h-prev'){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);renderHabits()}
+  else if(b.id==='h-next'){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);renderHabits()}});
+function dayModal(d){
+  const dt=pd(d);const draw=c=>{c.innerHTML=`<h3>${dt.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'})}</h3><div class="hab-today">${habits().map(h=>habRow(h,d)).join('')}</div>
+    <label class="f" style="margin-top:12px">Günlük not<input id="hd-n" value="${esc((hlog()[d]||{})._n||'')}" placeholder="Kısa bir not"></label>
+    <div class="row" style="margin-top:12px"><button class="pri" id="hd-s">Kapat</button></div>`;
+    c.querySelectorAll('[data-h]').forEach(b=>b.onclick=async()=>{await toggleSlot(b.dataset.h,d,+b.dataset.i);draw(c)});
+    c.querySelector('#hd-s').onclick=async()=>{const n=c.querySelector('#hd-n').value.trim();const L={...hlog()};const day={...(L[d]||{})};if((day._n||'')!==n){if(n)day._n=n;else delete day._n;L[d]=day;S.hlog=L;close();renderHabits();await save('hlog',L)}else close()}};
+  modal('',draw);
+}
+function renderHabitEdit(){
+  const el=$('#h-edit');
+  el.innerHTML=habits().map((h,i)=>`<div class="hab" style="margin:6px 0"><span class="sw" style="background:${h.color}"></span><div><div class="nm">${esc(h.name)}</div><div class="st">${h.auto?'Antrenman kayıtlarından otomatik':h.weekly?'Haftada '+h.weekly+' gün':h.days?h.days.map(x=>DN[x]).join(', '):'Her gün'}${h.slots.length>1?' · günde '+h.slots.length+' kez':''}</div></div><button class="x" data-hdel="${i}" aria-label="Sil">×</button></div>`).join('')+
+  `<h3 style="margin:14px 0 6px">Yeni alışkanlık</h3><div class="grid2">
+   <label class="f">Ad<input id="hn-n" placeholder="ör. Kitap okuma"></label>
+   <label class="f">Sıklık<select id="hn-f"><option value="d">Her gün</option><option value="w">Belirli günler</option><option value="n">Haftada N gün</option></select></label>
+   <label class="f">Günde kaç kez<select id="hn-k"><option value="1">1</option><option value="2">2 (sabah, akşam)</option><option value="3">3 (sabah, öğle, akşam)</option></select></label>
+   <label class="f" id="hn-nw" style="display:none">Haftada kaç gün<input inputmode="numeric" id="hn-wn" value="3"></label></div>
+   <div class="days" id="hn-days" style="margin-top:8px;display:none"></div>
+   <p class="mu sm" style="margin:10px 0 4px">Renk</p><div class="colors" id="hn-c">${HCOL.map((c,i)=>`<button data-c="${c}" class="${i===0?'on':''}" style="background:${c}" aria-label="Renk ${i+1}"></button>`).join('')}</div>
+   <div class="row" style="margin-top:12px"><button class="pri" id="hn-s">Ekle</button></div>`;
+  const dset=new Set([0,1,2,3,4]);dayBtns($('#hn-days'),dset);let col=HCOL[0];
+  $('#hn-f').onchange=e=>{$('#hn-days').style.display=e.target.value==='w'?'grid':'none';$('#hn-nw').style.display=e.target.value==='n'?'block':'none'};
+  $('#hn-c').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;col=b.dataset.c;$('#hn-c').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+  el.querySelectorAll('[data-hdel]').forEach(b=>b.onclick=()=>{const h=habits()[+b.dataset.hdel];modal(`<h3>"${esc(h.name)}" silinsin mi?</h3><p class="mu">Geçmiş işaretleri saklanır ama takvimde görünmez.</p><div class="row"><button class="pri" id="m-y">Sil</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{const list=habits().filter(x=>x!==h);S.habits={...(S.habits||{}),list,start:hStart()};close();renderHabits();await save('habits',S.habits)}})});
+  $('#hn-s').onclick=async()=>{const n=$('#hn-n').value.trim();if(!n){toast('Ad gir.');return}const k=+$('#hn-k').value,f=$('#hn-f').value;
+    const h={id:'h'+Date.now(),name:n,color:col,slots:k===1?['']:k===2?['Sabah','Akşam']:['Sabah','Öğle','Akşam']};
+    if(f==='w')h.days=[...dset].sort();if(f==='n')h.weekly=Math.max(1,Math.min(7,num($('#hn-wn').value)||3));
+    S.habits={...(S.habits||{}),list:[...habits(),h],start:hStart()};renderHabits();await save('habits',S.habits)};
+}
+
+/* ---------- kişisel ayarlar, ilk açılış, yedek ---------- */
+const HOPT=[{id:'dis',name:'Diş fırçalama',color:'#1d4a75',slots:['Sabah','Akşam'],on:1},{id:'krem',name:'Cilt bakımı',color:'#2a7f86',slots:['Sabah','Akşam']},{id:'su',name:'Su',color:'#1d4a75',slots:[''],on:1},{id:'kitap',name:'Kitap okuma',color:'#2f6b3a',slots:[''],on:1},{id:'tarti',name:'Sabah tartısı',color:'#8a5a00',slots:[''],auto:'tarti',on:1},{id:'kreatin',name:'Kreatin',color:'#2a7f86',slots:['']},{id:'uyku',name:"23:30'dan önce yat",color:'#5b3a8c',slots:[''],on:1},{id:'muzik',name:'Enstrüman çalışma',color:'#5b3a8c',slots:[''],weekly:3},{id:'spor',name:'Spor (salon ya da koşu)',color:'#8a5a00',slots:[''],auto:'spor',on:1},{id:'tenis',name:'Tenis',color:'#b83a22',slots:[''],auto:'tenis'}];
+function setupForm(first){
+  const m=S.profile.me||{},G=S.profile.goals;const y=new Date().getFullYear();
+  const hab=S.habits&&S.habits.list?new Set(S.habits.list.map(x=>x.id)):null;
+  modal(`<h3>${first?'Hoş geldin':'Kişisel ayarlar'}</h3><p class="mu sm" style="margin:4px 0 10px">${first?'Normlar, protein hedefi ve takvim bu bilgilere göre ayarlanır. Sonra Profil sekmesinden değiştirebilirsin.':''}</p>
+   <div class="grid2"><label class="f">Adın<input id="o-ad" value="${esc(m.ad||'')}"></label>
+   <label class="f">Cinsiyet<select id="o-c"><option value="E" ${m.cins!=='K'?'selected':''}>Erkek</option><option value="K" ${m.cins==='K'?'selected':''}>Kadın</option></select></label>
+   <label class="f">Doğum yılı<input inputmode="numeric" id="o-y" value="${esc(m.dogum||'')}" placeholder="ör. ${y-28}"></label>
+   <label class="f">Boy (cm)<input inputmode="numeric" id="o-b" value="${esc(m.boy||'')}"></label>
+   <label class="f">Şu anki kilo<input inputmode="decimal" id="o-w0" value="${first?'':esc(G.w0)}"></label>
+   <label class="f">Hedef kilo<input inputmode="decimal" id="o-w1" value="${first?'':esc(G.w1)}"></label>
+   <label class="f">Hedef tarih<input type="date" id="o-wd" value="${esc(G.wd)}"></label>
+   <label class="f">Tenis oynuyor musun?<select id="o-t"><option value="0">Hayır</option><option value="1" ${m.tenis?'selected':''}>Evet</option></select></label></div>
+   ${first?`<p style="margin:14px 0 4px"><b>Takvimde takip edilecekler</b></p>${HOPT.filter(x=>x.id!=='tenis').map(o=>`<label class="chk"><input type="checkbox" data-o="${o.id}" ${(hab?hab.has(o.id):o.on)?'checked':''}>${esc(o.name)}${o.weekly?' (haftada '+o.weekly+')':''}</label>`).join('')}<p class="mu sm">Sonra Takvim sekmesinden ekleyip silebilirsin.</p>`:''}
+   <div class="row" style="margin-top:12px"><button class="pri" id="o-s">Kaydet</button>${first?'':'<button id="o-x">Vazgeç</button>'}</div>`,c=>{
+    if(!first)c.querySelector('#o-x').onclick=close;
+    c.querySelector('#o-s').onclick=async()=>{const v=k=>c.querySelector(k).value;
+      const dg=num(v('#o-y'));if(!dg||dg<1930||dg>y-10){toast('Doğum yılını gir.');return}
+      const w0=num(v('#o-w0')),w1=num(v('#o-w1'));if(!w0){toast('Kilonu gir.');return}
+      S.profile={...S.profile,me:{ad:v('#o-ad').trim(),cins:v('#o-c'),dogum:dg,boy:num(v('#o-b')),tenis:v('#o-t')==='1'},goals:{...G,w0,w1:w1||w0,wd:v('#o-wd')||G.wd}};
+      if(first){const ids=new Set([...c.querySelectorAll('[data-o]:checked')].map(x=>x.dataset.o));if(S.profile.me.tenis)ids.add('tenis');
+        S.habits={list:HOPT.filter(o=>ids.has(o.id)).map(({on,...o})=>o),start:today()};save('habits',S.habits);
+        if(!(S.weights.list||[]).length){S.weights={list:[{d:today(),kg:w0}]};save('weights',S.weights)}
+        pTen=new Set(S.profile.me.tenis?[1,5]:[])}
+      else if(S.habits&&S.habits.list){const has=S.habits.list.some(x=>x.id==='tenis');if(S.profile.me.tenis&&!has){S.habits={...S.habits,list:[...S.habits.list,HOPT.find(o=>o.id==='tenis')]};save('habits',S.habits)}}
+      close();renderAll();if(!$('#v-profil').classList.contains('hidden'))renderProfile();await save('profile',S.profile)}});
+}
+function checkSetup(){if(loaded&&!(S.profile&&S.profile.me)&&$('#modal').classList.contains('hidden'))setupForm(true)}
+async function backup(){
+  const data=JSON.stringify({app:'antrenman-defteri',v:1,date:today(),S:{...S,report:undefined}});const name='antrenman-yedek-'+today()+'.json';
+  const C=window.Capacitor,P=C&&C.Plugins;
+  if(NATIVE()&&P.Filesystem&&P.Share){try{const w=await P.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'Antrenman Defteri yedeği',files:[w.uri],dialogTitle:'Yedeği kaydet ya da gönder'});return}catch(e){if(String(e&&e.message||e).includes('cancel'))return}}
+  try{await navigator.clipboard.writeText(data);toast('Yedek panoya kopyalandı.')}catch(e){toast('Yedek alınamadı.')}
+}
+function restore(file){const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result);if(o.app!=='antrenman-defteri'||!o.S)throw 0;
+  modal(`<h3>Yedek yüklensin mi?</h3><p class="mu">${esc(o.date||'')} tarihli yedek, bu cihazdaki tüm kayıtların yerine geçecek.</p><div class="row"><button class="pri" id="m-y">Yükle</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;
+    c.querySelector('#m-y').onclick=async()=>{S={...S,...o.S};mig(S.program);Object.values(S.sessions||{}).forEach(mig);close();renderAll();
+      if(col){for(const k of['program','daily','weights','profile','habits','hlog'])if(S[k])await save(k,S[k]);for(const [id,s] of Object.entries(S.sessions||{}))await save(id,s)}else lsSet();toast('Yedek yüklendi.')}})}catch(e){toast('Bu dosya bir Antrenman Defteri yedeği değil.')}};r.readAsText(file)}
+function renderSettings(){const el=$('#st-card');if(!el)return;const m=me();
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><div style="flex:1 1 12em"><b>${esc(m.ad||'Profil')}</b><div class="mu sm">${m.cins==='K'?'Kadın':'Erkek'} · ${age()} yaş${m.boy?' · '+m.boy+' cm':''}${m.tenis?' · tenis':''}</div></div><button id="st-e" style="flex:0 0 auto">Düzenle</button></div>
+   <div class="tools" style="margin-top:10px"><button id="st-b">Yedek al</button><label class="btn-like"><input type="file" id="st-r" accept="application/json,.json" class="hidden">Yedekten yükle</label></div>
+   <p class="mu sm" style="margin:8px 0 0">${NATIVE()?'Kayıtların yalnız bu telefonda. Ayda bir yedek al; telefon değişince yedekten yükle. Haftalık değerlendirme istersen yedek dosyasını Claude\'a gönder.':(local?'Kayıtların bu tarayıcıda. Yedek, panoya kopyalanır.':'Kayıtların Claude hesabında. Yedek, panoya kopyalanır.')}</p>`;
+  $('#st-e').onclick=()=>setupForm(false);$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
+}
+(function(){const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.App)return;C.Plugins.App.addListener('backButton',()=>{if(!$('#modal').classList.contains('hidden')){close();return}if(location.hash&&location.hash!=='#bugun'){location.hash='#bugun';return}C.Plugins.App.minimizeApp()})})();
+function renderAll(){renderSettings();checkSetup();renderToday();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();renderAtlas()}
+
+fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
+route();renderAll();initStore();
+}
+</script>
+</body>
+</html>

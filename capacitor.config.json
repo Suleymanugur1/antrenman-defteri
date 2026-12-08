@@ -1,0 +1,8 @@
+{
+  "appId": "com.suleymanugur.antrenmandefteri",
+  "appName": "Antrenman Defteri",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}
