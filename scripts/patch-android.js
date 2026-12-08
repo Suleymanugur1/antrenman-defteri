@@ -63,5 +63,7 @@ console.log('bildirim simgesi eklendi');
   v = v.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 26').replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36');
   fs.appendFileSync('android/gradle.properties', '\nandroid.suppressUnsupportedCompileSdk=36\n');
   fs.writeFileSync(vg, v);
-  console.log('minSdk 26');
+  const rb = 'android/build.gradle';
+  fs.writeFileSync(rb, fs.readFileSync(rb, 'utf8').replace(/com\.android\.tools\.build:gradle:[\d.]+/, 'com.android.tools.build:gradle:8.9.1'));
+  console.log('minSdk 26, compileSdk 36, AGP 8.9.1');
 }
