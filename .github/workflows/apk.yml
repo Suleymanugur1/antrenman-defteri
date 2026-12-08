@@ -55,8 +55,9 @@ jobs:
       - run: cp android/app/build/outputs/apk/release/app-release.apk AntrenmanDefteri.apk
       - name: İmza kontrolü
         run: |
-          keytool -printcert -jarfile AntrenmanDefteri.apk | grep SHA256: | head -1 | tee sig.txt
-          grep -q "5C:F0:E4:22:40:8A:9E:2C" sig.txt
+          AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          $AS verify --print-certs AntrenmanDefteri.apk | grep -i "SHA-256" | head -1 | tee sig.txt
+          grep -qi "5cf0e422408a9e2c" sig.txt
       - name: Sürüm notları (CHANGELOG'un en üstteki satırları)
         run: grep -m 6 '^- ' CHANGELOG.md | sed -E 's/^- [0-9-]+ — //' > notes.md || true
       - uses: softprops/action-gh-release@v2
