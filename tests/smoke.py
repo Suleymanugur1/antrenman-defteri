@@ -60,14 +60,14 @@ async def run(width):
             await pg.select_option('#p-goal', g); await pg.select_option('#p-run', '4')
             assert len(await pg.inner_text('#p-gdesc')) > 20, 'hedef açıklaması yok'
             await pg.click('#p-make'); await pg.wait_for_timeout(300)
-            if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
+            if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
             txt = await pg.inner_text('#p-out')
             print(g, 'sert koşu:', txt.count('eşik ya da aralıklı'))
             assert await pg.locator('#p-out .day').count() == 7, g
         await pg.evaluate("document.querySelector('#p-form').open=true")
         await pg.select_option('#p-goal', 'kemik'); await pg.select_option('#p-run', '3'); await pg.select_option('#p-mod', 'Yüzme'); await pg.select_option('#p-pil', '1')
         await pg.click('#p-make'); await pg.wait_for_timeout(300)
-        if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
+        if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
         po = await pg.inner_text('#p-out'); assert 'Yüzme' in po and 'Pilates' in po and 'yetmez' in po, po[:400]
         await pg.select_option('#p-mod', 'Koşu') if await pg.locator('#p-form[open]').count() else None
         await pg.evaluate("document.querySelector('#p-form').open=true"); await pg.select_option('#p-mod', 'Koşu'); await pg.select_option('#p-pil', '0')
@@ -75,7 +75,7 @@ async def run(width):
         await pg.select_option('#p-goal', 'yag'); await pg.click('#p-extra [data-g="kas"]'); await pg.click('#p-extra [data-g="tenis"]')
         print('dbg', await pg.eval_on_selector('#p-goal','e=>e.value'), await pg.eval_on_selector_all('#p-extra .pri','l=>l.map(x=>x.dataset.g)'))
         await pg.click('#p-make'); await pg.wait_for_timeout(300)
-        if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
+        if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
         hd = await pg.inner_text('#p-top'); print('çoklu:', hd, errs); assert '+' in hd
         await shot('02b-coklu')
         await pg.check('#p-busy'); await pg.wait_for_timeout(200)
@@ -83,7 +83,7 @@ async def run(width):
         await pg.evaluate("document.querySelector('#p-form').open=true")
         await pg.click('#p-extra [data-g="kas"]'); await pg.click('#p-extra [data-g="tenis"]')
         await pg.select_option('#p-goal', 'saglik'); await pg.select_option('#p-run', '0'); await pg.click('#p-make'); await pg.wait_for_timeout(300)
-        if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
+        if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
         await pg.locator('#p-out .exn').first.click()
         await pg.wait_for_timeout(200)
         assert 'Hedef' in await pg.locator('#modal-c').inner_text(), 'hareket bilgisi açılmadı'
@@ -133,7 +133,7 @@ async def run(width):
         rows = await pg.evaluate("window.__ad.draft().ex.filter(e=>e.sets.length===0).length")
         assert rows == 0, 'önceki kaydı olan harekette set satırı yok'
         await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
-        if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(100)
+        if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(100)
         await pg.click('#b-add'); await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
         ht = await pg.inner_text('#t-hist'); assert 'Yüzme' in ht, (ht, errs, await pg.inner_text('#banner'))
         st = await pg.inner_text('#t-stats'); assert 'Diğer' in st, st
@@ -273,7 +273,7 @@ async def run(width):
         assert n1[0] != n0 and n1[1] == n0, (n0, n1)
         assert 'yerine' in await pg.inner_text('#t-active')
         await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
-        if await pg.locator('#m-y').count(): await pg.click('#m-y')
+        if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
         # otel salonu: makine/kablo hareketi kalmaz
         tv = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;const dr=a.draft();S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',[],{});const keep=localStorage.getItem('ad-draft');a.travelSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
         print('otel:', tv); assert len(tv) >= 4 and not any(n.startswith(('Machine', 'Lat pulldown', 'Seated', 'Lying', 'Leg press', 'Leg extension', 'Triceps pushdown', 'Hip adduction')) for n in tv), tv
@@ -294,7 +294,7 @@ async def run(width):
         await pg.click('[data-sgt="D vitamini"]'); await pg.fill('#sg-v', '32'); await pg.click('#sg-s'); await pg.wait_for_timeout(150)
         ht = await pg.inner_text('#hy-out'); assert 'D vitamini 32 ng/mL' in ht and 'önceki 18' in ht, ht
         await pg.click('#sg-rep'); rp = await pg.input_value('#pr-t'); assert 'D vitamini' in rp; await pg.click('#pr-x')
-        await pg.click('#v-hayat details summary >> text=Öğünlerin'); await pg.click('#ym-add'); await pg.fill('#ym-a', 'Tavuk pilav'); await pg.fill('#ym-m', 'tavuk göğsü, pirinç'); await pg.click('#ym-s'); await pg.wait_for_timeout(150)
+        await pg.click('#ym-add'); await pg.fill('#ym-a', 'Tavuk pilav'); await pg.fill('#ym-m', 'tavuk göğsü, pirinç'); await pg.click('#ym-s'); await pg.wait_for_timeout(150)
         await pg.click('[data-yd="2"]'); await pg.check('[data-yo]'); await pg.click('#m-y'); await pg.wait_for_timeout(150)
         await pg.click('#ya-w'); await pg.wait_for_timeout(200)
         ht = await pg.inner_text('#hy-out'); assert 'pirinç' in ht and 'Tavuk pilav' in ht, ht
@@ -303,6 +303,21 @@ async def run(width):
         await pg.evaluate("localStorage.setItem('ad-focus',JSON.stringify({end:Date.now()-1000,len:25}))"); await pg.wait_for_timeout(1300)
         assert 'Odak bitti' in await pg.inner_text('#modal-c'); await pg.click('#modal-c [data-fw]'); await pg.wait_for_timeout(150)
         await go('bugun'); lt = await pg.inner_text('#t-life'); assert 'Randevu yarın' in lt and 'Annem' in lt, lt
+        # kaydedilmiş seansı aç, düzenle; geçmiş güne salon
+        await pg.click('#t-hist [data-sv]'); await pg.wait_for_timeout(100)
+        if await pg.locator('#sv-e').count():
+            await pg.click('#sv-e'); await pg.wait_for_timeout(200)
+            if await pg.locator('#modal:not(.hidden) #m-k').count(): await pg.click('#m-y'); await pg.wait_for_timeout(200)
+            assert 'düzenliyorsun' in await pg.inner_text('#t-active')
+            await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
+            if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
+        else:
+            await pg.click('#sv-x')
+        await pg.evaluate("window.__ad.pastSalon(window.__ad.addDays(window.__ad.ymd(new Date()),-3))"); await pg.wait_for_timeout(200)
+        if await pg.locator('#modal:not(.hidden) #m-k').count(): await pg.click('#m-y'); await pg.wait_for_timeout(200)
+        assert 'tarihine kaydedilecek' in await pg.inner_text('#t-active')
+        await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
+        if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')
