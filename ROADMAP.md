@@ -28,9 +28,9 @@ Sonda yeniden kullanıcı testi. Her iş bitince ayrı push (derleme sürümü a
 
 ## Süleyman onayladı (2026-12-09 sabah): kolaylaştırıcılar — "hepsini yapabilirsin"
 1. ~~"Hastayım / ara verdim"~~ (yapıldı 2026-12-09: Bugün → "Ara / hastayım", profile.pauses; arada spor alışkanlıkları beklenmez; 14+ gün salon arasından sonra 1 hafta, 28+ günde 2 hafta yük artmaz ve 1 set az — B12 §14 M-D, süreler uygulamanın eşiği; hastalıkta B33A boyun altı kuralı) program duraklar; dönüşte ilk seans yükleri ara süresine göre düşük önerilir (kitapta eşik yoksa "uygulamanın eşiği"); seri bozulmaz.
-2. Seansta "makine dolu": hareketi o seanslık aynı gruptan alternatifle değiştir, programı değiştirme.
-3. Bildirimden işaretleme: akşam hatırlatmasında "Yaptım" eylemi (alışkanlık / tek iş).
-4. Haftalık planı .ics olarak dışa aktar (telefon takvimine eklenir; bulut yok).
+2. ~~Seansta "makine dolu"~~ (yapıldı: swapOnce, seans taslağında; kayıtta swapFrom silinir): hareketi o seanslık aynı gruptan alternatifle değiştir, programı değiştirme.
+3. ~~Bildirimden işaretleme~~ (yapıldı: registerActionTypes AD_HAB/AD_HAB_F, notifAct; cihazda denenmedi): akşam hatırlatmasında "Yaptım" eylemi (alışkanlık / tek iş).
+4. ~~Haftalık planı .ics~~ (yapıldı: icsText, oktet katlama, Share önce; Google Takvim Android .ics açmaz) olarak dışa aktar (telefon takvimine eklenir; bulut yok).
 5. Fizyoterapist/hekim raporu: bölgenin 4–8 haftalık ağrı eğilimi, rehab evresi, yükler; tek sayfa.
 6. Ayda bir yedek hatırlatması (tek bildirim; otomatik yedek değil).
 7. Seyahat modu (otel salonu: dambıl + makine kısıtı).

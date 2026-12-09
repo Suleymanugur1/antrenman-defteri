@@ -254,6 +254,25 @@ async def run(width):
         await shot('08b-hedef')
         hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const L=S.profile.life;const keep=L.hedef;const t=a.ymd(new Date());const pm=a.addDays(t.slice(0,7)+'-01',-1);L.hedef=[{id:'x',ad:'X',alan:'İş',tur:'sayi',hedef:12,bas:a.addDays(pm,-60),bitis:a.addDays(pm,300),kayit:[{d:pm,v:1},{d:a.addDays(pm,-40),v:1}]}];const r=+t.slice(8)<=7?a.hdMonth():'skip';L.hedef=keep;return r==='skip'?'skip':[r.rows[0].d,r.rows[0].b]}""")
         assert hm == 'skip' or hm == [1, 2], hm
+        # .ics, bildirimden işaretleme, makine dolu
+        ics = await pg.evaluate("window.__ad.icsText()")
+        assert ics.startswith('BEGIN:VCALENDAR') and 'RRULE:FREQ=WEEKLY' in ics and all(len(l.encode()) <= 75 for l in ics.split('\r\n')), ics[:300]
+        left = await pg.evaluate("""async()=>{const a=window.__ad;await a.notifAct('all');const d=a.ymd(new Date());return a.habits().filter(h=>!h.auto&&!h.weekly&&a.due(h,d)).every(h=>(a.S().hlog[d]||{})[h.id]&&a.S().hlog[d][h.id].length===h.slots.length)}""")
+        assert left, 'bildirimden Hepsini yaptım işaretlemedi'
+        await go('bugun')
+        if not await pg.evaluate("!!window.__ad.draft()"):
+            if await pg.locator('#t-plan [data-q="start"]').count():
+                await pg.click('#t-plan [data-q="start"]')
+            else:
+                await pg.click('#b-add'); await pg.click('#b-start')
+        await pg.wait_for_timeout(200)
+        n0 = await pg.evaluate("window.__ad.draft().ex[0].name")
+        await pg.click('#t-active [data-swp="0"]'); await pg.click('#modal-c [data-sw="0"]'); await pg.wait_for_timeout(150)
+        n1 = await pg.evaluate("[window.__ad.draft().ex[0].name, window.__ad.draft().ex[0].swapFrom]")
+        assert n1[0] != n0 and n1[1] == n0, (n0, n1)
+        assert 'yerine' in await pg.inner_text('#t-active')
+        await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
+        if await pg.locator('#m-y').count(): await pg.click('#m-y')
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')

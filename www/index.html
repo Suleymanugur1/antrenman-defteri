@@ -761,6 +761,11 @@ function hint(ex){
   else if(g.why==='zor')h+=`<br><span class="tag">Geçen sefer Zor → aynı yük</span> <span class="ev">uygulamanın kuralı</span>`;
   return h;
 }
+/* makine dolu: o seanslık aynı gruptan eşdeğer; program değişmez (Ek F: aynı kası aynı uzunlukta yükleyen eşdeğer, M-B) */
+function swapOnce(i){const e=draft.ex[i];const g=(DATA.ekA||[]).find(x=>x.grup===e.grp);const L=(g?g.egz:[]).map(x=>x.ad).filter(n=>n!==e.name&&!draft.ex.some(y=>y!==e&&y.name===n));
+  if(!L.length){toast('Bu grupta başka hareket yok.');return}
+  modal(`<h3>${esc(e.name)} yerine</h3><p class="mu sm">Yalnız bu seans için; program aynı kalır.${e.sets.some(z=>num(z.r))?' <b>Bu harekete girdiğin setler silinir.</b>':''} Aynı kası benzer açıklıkta çalıştıranı seç. <span class="ev">M-B (Ek F)</span></p>${L.map((n,k)=>{const r=EXMAP[e.grp+'|'+n];return`<button data-sw="${k}" style="display:block;width:100%;text-align:left;margin:6px 0;height:auto;padding:8px 10px">${esc(n)}${r&&r.hedef?`<br><span class="mu sm">${esc(r.hedef)}</span>`:''}</button>`}).join('')}<div class="row"><button id="sw-x">Vazgeç</button></div>`,c=>{c.querySelector('#sw-x').onclick=close;
+   c.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const n=L[+b.dataset.sw];const from=e.swapFrom||e.name;e.name=n;e.swapFrom=n===from?undefined:from;if(!e.swapFrom)delete e.swapFrom;e.sets=e.sets.map(()=>({kg:'',r:'',rir:''}));try{sugToPh(e,suggestSets(e))}catch(_){}close();renderDraft()})})}
 function sugToPh(e,sg){if(!sg)return;e.sets=sg.sets.map(s=>({kg:'',r:'',rir:'',sk:s.kg||'',sr:s.r||''}))}
 function confirmReplaceDraft(go){if(!draft){go();return}modal(`<h3>Açık seans var</h3><p class="mu sm">"${esc(draft.title)}" kaydı açık ve ${draft.ex.reduce((a,e)=>a+e.sets.filter(s=>num(s.r)).length,0)} set girilmiş. Yeni seans başlatırsan bu kayıt silinir.</p><div class="row"><button class="pri" id="m-k">Açık seansa dön</button><button id="m-y">Sil, yeni başlat</button></div>`,c=>{c.querySelector('#m-k').onclick=()=>{close();$('#t-active').scrollIntoView({behavior:'smooth'})};c.querySelector('#m-y').onclick=()=>{close();draft=null;go()}})}
 /* ekipmansız seans: her kas grubu Ek A'daki vücut ağırlığı seçeneğiyle; kol izolasyonları düşer (B11: yük %30 1RM'in altına inmedikçe ve setler 0–3 RIR'de bittikçe hipertrofi benzer) */
@@ -823,7 +828,7 @@ function renderDraft(){saveDraft();
   if(!draft){box.innerHTML='';return}
   const old=draft.date!==today();box.innerHTML=`<h2>${esc(draft.title)} · kayıt</h2>${draft.home?`<p class="mu sm" style="margin:4px 0">Ekipmansız: her seti tükenmeye 0–3 tekrar kala bitir; yük 1RM'in yaklaşık %30'unun altına inmedikçe kas kazanımı benzer <span class="ev">Ek F, B11</span>. Barfiks ve dead hang bar ister, yoksa çıkar. Plank ve dead hang'de tekrar yerine saniye yaz.</p>`:''}${old?`<p class="warn">Bu yarım kalmış seans ${esc(draft.date.split('-').reverse().join('.'))} tarihli. Kaydedersen o güne yazılır; istemiyorsan Vazgeç.</p>`:''}<p class="mu sm" style="margin:-4px 0 8px">Gri sayılar öneridir; yalnız yazdığın ya da "Öneriyi yaz" dediğin setler kaydedilir.</p>`+draft.ex.map((e,i)=>`<div class="ex" data-i="${i}"><div class="hd"><div><h3><button class="exn" data-info="${esc(e.grp+'|'+e.name)}">${esc(e.name)}</button></h3><span class="tag">${esc(e.grp)}</span> ${e.range?`<span class="tag ac">${esc(e.range)} tekrar</span>`:''}<div style="margin-top:4px">${hint(e)}${exNote(e.name)?`<br><span class="sm">Not: ${esc(exNote(e.name))}</span>`:''}</div></div><button class="x" data-rmx="${i}" aria-label="Egzersizi çıkar">×</button></div>
    <div class="sets"><span></span><span class="h">kg</span><span class="h">Tekrar</span><span class="h">RIR</span><span></span>${e.sets.map((s,j)=>`<span class="mu">${j+1}</span><input inputmode="decimal" data-f="kg" data-j="${j}" value="${esc(s.kg)}" placeholder="${esc(s.sk||'')}"><input inputmode="numeric" data-f="r" data-j="${j}" value="${esc(s.r)}" placeholder="${esc(s.sr||'')}"><input inputmode="numeric" data-f="rir" data-j="${j}" value="${esc(s.rir)}"><button class="x" data-rms="${j}" aria-label="Seti sil">×</button>`).join('')}</div>
-   <div class="tools"><button data-adds="${i}">+ Set</button><button data-rest="${e.rest||120}">Dinlenme ${Math.floor((e.rest||120)/60)}:${p2((e.rest||120)%60)}</button>${e.sets.some(s=>s.sr&&!s.r)?`<button data-fill="${i}">Öneriyi yaz</button>`:''}<button data-copy="${i}">Son seansı kopyala</button><button data-warm="${i}">Isınma</button><button data-note="${i}">Not</button></div></div>`).join('')+
+   <div class="tools"><button data-adds="${i}">+ Set</button><button data-rest="${e.rest||120}">Dinlenme ${Math.floor((e.rest||120)/60)}:${p2((e.rest||120)%60)}</button>${e.sets.some(s=>s.sr&&!s.r)?`<button data-fill="${i}">Öneriyi yaz</button>`:''}<button data-copy="${i}">Son seansı kopyala</button><button data-warm="${i}">Isınma</button><button data-note="${i}">Not</button><button data-swp="${i}">Makine dolu</button></div>${e.swapFrom?`<p class="mu sm" style="margin:6px 0 0">Bu seans için ${esc(e.swapFrom)} yerine; program değişmedi.</p>`:''}</div>`).join('')+
    `<div class="tools"><button class="pri" id="d-gym">Salon modu</button><button id="d-plate">Plaka hesabı</button></div>`+
    `<div class="card"><label class="f">Egzersiz ekle<select id="d-add"><option value="">Seç…</option>${exOptions()}</select></label></div>
     <div class="row"><button class="pri" id="d-save">Seansı kaydet</button><button id="d-cancel">Vazgeç</button></div>`;
@@ -841,11 +846,12 @@ $('#t-active').addEventListener('click',async e=>{
   else if(t.dataset.fill!=null){draft.ex[+t.dataset.fill].sets.forEach(s=>{if(!s.r&&s.sr){s.r=s.sr;if(!s.kg&&s.sk)s.kg=s.sk}});renderDraft()}
   else if(t.dataset.warm!=null)warmup(draft.ex[+t.dataset.warm]);
   else if(t.dataset.note!=null)noteForm(draft.ex[+t.dataset.note].name,renderDraft);
+  else if(t.dataset.swp!=null)swapOnce(+t.dataset.swp);
   else if(t.id==='d-gym')gymOpen();
   else if(t.id==='d-plate')plateCalc();
   else if(t.id==='d-cancel'){const n=draft.ex.reduce((a,e)=>a+e.sets.filter(s=>num(s.r)).length,0);const go=()=>{draft=null;renderDraft();renderToday()};if(!n)go();else modal(`<h3>Seans silinsin mi?</h3><p class="mu sm">Girdiğin ${n} set kaydedilmeden silinecek.</p><div class="row"><button id="m-y">Sil</button><button class="pri" id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=()=>{close();go()}})}
   else if(t.id==='d-save'){if(!draft.ex.some(x=>x.sets.some(s=>num(s.r)))){toast('Kaydedilecek set yok: en az bir sete tekrar sayısını yaz.');return}
-    draft.ex.forEach(x=>x.sets=x.sets.filter(s=>num(s.r)).map(s=>({kg:s.kg,r:s.r,rir:s.rir})));draft.ex=draft.ex.filter(x=>x.sets.length);
+    draft.ex.forEach(x=>{x.sets=x.sets.filter(s=>num(s.r)).map(s=>({kg:s.kg,r:s.r,rir:s.rir}));delete x.swapFrom});draft.ex=draft.ex.filter(x=>x.sets.length);
     const pr=findPRs(draft);if(pr.length)draft.pr=pr.map(x=>x.name);
     const id='s_'+Date.now();draft.t=new Date().toTimeString().slice(0,5);S.sessions[id]=draft;const d=draft;draft=null;saveDraft();renderAll();await save(id,d);sessionEnd(id,pr)}
 });
@@ -1089,7 +1095,7 @@ function renderProgram(){renderRehab();
    <label class="chk" style="margin-top:10px"><input type="checkbox" id="p-busy" ${busyNow()?'checked':''}> <span><b class="sm">Bu hafta yoğunum</b><br><span class="mu sm">Bu hafta koruma dozu: her seansta 4 ana hareket, 2'şer set; kolay koşular düşer. Haftada 2 salon yeter. Pazartesi kendiliğinden kapanır. <span class="ev">M-B (B14)</span></span></span></label></div>`:''}
   const pb=$('#p-busy');if(pb)pb.onchange=async()=>{S.profile={...S.profile,busy:pb.checked?ymd(weekStart()):null};await save('profile',S.profile);renderToday();toast(pb.checked?'Bu hafta koruma dozunda.':'Normal programa dönüldü.')};
   if(!P){o.innerHTML='';return}
-  const bw=blockWeek();
+  const bw=blockWeek();if(pt&&!$('#p-ics')){pt.insertAdjacentHTML('beforeend',`<div class="row" style="margin:4px 0 8px"><button id="p-ics" class="ghost" style="flex:0 0 auto">Telefon takvimine aktar (.ics)</button><span class="mu sm" style="flex:1 1 12em">Samsung Takvim doğrudan açar. Google Takvim telefonda açmaz: dosyayı kaydet, bilgisayarda calendar.google.com → İçe aktar.</span></div>`);$('#p-ics').onclick=icsExport}
   o.innerHTML=`<h2>Bu haftanın planı</h2><p class="mu sm" style="margin-top:-4px">Egzersizleri 6–8 hafta sabit tut; blok sonunda ilk üç soruyu yeniden sor. <span class="ev">M-B</span></p>
   ${P.warn.map(w=>`<div class="warn">${w}</div>`).join('')}${P.ok.map(w=>`<div class="okm">${w}</div>`).join('')}
   <div class="week">${P.week.map((d,i)=>`<div class="day"><div class="dn">${DN[i]}<small>${i===wd(new Date())?'bugün':''}</small></div><div>${d.items.length?d.items.map(it=>`<div style="margin-bottom:6px"><div class="chips"><span class="tag ${it.kind==='tenis'||it.hard?'ac':''}">${esc(it.label)}</span></div>${it.ex?`<ul class="dose">${it.ex.map((x,xi)=>`<li><button class="exn" data-info="${esc(x.grp+'|'+x.name)}">${esc(x.name)}</button> <span class="mu">· ${esc(x.dose)}</span> <button class="ped" data-ed="${i}|${d.items.indexOf(it)}|${xi}" aria-label="Düzenle">düzenle</button></li>`).join('')}</ul>`:`<div class="mu sm" style="margin-top:4px">${esc(it.note||'')}</div>`}</div>`).join(''):'<span class="mu">Dinlenme</span>'}</div></div>`).join('')}</div>
@@ -1429,6 +1435,17 @@ function setupForm(first){
       close();renderAll();if(!$('#v-profil').classList.contains('hidden'))renderProfile();await save('profile',S.profile)}});
 }
 function checkSetup(){if(loaded&&!(S.profile&&S.profile.me)&&$('#modal').classList.contains('hidden'))setupForm(true)}
+/* haftalık planı .ics olarak dışa aktar: blok sonuna kadar haftalık tekrarlanan, tüm gün etkinlikler; bulut yok */
+function icsText(){const P=S.program;if(!P)return'';const st=pd(P.blockStart||P.made);const end=ymd(new Date(st.getTime()+(P.blockLen||6)*6048e5));const t=today();const E=x=>String(x).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');const BYDAY=['MO','TU','WE','TH','FR','SA','SU'];const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const ev=[];P.week.forEach((d,w)=>(d.items||[]).forEach((it,k)=>{let first=pd(t);while(wd(first)!==w)first.setDate(first.getDate()+1);const f=ymd(first);if(f>=end)return;const nx=ymd(new Date(first.getFullYear(),first.getMonth(),first.getDate()+1));
+    const desc=it.ex?it.ex.map(x=>x.name+' · '+x.dose).join('\n'):(it.note||'');
+    ev.push(['BEGIN:VEVENT','UID:ad-'+(P.made||'p')+'-'+w+'-'+k+'@antrenman-defteri','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+f.replace(/-/g,''),'DTEND;VALUE=DATE:'+nx.replace(/-/g,''),'RRULE:FREQ=WEEKLY;BYDAY='+BYDAY[w]+';UNTIL='+addDays(end,-1).replace(/-/g,''),'SUMMARY:'+E(it.label||'Antrenman'),'DESCRIPTION:'+E(desc),'END:VEVENT'].join('\r\n'))}));
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Antrenman Defteri//TR','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n').split('\r\n').map(icsFold).join('\r\n')+'\r\n'}
+function icsFold(l){const te=new TextEncoder();const out=[];let cur='',n=0,lim=75;for(const ch of Array.from(l)){const b=te.encode(ch).length;if(n+b>lim){out.push(cur);cur='';n=0;lim=74}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}
+async function icsExport(){const data=icsText();if(!data){toast('Önce program kur.');return}const name='antrenman-programi.ics';const C=window.Capacitor,P=C&&C.Plugins;
+  if(NATIVE()&&P.Filesystem){try{const w=await P.Filesystem.writeFile({path:name,data,directory:'CACHE',encoding:'utf8'});if(P.Share){await P.Share.share({title:'Antrenman programı',files:[w.uri],dialogTitle:'Takvim uygulamasıyla aç ya da kaydet'});return}if(P.FileOpener){await P.FileOpener.openFile({path:w.uri,mimeType:'text/calendar'});return}}catch(e){if(String(e&&e.message||e).includes('cancel'))return}}
+  if(window.claude){modal(`<h3>Takvime aktar</h3><p class="sm">Bu özellik telefondaki uygulamada çalışır: Program → "Telefon takvimine aktar". Takvim uygulaması blok sonuna kadar her hafta tekrarlanan tüm gün etkinlikler olarak ekler.</p><div class="row"><button class="pri" id="m-ok">Tamam</button></div>`,c=>{c.querySelector('#m-ok').onclick=close});return}
+  try{const u=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){toast('Dosya oluşturulamadı.')}}
 async function backup(){
   const data=JSON.stringify({app:'antrenman-defteri',v:1,date:today(),S:{...S,report:undefined}});const name='antrenman-yedek-'+today()+'.json';
   const C=window.Capacitor,P=C&&C.Plugins;
@@ -1501,10 +1518,17 @@ async function scheduleRem(){
   try{await L.cancel({notifications:Array.from({length:8},(_,k)=>({id:9100+k}))})}catch(e){}
   if(!R.on)return;const[hh,mm]=String(R.time||'21:30').split(':').map(Number);const now=new Date();const list=[];
   for(let k=0;k<8;k++){const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k,hh,mm||0);if(at<=now)continue;const d=ymd(at);
-    if(k===0){const n=habitsLeft(d);if(!n)continue;list.push({id:9100+k,title:'Antrenman Defteri',body:`Bugün takvimde ${n} iş işaretlenmedi.`,schedule:{at,allowWhileIdle:false}})}
-    else list.push({id:9100+k,title:'Antrenman Defteri',body:'Bugünkü alışkanlıklarını işaretlemeyi unutma.',schedule:{at,allowWhileIdle:false}})}
+    const at2=LF().focus?'AD_HAB_F':'AD_HAB';
+    if(k===0){const n=habitsLeft(d);if(!n)continue;list.push({id:9100+k,title:'Antrenman Defteri',body:`Bugün takvimde ${n} iş işaretlenmedi.`,actionTypeId:at2,extra:{d},schedule:{at,allowWhileIdle:false}})}
+    else list.push({id:9100+k,title:'Antrenman Defteri',body:'Bugünkü alışkanlıklarını işaretlemeyi unutma.',actionTypeId:at2,extra:{d},schedule:{at,allowWhileIdle:false}})}
   if(list.length)try{await L.schedule({notifications:list})}catch(e){}
 }
+/* bildirim düğmeleri: "Hepsini yaptım" o günün bekleyen alışkanlıklarını işaretler; "Tek işi bitirdim" */
+async function notifAct(act,d){d=d||today();if(act==='all'){const L={...hlog()};const day={...(L[d]||{})};habits().filter(h=>!h.auto&&!h.weekly&&due(h,d)).forEach(h=>day[h.id]=h.slots.map((_,i)=>i));L[d]=day;S.hlog=L;if(!S.habits||!S.habits.start){S.habits={list:habits(),start:hStart()};save('habits',S.habits)}renderAll();toast('Bugünkü alışkanlıklar işaretlendi.');await save('hlog',L)}
+  else if(act==='focus'){const f=(hlog()[d]||{})._f;if(f&&f.t){await setDay(d,x=>x._f={...x._f,ok:1});toast('Tek iş bitti olarak işaretlendi.')}}}
+let pendAct=null;
+(function(){const L=LN();if(!NATIVE()||!L)return;try{L.registerActionTypes({types:[{id:'AD_HAB',actions:[{id:'all',title:'Hepsini yaptım'}]},{id:'AD_HAB_F',actions:[{id:'all',title:'Hepsini yaptım'},{id:'focus',title:'Tek işi bitirdim'}]}]})}catch(e){}
+  try{L.addListener('localNotificationActionPerformed',a=>{const act=a&&a.actionId,d=a&&a.notification&&a.notification.extra&&a.notification.extra.d;if(act!=='all'&&act!=='focus')return;if(loaded)notifAct(act,d);else pendAct=[act,d]})}catch(e){}})();
 async function setRem(on,time){const L=LN();if(on&&L){try{const p=await L.requestPermissions();if(p&&p.display&&p.display!=='granted'){toast('Bildirim izni verilmedi; telefon ayarlarından açabilirsin.');on=false}}catch(e){}}
   S.profile={...S.profile,rem:{on:!!on,time:time||'21:30'}};renderSettings();await save('profile',S.profile);scheduleRem()}
 /* ---------- sürüm ve güncelleme (yalnız APK) ---------- */
@@ -1559,7 +1583,7 @@ function renderSettings(){document.body.classList.toggle('noten',!!(S.profile&&S
    <h3 class="trn" style="margin-top:16px">Salon</h3>
    <div class="row trn" style="margin-top:6px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-ar" ${S.profile.autoRest===1?'checked':''}> <span><b class="sm">Otomatik dinlenme sayacı</b><br><span class="mu sm">Tekrarı yazınca sayaç kendiliğinden başlar. Dinlenmeyi saatinden takip ediyorsan kapalı bırak.</span></span></label></div>
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><span style="flex:1 1 12em"><b class="sm">Garmin / Health Connect</b><br><span class="mu sm">${S.profile.hc&&S.profile.hc.on?('Bağlı'+(S.profile.hc.last?' · son alma '+new Date(S.profile.hc.last).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')):'Kilo, uyku, dinlenik nabız, adım, koşu ve tenis kendiliğinden gelsin'}</span></span><button id="st-hc" style="flex:0 0 auto">${S.profile.hc&&S.profile.hc.on?'Şimdi al':'Bağla'}</button></div>`:''}
-   ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 10em"><input type="checkbox" id="st-rem" ${(S.profile.rem||{}).on?'checked':''}>Akşam hatırlatması</label><input type="time" id="st-rt" value="${esc((S.profile.rem||{}).time||'21:30')}" style="flex:0 0 7.5em"></div><div class="mu sm">Yalnız o gün işaretlenmemiş alışkanlık varsa hatırlatır.</div>`:''}
+   ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 10em"><input type="checkbox" id="st-rem" ${(S.profile.rem||{}).on?'checked':''}>Akşam hatırlatması</label><input type="time" id="st-rt" value="${esc((S.profile.rem||{}).time||'21:30')}" style="flex:0 0 7.5em"></div><div class="mu sm">Yalnız o gün işaretlenmemiş alışkanlık varsa hatırlatır. Bildirimdeki "Hepsini yaptım" o günün bekleyenlerini tek dokunuşla işaretler.</div>`:''}
 
    <p class="mu sm" style="margin:8px 0 0">${NATIVE()?'Kayıtların yalnız bu telefonda. Ayda bir yedek al; telefon değişince yedekten yükle.':(local?'Kayıtların bu tarayıcıda. Yedeği dosya olarak indir ya da metin olarak kopyala.':'Kayıtların Claude hesabında. Yedeği dosya olarak indir ya da metin olarak kopyala.')}</p></div>`;
   $('#st-e').onclick=()=>setupForm(false);const e2=$('#st-e2');if(e2)e2.onclick=()=>setupForm(false);const pg=$('#st-pg');if(pg)pg.onclick=()=>setTimeout(()=>{const f=$('#p-form');if(f){f.open=true;f.scrollIntoView({block:'start'})}},60);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const setLF=async f=>{const C={...LF()};f(C);S.profile={...S.profile,life:C};await save('profile',S.profile);renderSettings();renderLife()};
@@ -1573,8 +1597,8 @@ function renderSettings(){document.body.classList.toggle('noten',!!(S.profile&&S
 function renderAll(){renderSettings();checkSetup();renderToday();renderLife();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();if(!$('#v-takvim').classList.contains('hidden'))renderHabits();if(!$('#v-hayat').classList.contains('hidden'))renderHayat();if(!$('#v-ayarlar').classList.contains('hidden'))renderHabitEdit();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
-window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab,retMode,pausedOn,due,habits,bkNext,addMon,hdVal,hdPace,hdMonth};
-loadDraft();route();renderAll();initStore().then(()=>{setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000);setTimeout(()=>hcSync(false),2500)});
+window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab,retMode,pausedOn,due,habits,bkNext,addMon,hdVal,hdPace,hdMonth,icsText,notifAct,swapOnce};
+loadDraft();route();renderAll();initStore().then(()=>{if(pendAct){const[a,d]=pendAct;pendAct=null;notifAct(a,d)}setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000);setTimeout(()=>hcSync(false),2500)});
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem();hcSync(false)})}catch(e){}
 }
 </script>
