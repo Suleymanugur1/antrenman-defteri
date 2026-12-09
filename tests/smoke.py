@@ -117,6 +117,11 @@ async def run(width):
         print('salon modu dolu set:', filled); assert filled >= 2
         await pg.click('#d-save')
         await pg.wait_for_timeout(300)
+        await pg.wait_for_selector('#se-c')
+        await pg.click('[data-fe="k"]'); await pg.wait_for_timeout(150)
+        fe = await pg.evaluate("Object.values(window.__ad.S().sessions).filter(x=>x.type==='salon').map(x=>x.feel)")
+        assert 'k' in fe, 'seans sonu hissi kaydedilmedi'
+        await pg.click('#se-c'); await pg.wait_for_timeout(100)
         assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'
         await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
         ht = await pg.inner_text('#t-hist'); assert 'Yüzme' in ht, (ht, errs, await pg.inner_text('#banner'))
@@ -163,6 +168,17 @@ async def run(width):
         await pg.fill('#lf-t', 'Üç rapor bitir'); await pg.click('#lf-s'); await pg.wait_for_timeout(150)
         await pg.check('#lf-ok'); await pg.click('[data-wp="2"]'); await pg.click('[data-wp="3"]'); await pg.wait_for_timeout(150)
         lt = await pg.inner_text('#t-life'); assert '5/140' in lt and 'Üç rapor' in lt, lt
+        await go('profil'); await pg.check('#st-ag'); await pg.wait_for_timeout(150)
+        await pg.fill('#st-kd', '2026-01-01'); await pg.press('#st-kd', 'Tab'); await pg.wait_for_timeout(150)
+        await go('bugun')
+        assert 'Kordaj' in await pg.inner_text('#t-life'), 'kordaj hatırlatması yok'
+        await pg.click('#kd-later'); await pg.wait_for_timeout(100)
+        assert 'Kordaj' not in await pg.inner_text('#t-life')
+        await pg.click('#b-tenis'); await pg.fill('#q-dk', '90'); await pg.click('#q-s'); await pg.wait_for_selector('#se-b')
+        await pg.click('[data-ag="5"]'); await pg.wait_for_timeout(150)
+        ag = await pg.evaluate("(window.__ad.S().daily.list||[]).flatMap(x=>x.agri||[]).filter(a=>a.tur==='tenis').length")
+        assert ag == 1, 'seans sonu ağrısı sabah kaydına eklenmedi'
+        await pg.click('#se-c'); await pg.wait_for_timeout(100)
         await shot('03b-hayat')
         await go('profil')
         await pg.click('text=Test sonucu ekle')

@@ -2,6 +2,9 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Seans sonu kartı: set ve kas özeti, rekorlar ve tek dokunuş "Kolay / Tam kararında / Zor" (Kolay bir sonraki seansta yükü artırır, Zor artırmaz)
+- 2026-12-09 — İsteğe bağlı seans sonu ağrı sorusu (Profil'den aç): salon ve tenisten sonra bölge ve 0–10; haftalık değerlendirmede hangi seanstan sonra arttığı görünür
+- 2026-12-09 — Kordaj hatırlatması (tenis oynayana, 90 gün); Takvim'de hazır alışkanlık seçenekleri, yeni: günde 1 porsiyon sebze/meyve
 - 2026-12-09 — Öneriler kitapla tek tek karşılaştırıldı ve düzeltildi: güçte 2–5 tekrar, kemikte %85 üstü 5 × 5, koşucuda ağır baldır, kuvvette squat ve bench haftada 2 kez ağır
 - 2026-12-09 — Yoğun hafta artık tam vücut (squat, kalça menteşesi, press, çekiş; 2'şer set); ısınma önerisi çalışma tekrarına göre (ağırda 3 set, ortada 1 set)
 - 2026-12-09 — Ağrı kuralı: kaval kemiğinde 4/10 ve üstü (ertesi gün dahil) uyarır; omuz, bel, kasık için genel kural (≤5/10, ertesi sabah artmıyor)
