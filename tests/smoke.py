@@ -214,7 +214,7 @@ async def run(width):
         assert not miss, f'kartı olmayan rehab hareketi: {miss}'
         om = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=S.profile.rehab;S.profile.rehab={b:'Omuz',e:0,d:'2026-01-01'};const d=S.program.week.find(x=>x.items.some(i=>i.ex));const r=a.withRehab(d).items.find(i=>i.ex).ex.filter(e=>e.rehab).map(e=>[e.name,e.sets,e.range]);S.profile.rehab=keep;return r}""")
         print('omuz evre 1:', om)
-        assert ['Isometric external rotation', 1, ''] in om and ['Scapular retraction (squeeze)', 1, '10–15'] in om, om
+        assert ['Isometric external rotation', 1, '10'] in om and ['Scapular retraction (squeeze)', 1, '10–15'] in om, om
         await pg.click('#rh-end'); await pg.click('#m-y'); await pg.wait_for_timeout(150); assert await pg.locator('#rh-start').count() == 1
         # ekipmansız seans ve blok sonu hedef değiştirme
         hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',['guc'],{});a.homeSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
