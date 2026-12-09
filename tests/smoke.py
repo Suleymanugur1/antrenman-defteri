@@ -245,6 +245,15 @@ async def run(width):
         await go('bugun'); assert 'Araç muayenesi' in await pg.inner_text('#t-life'), 'bakım Bugün\'de yok'
         await go('hayat'); await pg.click('[data-bd]'); await pg.click('#m-y'); await pg.wait_for_timeout(200)
         assert 'gün kaldı' not in await pg.inner_text('#hy-out')
+        # hedefler: sayıyla +1, kayıtlardan otomatik, ay başı değerlendirmesi
+        await go('hayat'); await pg.click('#hd-add'); await pg.fill('#hd-ad', '24 kitap oku'); await pg.fill('#hd-n', '24'); await pg.fill('#hd-b', 'kitap'); await pg.click('#hd-s'); await pg.wait_for_timeout(200)
+        await pg.click('[data-hp]'); await pg.wait_for_timeout(150); await pg.click('[data-hp]'); await pg.wait_for_timeout(150)
+        ht = await pg.inner_text('#hy-out'); assert '2/24 kitap' in ht, ht
+        await pg.click('#hd-add'); await pg.fill('#hd-ad', 'Yılda 100 salon'); await pg.select_option('#hd-t', 'oto'); await pg.select_option('#hd-src', 'salon'); await pg.fill('#hd-n2', '100'); await pg.click('#hd-s'); await pg.wait_for_timeout(200)
+        ht = await pg.inner_text('#hy-out'); assert '/100' in ht and 'kayıtlardan: Salon seansı' in ht, ht
+        await shot('08b-hedef')
+        hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const L=S.profile.life;const keep=L.hedef;const t=a.ymd(new Date());const pm=a.addDays(t.slice(0,7)+'-01',-1);L.hedef=[{id:'x',ad:'X',alan:'İş',tur:'sayi',hedef:12,bas:a.addDays(pm,-60),bitis:a.addDays(pm,300),kayit:[{d:pm,v:1},{d:a.addDays(pm,-40),v:1}]}];const r=+t.slice(8)<=7?a.hdMonth():'skip';L.hedef=keep;return r==='skip'?'skip':[r.rows[0].d,r.rows[0].b]}""")
+        assert hm == 'skip' or hm == [1, 2], hm
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')

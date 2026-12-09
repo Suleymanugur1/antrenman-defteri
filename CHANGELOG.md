@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Hedefler (Hayat): en çok 5 hedef; sayıyla (+1), adımlarla, tek seferlik ya da salon, koşu ve alışkanlık kayıtlarından kendiliğinden sayılır; çubuktaki çizgi plana göre olman gereken yer; ayın ilk haftası geçen ayın özeti
 - 2026-12-09 — Yeni düzen: sekmeler Bugün · Takvim · Program · Hayat · Profil. Atlas ve karar ağaçları Program'daki "Rehber"de; tüm ayarlar Profil → Ayarlar'da
 - 2026-12-09 — Hayat sekmesi: araç muayenesi, sigorta, kombi, diş kontrolü, pasaport gibi işleri bir kez gir; 30 gün kala Hayat'ta, 7 gün kala Bugün'de çıkar
 - 2026-12-09 — Bugün sadeleşti: bugünkü seans en üstte; tenis, koşu ve diğer aktiviteler "Kayıt ekle"de, Kısa seans / Evdeyim / Salon modu "Başka…"da

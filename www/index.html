@@ -465,6 +465,51 @@ async function setDay(d,f){const L={...hlog()};const day={...(L[d]||{})};f(day);
 function periodStart(d,per){return per==='hafta'?ymd(weekStart(pd(d))):per==='gun'?d:d.slice(0,7)+'-01'}
 function monthPts(d,per){const a=periodStart(d,per||'ay');let p=0,n=0;Object.entries(hlog()).forEach(([k,v])=>{if(k>=a&&k<=d&&Array.isArray(v._w)){v._w.forEach(x=>{p+=x;n++})}});return{p,n}}
 function periodLeft(per){const dl=new Date();if(per==='gun')return 1;if(per==='hafta')return 7-((dl.getDay()+6)%7);return new Date(dl.getFullYear(),dl.getMonth()+1,0).getDate()-dl.getDate()+1}
+/* ---------- HEDEFLER (LF().hedef): sayı, adımlar, tek seferlik, otomatik (kayıtlardan sayılır) ---------- */
+const HD=()=>LF().hedef||[];
+const HALAN=['Sağlık','Spor','İş','Öğrenme','İlişkiler','Para','Ev','Diğer'];
+const HSRC={salon:'Salon seansı',kosu:'Koşu',tenis:'Tenis seansı',akt:'Diğer aktivite (yüzme, pilates…)'};
+function hdSrcList(){return[...Object.entries(HSRC).filter(([k])=>k!=='tenis'||me().tenis),...habits().filter(h=>!h.auto).map(h=>['h:'+h.id,'Alışkanlık günü: '+h.name])]}
+function hdVal(g,upto){const end=upto||today();if(g.tur==='sayi')return(g.kayit||[]).filter(x=>x.d<=end).reduce((a,x)=>a+x.v,0);if(g.tur==='adim'){const A=g.adimlar||[];return A.filter(x=>x.ok&&(!x.d||x.d<=end)).length}if(g.tur==='evet')return g.ok&&(!g.okd||g.okd<=end)?1:0;
+  if(g.tur==='oto'){if(g.src&&g.src.startsWith('h:')){const h=habits().find(x=>x.id===g.src.slice(2));if(!h)return 0;let n=0;Object.keys(hlog()).forEach(d=>{if(d>=g.bas&&d<=end&&doneSlots(h,d).length)n++});return n}return Object.values(S.sessions||{}).filter(x=>x.type===g.src&&x.date>=g.bas&&x.date<=end).length}return 0}
+const hdTot=g=>g.tur==='adim'?(g.adimlar||[]).length:g.tur==='evet'?1:(+g.hedef||1);
+function hdPace(g,at){const t=at||today();const tot=dBetween(g.bas,g.bitis);if(tot<=0)return null;const el=Math.max(0,Math.min(tot,dBetween(g.bas,t)));return hdTot(g)*el/tot}
+async function hdSave(L){S.profile={...S.profile,life:{...LF(),hedef:L}};renderHayat();renderLife();await save('profile',S.profile)}
+function hdForm(){const y=new Date().getFullYear();const end=new Date().getMonth()>=10?(y+1)+'-12-31':y+'-12-31';
+  modal(`<h3>Hedef ekle</h3><label class="f">Hedef<input id="hd-ad" placeholder="ör. 24 kitap oku, 10K'yı 50 dakikanın altında koş"></label>
+  <div class="grid2" style="margin-top:8px"><label class="f">Alan<select id="hd-al">${HALAN.map(a=>`<option>${a}</option>`).join('')}</select></label><label class="f">Bitiş<input type="date" id="hd-bt" value="${end}"></label></div>
+  <label class="f" style="margin-top:8px">Nasıl izlenecek<select id="hd-t"><option value="sayi">Sayıyla (her ilerlemede +1)</option><option value="oto">Kayıtlarımdan kendiliğinden say</option><option value="adim">Adımlarla (alt işler listesi)</option><option value="evet">Tek seferlik (oldu / olmadı)</option></select></label>
+  <div id="hd-sayi" class="grid2" style="margin-top:8px"><label class="f">Hedef sayı<input inputmode="numeric" id="hd-n" placeholder="ör. 24"></label><label class="f">Birim<input id="hd-b" placeholder="kitap, kg, iş…"></label></div>
+  <div id="hd-oto" class="hidden" style="margin-top:8px"><div class="grid2"><label class="f">Neyi saysın<select id="hd-src">${hdSrcList().map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('')}</select></label><label class="f">Hedef sayı<input inputmode="numeric" id="hd-n2" placeholder="ör. 120"></label></div><p class="mu sm" style="margin:4px 0 0">Bugünden itibaren sayılır; elle giriş gerekmez.</p></div>
+  <label id="hd-adim" class="f hidden" style="margin-top:8px">Adımlar (her satıra bir tane)<textarea id="hd-a" rows="4" style="width:100%;font:inherit;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px"></textarea></label>
+  <p class="mu sm" style="margin:8px 0 0">Az hedef takibi kolaylaştırır; en çok 5 açık hedef tutulur.</p>
+  <div class="row" style="margin-top:10px"><button class="pri" id="hd-s">Kaydet</button><button id="hd-x">Vazgeç</button></div>`,c=>{const q=x=>c.querySelector(x);
+   const sw=()=>{const t=q('#hd-t').value;q('#hd-sayi').classList.toggle('hidden',t!=='sayi');q('#hd-oto').classList.toggle('hidden',t!=='oto');q('#hd-adim').classList.toggle('hidden',t!=='adim')};sw();q('#hd-t').onchange=sw;q('#hd-x').onclick=close;
+   q('#hd-s').onclick=async()=>{const ad=q('#hd-ad').value.trim(),t=q('#hd-t').value,bt=q('#hd-bt').value;if(!ad){mErr(c,'Hedefi yaz.','#hd-ad');return}if(!bt||bt<=today()){mErr(c,'Bitiş tarihi bugünden sonra olmalı.','#hd-bt');return}
+     const g={id:'h'+Date.now(),ad,alan:q('#hd-al').value,tur:t,bas:today(),bitis:bt};
+     if(t==='sayi'){const n=Math.round(num(q('#hd-n').value)||0);if(n<1){mErr(c,'Hedef sayıyı yaz.','#hd-n');return}g.hedef=n;g.birim=q('#hd-b').value.trim();g.kayit=[]}
+     if(t==='oto'){const n=Math.round(num(q('#hd-n2').value)||0);if(n<1){mErr(c,'Hedef sayıyı yaz.','#hd-n2');return}g.hedef=n;g.src=q('#hd-src').value}
+     if(t==='adim'){const A=q('#hd-a').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,20);if(!A.length){mErr(c,'En az bir adım yaz.','#hd-a');return}g.adimlar=A.map(x=>({t:x,ok:0}))}
+     close();await hdSave([...HD(),g]);toast('Hedef eklendi.')}})}
+function hdCard(g){const v=hdVal(g),T=hdTot(g),done=v>=T,p=hdPace(g),pct=Math.min(100,v/T*100),left=dBetween(today(),g.bitis),late=left<0;
+  const unit=g.tur==='sayi'?(g.birim||''):g.tur==='oto'?(HSRC[g.src]?'':'gün'):g.tur==='adim'?'adım':'';
+  const st=done?'<span class="tag">Tamamlandı</span>':late?'<span class="tag ac">Süre doldu</span>':p!=null&&g.tur!=='evet'?(v>=Math.floor(p)?`<span class="mu sm">plana göre ${v>Math.floor(p)?Math.floor(v-p)+' ileride':'yolunda'}</span>`:`<span class="tag ac">plana göre ${Math.ceil(p-v)} geride</span>`):'';
+  let act='';if(!done&&!late){if(g.tur==='sayi')act=`<button data-hp="${esc(g.id)}" style="min-height:38px">+1</button>${v?`<button class="ghost" data-hm="${esc(g.id)}" style="min-height:38px" aria-label="Geri al">−1</button>`:''}`;if(g.tur==='evet')act=`<button data-hy="${esc(g.id)}" style="min-height:38px">Oldu</button>`}
+  return`<div style="padding:10px 0;border-bottom:1px solid var(--ln)"><div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:nowrap"><b style="flex:1 1 auto">${esc(g.ad)}</b><button class="x" data-hx="${esc(g.id)}" aria-label="${esc(g.ad)} sil">×</button></div>
+   <div class="mu sm">${esc(g.alan)} · ${late?'bitti: ':''}${dTR(g.bitis)}${!late&&!done?' · '+left+' gün kaldı':''}${g.tur==='oto'?' · kayıtlardan: '+esc((hdSrcList().find(x=>x[0]===g.src)||[0,'?'])[1]):''}</div>
+   ${g.tur!=='evet'?`<div class="bar" style="grid-template-columns:minmax(0,1fr) auto;margin:6px 0 2px"><span class="tr"><span class="fl" style="width:${pct}%"></span>${p!=null&&!done&&!late?`<span class="mk" style="left:${Math.min(100,p/T*100)}%" title="plana göre olman gereken yer"></span>`:''}</span><span class="v" style="min-width:4.5em">${v}/${T}${unit?' '+esc(unit):''}</span></div>`:''}
+   <div class="row" style="justify-content:space-between;align-items:center;margin-top:4px">${st}<span class="row" style="flex:0 0 auto;gap:6px">${act}</span></div>
+   ${g.tur==='adim'?`<div style="margin-top:4px">${(g.adimlar||[]).map((a,i)=>`<label class="chk"><input type="checkbox" data-ha="${esc(g.id)}" data-i="${i}" ${a.ok?'checked':''}> <span style="${a.ok?'text-decoration:line-through;opacity:.6':''}">${esc(a.t)}</span></label>`).join('')}</div>`:''}</div>`}
+function hdMonth(){/* ayın ilk 7 günü: geçen ayın hedef özeti; kapatılınca LF().hdSeen */const t=today();if(+t.slice(8)>7)return null;const ym=t.slice(0,7);if(LF().hdSeen===ym)return null;const pe=addDays(ym+'-01',-1),ps=pe.slice(0,7)+'-01';
+  const G=HD().filter(g=>g.bas<=pe&&g.bitis>=ps);if(!G.length)return null;return{ym,pe,rows:G.map(g=>{const a=hdVal(g,addDays(ps,-1)),b=hdVal(g,pe),p=hdPace(g,pe);return{g,d:b-a,b,T:hdTot(g),beh:p!=null&&g.tur!=='evet'&&b<Math.floor(p)}})}}
+function hdBind(el){
+  el.querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>hdSave(HD().map(g=>g.id===b.dataset.hp?{...g,kayit:[...(g.kayit||[]),{d:today(),v:1}]}:g)));
+  el.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>hdSave(HD().map(g=>g.id===b.dataset.hm?{...g,kayit:(g.kayit||[]).slice(0,-1)}:g)));
+  el.querySelectorAll('[data-hy]').forEach(b=>b.onclick=()=>hdSave(HD().map(g=>g.id===b.dataset.hy?{...g,ok:1,okd:today()}:g)));
+  el.querySelectorAll('[data-ha]').forEach(b=>b.onchange=()=>hdSave(HD().map(g=>g.id===b.dataset.ha?{...g,adimlar:g.adimlar.map((a,i)=>i===+b.dataset.i?{...a,ok:b.checked?1:0,d:b.checked?today():undefined}:a)}:g)));
+  el.querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>{const g=HD().find(x=>x.id===b.dataset.hx);if(!g)return;modal(`<h3>"${esc(g.ad)}" silinsin mi?</h3><p class="mu sm">İlerleme kaydı da silinir.</p><div class="row"><button class="pri" id="m-y">Sil</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{close();await hdSave(HD().filter(x=>x.id!==g.id))}})});
+  const mo=el.querySelector('#hd-seen');if(mo)mo.onclick=async()=>{S.profile={...S.profile,life:{...LF(),hdSeen:today().slice(0,7)}};renderHayat();renderLife();await save('profile',S.profile)};
+}
 /* ---------- HAYAT: bakım ve son tarihler (LF().bakim), iş ve tek iş özeti ---------- */
 const BK=()=>LF().bakim||[];
 const addMon=(d,m)=>{const x=pd(d);const day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return ymd(x)};
@@ -484,8 +529,14 @@ function bkForm(pre){const[ad,t,ay]=pre||['','per',12];modal(`<h3>Bakım ya da s
   c.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{const p=BKPRE[+b.dataset.bp];q('#bk-ad').value=p[0];q('#bk-t').value=p[1];if(p[2])q('#bk-ay').value=p[2];sw()});
   q('#bk-s').onclick=async()=>{const a=q('#bk-ad').value.trim(),ty=q('#bk-t').value;if(!a){mErr(c,'Ad yaz.','#bk-ad');return}const x={id:'b'+Date.now(),ad:a,t:ty};if(ty==='per'){x.son=q('#bk-son').value;x.ay=Math.max(1,Math.min(120,Math.round(num(q('#bk-ay').value)||0)));if(!x.son){mErr(c,'Son yapıldığı tarihi seç.','#bk-son');return}if(!num(q('#bk-ay').value)){mErr(c,'Kaç ayda bir yapıldığını yaz.','#bk-ay');return}}else{x.bitis=q('#bk-bit').value;if(!x.bitis){mErr(c,'Bitiş tarihini seç.','#bk-bit');return}}close();await bkSave([...BK(),x]);toast('Eklendi.')}})}
 function renderHayat(){const el=$('#hy-out');if(!el)return;const t=today(),C=LF();let h='';
+  {const G=HD(),open=G.filter(g=>hdVal(g)<hdTot(g)&&g.bitis>=t),old=G.filter(g=>!open.includes(g));const M=hdMonth();
+   h+=`<h2 style="margin-top:14px">Hedefler</h2>`;
+   if(M)h+=`<div class="card" style="border-color:var(--sp)"><b>${new Date(M.pe).toLocaleDateString('tr-TR',{month:'long'})} değerlendirmesi</b>${M.rows.map(r=>`<p class="sm" style="margin:6px 0 0">${esc(r.g.ad)}: bu ay +${r.d}, toplam ${r.b}/${r.T}${r.beh?' · <b>planın gerisinde</b>':''}</p>`).join('')}<p class="mu sm" style="margin:6px 0 8px">Gerideysen hedefi küçültmek ya da tarihi ileri almak da bir karar; silip yeniden ekleyebilirsin.</p><button id="hd-seen">Gördüm</button></div>`;
+   h+=open.length?`<div class="card" style="padding-top:4px;padding-bottom:4px">${open.map(hdCard).join('')}</div>`:`<div class="card"><p class="sm" style="margin:0">Yıl için birkaç hedef: sağlık, iş, öğrenme, ilişkiler. Sayıyla, adımlarla ya da salon, koşu ve alışkanlık kayıtlarından kendiliğinden izlenir.</p></div>`;
+   h+=open.length<5?`<button class="pri" id="hd-add" style="margin-top:4px">Hedef ekle</button>`:`<p class="mu sm">5 açık hedef var; yenisi için birini bitir ya da sil.</p>`;
+   if(old.length)h+=`<details style="margin-top:8px"><summary>Biten ve süresi dolan (${old.length})</summary><div style="padding-bottom:8px">${old.map(hdCard).join('')}</div></details>`}
   const L=BK().map(x=>({...x,n:bkNext(x)})).sort((a,b)=>(a.n||'9').localeCompare(b.n||'9'));
-  h+=`<h2 style="margin-top:14px">Bakım ve son tarihler</h2>`;
+  h+=`<h2>Bakım ve son tarihler</h2>`;
   h+=L.length?`<div class="card">${L.map(x=>{const k=x.n?dBetween(t,x.n):null;const st=k==null?'':k<0?`<span class="tag ac">${-k} gün geçti</span>`:k<=30?`<span class="tag ac">${k} gün kaldı</span>`:`<span class="mu sm">${dTR(x.n)}</span>`;
     return`<div class="hist" style="align-items:center"><div style="flex:1 1 auto"><b>${esc(x.ad)}</b> ${st}<div class="mu sm">${x.t==='son'?'Bitiş '+dTR(x.bitis):'Son '+dTR(x.son)+' · her '+x.ay+' ayda · sıradaki '+dTR(x.n)}</div></div><div class="row" style="flex:0 0 auto;gap:4px"><button data-bd="${esc(x.id)}" style="min-height:38px" aria-label="${esc(x.ad)}: ${x.t==='son'?'yenilendi':'yapıldı'}">${x.t==='son'?'Yenilendi':'Yapıldı'}</button><button class="x" data-bx="${esc(x.id)}" aria-label="${esc(x.ad)} sil">×</button></div></div>`}).join('')}</div>`
     :`<div class="card"><p class="sm" style="margin:0">Araç muayenesi, sigorta, kombi bakımı, diş kontrolü, pasaport gibi ara sıra gelen işler. Bir kez tarih ve aralık gir; 30 gün kala burada, 7 gün kala Bugün'de çıkar.</p></div>`;
@@ -497,7 +548,7 @@ function renderHayat(){const el=$('#hy-out');if(!el)return;const t=today(),C=LF(
     h+=`</div>`}
   {const K=C.kordaj||{};if(me().tenis&&K.d)h+=`<h2>Tenis ekipmanı</h2><div class="card sm">Kordaj ${dTR(K.d)} tarihinde takıldı${K.n?' ('+esc(K.n)+')':''}; ${dBetween(K.d,t)} gün oldu.</div>`}
   h+=`<p style="margin-top:16px"><a class="btn-like" href="#ayarlar">Takip seçenekleri: Ayarlar ›</a></p>`;
-  el.innerHTML=h;$('#bk-add').onclick=()=>bkForm();
+  el.innerHTML=h;$('#bk-add').onclick=()=>bkForm();const ha=$('#hd-add');if(ha)ha.onclick=hdForm;hdBind(el);
   el.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{const x=BK().find(y=>y.id===b.dataset.bx);if(!x)return;modal(`<h3>${esc(x.ad)} silinsin mi?</h3><div class="row"><button class="pri" id="m-y">Sil</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{close();await bkSave(BK().filter(y=>y.id!==x.id))}})});
   el.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{const x=BK().find(y=>y.id===b.dataset.bd);if(!x)return;
     if(x.t!=='son'){modal(`<h3>${esc(x.ad)} yapıldı</h3><label class="f">Ne zaman<input type="date" id="bk-nd" value="${t}" max="${t}"></label><div class="row" style="margin-top:10px"><button class="pri" id="m-y">Kaydet</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{const v=c.querySelector('#bk-nd').value||t;close();toast(`${x.ad}: sıradaki ${dTR(addMon(v,+x.ay||12))}`);await bkSave(BK().map(y=>y.id===x.id?{...y,son:v}:y))}});return}
@@ -512,6 +563,7 @@ function renderLife(){const el=$('#t-life');if(!el)return;const C=LF(),d=today()
     <p class="mu sm" style="margin:0 0 8px">${M.p>=g?'Hedef tamam.':per==='gun'?`Kalan ${g-M.p} ${unit}.`:`Kalan ${g-M.p} ${unit}, ${left} gün; günde yaklaşık ${Math.ceil((g-M.p)/left)} ${unit}.`}</p>
     <div class="tools">${pts?pts.map(x=>`<button data-wp="${x}">+1 (${x} puan)</button>`).join(''):'<button class="pri" data-wp="1">+1</button>'}${w.length?'<button id="lf-un">Geri al</button>':''}</div></div>`}
   {const K=C.kordaj||{};const ag=K.d?Math.floor((pd(d)-pd(K.d))/864e5):0;if(me().tenis&&K.d&&ag>90&&!(K.sn&&K.sn>d))out+=`<div class="warn">Kordaj ${ag} gündür takılı${K.n?' ('+esc(K.n)+')':''}; değiştirme zamanı. <span class="ev">90 gün uygulamanın eşiği</span><div class="tools"><button id="kd-new">Yeni kordaj taktım</button><button id="kd-later">14 gün sonra hatırlat</button></div></div>`}
+  if(hdMonth())out+=`<div class="okm">Geçen ayın hedef değerlendirmesi hazır. <a href="#hayat">Hayat ›</a></div>`;
   {const D=bkDue(7);if(D.length)out+=`<div class="warn"><b>${esc(D[0].ad)}</b>: ${dBetween(d,D[0].n)<0?(-dBetween(d,D[0].n))+' gün geçti':dBetween(d,D[0].n)===0?'bugün':dBetween(d,D[0].n)+' gün kaldı'}${D.length>1?` · ${D.length-1} iş daha`:''} <a href="#hayat">Hayat ›</a></div>`}
   el.innerHTML=out;
   const kn2=$('#kd-new');if(kn2)kn2.onclick=async()=>{S.profile={...S.profile,life:{...LF(),kordaj:{...(LF().kordaj||{}),d,sn:undefined}}};renderLife();await save('profile',S.profile)};
@@ -1521,7 +1573,7 @@ function renderSettings(){document.body.classList.toggle('noten',!!(S.profile&&S
 function renderAll(){renderSettings();checkSetup();renderToday();renderLife();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();if(!$('#v-takvim').classList.contains('hidden'))renderHabits();if(!$('#v-hayat').classList.contains('hidden'))renderHayat();if(!$('#v-ayarlar').classList.contains('hidden'))renderHabitEdit();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
-window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab,retMode,pausedOn,due,habits,bkNext,addMon};
+window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab,retMode,pausedOn,due,habits,bkNext,addMon,hdVal,hdPace,hdMonth};
 loadDraft();route();renderAll();initStore().then(()=>{setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000);setTimeout(()=>hcSync(false),2500)});
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem();hcSync(false)})}catch(e){}
 }
