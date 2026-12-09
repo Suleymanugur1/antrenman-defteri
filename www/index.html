@@ -1115,7 +1115,7 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
   const W=Array.from({length:7},()=>({items:[]}));const warn=[],ok=[];
   let sal=[...salon].sort();if(goal==='kosu'&&sal.length>2){warn.push('10K/yarı maraton önceliğinde kuvvet 2 seansla tutulur (Tablo 34.1); ilk iki salon günü kullanıldı.');sal=sal.slice(0,2)}
   const tset=new Set(tenis);const n=sal.length;
-  const byGap=[...sal].sort((a,b)=>fwdGap(b,tset)-fwdGap(a,tset));
+  const gapSc=d=>tset.has(d)?-1:fwdGap(d,tset);const byGap=[...sal].sort((a,b)=>gapSc(b)-gapSc(a)); // ağır bacak tenis olmayan ve sonraki tenise en uzak güne
   let plan={};
   if(n===1)plan[sal[0]]='FA';
   else if(n===2){plan[byGap[0]]='FA';plan[byGap[1]]='FC'}
@@ -1132,7 +1132,8 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
       PROT.forEach(([g,n])=>{if(!has(n))it.ex.push({grp:g,name:n,prot:1,dose:'Tenis koruma: 2 × 12–15, kontrollü, ağrısız; süperset yapılabilir',sets:2,range:'12–15',rest:60})})}));
     ok.push('Salon günlerinin sonuna tenis koruma bloğu eklendi: omuz dış rotasyonu ve full can, bilek ekstansörleri, kasık (Copenhagen), baldır. Yaklaşık 10 dakika. Teknik kartları uzman uzlaşısına dayanır; tenisçide sakatlığı önlediği kitapta gösterilmemiştir. <span class="ev">M-D</span>');
   }
-  tenis.forEach(d=>W[d].items.push({kind:'tenis',label:'Tenis',note:'Beceri sporu: ağır bacak gününden en az 24 sa, mümkünse 48 sa uzakta.'}));
+  tenis.forEach(d=>W[d].items.push({kind:'tenis',label:'Tenis',note:W[d].items.some(i=>i.kind==='salon')?'Aynı gün salon da var: hangisi öncelikliyse onu önce yap, araya en az 3 saat, mümkünse 6 saat koy. Salon hafif günse sorun yok.':'Beceri sporu: ağır bacak gününden en az 24 sa, mümkünse 48 sa uzakta.'}));
+  if(sal.some(d=>tset.has(d)))ok.push('Aynı gün tenis ve salon olabilir: ağır bacak tenis olmayan güne konur; aynı gün ikisi varsa araya en az 3 saat, mümkünse 6 saat. <span class="ev">M-C</span>');
   // koşular
   const hardN=Math.max(...G.map(g=>g==='kondisyon'?(runs>=4?2:runs>=2?1:0):g==='yag'?(runs>=2?1:0):runs>=3?1:0));const free=[0,1,2,3,4,5,6].filter(d=>!W[d].items.length);
   const light=sal.filter(d=>!W[d].items.some(i=>i.heavy));const cand=[...free,...light,...tenis.filter(d=>!sal.includes(d))];

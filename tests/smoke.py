@@ -318,6 +318,9 @@ async def run(width):
         assert 'tarihine kaydedilecek' in await pg.inner_text('#t-active')
         await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
         if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
+        # aynı gün tenis + salon: ağır bacak tenis günü değil, iki iş de planda
+        tg = await pg.evaluate("""()=>{const a=window.__ad;const P=a.makeProgram('kas',[0,2,4],[0,2,5],0,'a',[],{});const hv=P.week.map((d,i)=>d.items.some(x=>x.heavy)?i:-1).filter(i=>i>=0);return [hv,P.week[0].items.map(x=>x.kind),P.warn.filter(w=>w.includes('24 saat')).length]}""")
+        print('tenis+salon:', tg); assert all(d not in (0, 2, 5) for d in tg[0]) and 'salon' in tg[1] and 'tenis' in tg[1], tg
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')
