@@ -2,6 +2,8 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Düzeltme: boş kalmış bir seans kaydı bugünkü planı engellemiyor; "Salon modu" boş seansı planla doldurur
+- 2026-12-09 — Programdaki başka bir günün seansını seçip bugün yapabilirsin ("Başka…" → "Başka günün seansı" ya da "Kayıt ekle → Salon seansı")
 - 2026-12-09 — Ayarlar → Görünüm: kanıt düzeyi kodlarını (M-A, UG…) gizleyebilirsin; yedek artık kopyaladığın metinden de yüklenir
 - 2026-12-09 — Seansta "Salon modu" en üstte; boş kalan hareket varsa kaydetmeden önce sorulur; kırmızı bayrak işaretliyken plan kartı "bugün antrenman yapma" der; tenis oynamayana tenis sayacı gösterilmez
 - 2026-12-09 — Programdaki haftalık set tablosu tenis koruma ve rehab hareketlerini artık saymaz; omuz yükü olduğundan büyük görünmüyordu

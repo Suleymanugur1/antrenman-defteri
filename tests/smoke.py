@@ -132,6 +132,7 @@ async def run(width):
         assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'
         await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=S.program.week.map(w=>w.items.find(i=>i.ex)).find(Boolean);S.program.week.forEach(w=>{if(!w.items.some(i=>i.ex))w.items.push(d)});const e=d.ex[0];S.sessions.s_hist={type:'salon',date:'2026-01-05',t:'10:00',ex:[{name:e.name,grp:e.grp,sets:[{kg:'40',r:'8',rir:''},{kg:'40',r:'8',rir:''}]}]}})()")
         await pg.click('#b-add'); await pg.click('#b-start'); await pg.wait_for_timeout(200)
+        if await pg.locator('#modal:not(.hidden) [data-ps]').count(): await pg.click('#modal-c [data-ps="0"]'); await pg.wait_for_timeout(200)
         rows = await pg.evaluate("window.__ad.draft().ex.filter(e=>e.sets.length===0).length")
         assert rows == 0, 'önceki kaydı olan harekette set satırı yok'
         await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
@@ -325,6 +326,27 @@ async def run(width):
         # aynı gün tenis + salon: ağır bacak tenis günü değil, iki iş de planda
         tg = await pg.evaluate("""()=>{const a=window.__ad;const P=a.makeProgram('kas',[0,2,4],[0,2,5],0,'a',[],{});const hv=P.week.map((d,i)=>d.items.some(x=>x.heavy)?i:-1).filter(i=>i>=0);return [hv,P.week[0].items.map(x=>x.kind),P.warn.filter(w=>w.includes('24 saat')).length]}""")
         print('tenis+salon:', tg); assert all(d not in (0, 2, 5) for d in tg[0]) and 'salon' in tg[1] and 'tenis' in tg[1], tg
+        # başka günün seansını seç: hareketler programdaki gibi gelir
+        await go('bugun')
+        if await pg.evaluate("!!window.__ad.draft()"):
+            await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
+            if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
+        await pg.evaluate("window.__ad.pickSession()"); await pg.wait_for_timeout(100)
+        lbl = await pg.inner_text('#modal-c [data-ps="0"] b'); await pg.click('#modal-c [data-ps="0"]'); await pg.wait_for_timeout(200)
+        dr = await pg.evaluate("[window.__ad.draft().title, window.__ad.draft().ex.length]")
+        assert dr[0] == lbl and dr[1] >= 4, (lbl, dr)
+        await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
+        if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
+        # boş açık seans planı engellemez: Salon modu bugünkü planla açılır
+        has_plan = await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=S.program.week[(new Date().getDay()+6)%7];return d.items.some(i=>i.ex)})()")
+        if has_plan:
+            await pg.evaluate("localStorage.setItem('ad-draft',JSON.stringify({type:'salon',date:window.__ad.ymd(new Date()),title:'Salon',ex:[]}))"); await pg.goto(BASE + 'index.html#bugun'); await pg.reload(); await pg.wait_for_timeout(600)
+            assert not await pg.locator('#t-plan [data-q="cont"]').count(), 'boş taslak Açık seansa devam et gösteriyor'
+            await pg.click('#t-active #d-gym'); await pg.wait_for_timeout(200)
+            assert await pg.evaluate("window.__ad.draft().ex.length") >= 4, 'salon modu boş taslağı plandan doldurmadı'
+            await pg.click('#g-x'); await pg.wait_for_timeout(150)
+            await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
+            if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')
