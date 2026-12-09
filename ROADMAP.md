@@ -20,7 +20,7 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 1. ~~Önerilerin doğruluğunu kitaptan test et~~ (yapıldı 2026-12-09: 29 FARKLI madde düzeltildi; tests/oneriler.json + tests/oneriler.py, smoke sonunda çalışır). Kalan: kitapta olmayıp etiketsiz duran ~20 metin/sayı (güç/kemik/denge/tenis/kondisyon yardımcı dozları, yüzme notları, BMI ≥30 eşiği, uyum %60) "uygulamanın seçimi" diye etiketlenmeli; sıçrama testinde ortalama girişi.
 2. Hayat takibi kalanları: ~~dirsek/ağrı takibi, kordaj hatırlatması, sebze-meyve alışkanlığı~~ (yapıldı 2026-12-09; ağrı seans sonu kartında, Profil'den açılır). Kalan: piyano/kitap günlüğü (eleştirmen: en sona; kitap adı otomatik dolsun, yalnız sayfa/dakika sorulsun).
 3. Freeletics maddeleri: ~~seans sonu Kolay/Tam/Zor~~ (yapıldı: RIR girilmemişse Kolay +1 basamak, Zor artışı durdurur; tek dokunuş kayıt, ağrılı seans, aralık altı ve tek set hariç), ~~"ekipman yok" modu ("Evdeyim"; 30 dk için mevcut "Kısa seans"), blok sonu ek hedef sorusu~~ (yapıldı 2026-12-09).
-4. ~~Seans sonu özet kartı~~ (yapıldı; tonaj gösterilmez, set sayısı), kas toparlanma haritası, hareket notu.
+4. ~~Seans sonu özet kartı, kas toparlanma haritası (Atlas, 72 sa), hareket notu (profile.exNotes)~~ (yapıldı 2026-12-09).
 5. Rehabilitasyon ve koruma modülü (aşağıdaki bölüm).
 6. İlk açılış tanıtımı, turnuva modu, kayak hazırlığı, uyku-performans, büyük yazı/tema, uzun basma kısayolları, widget.
 7. Denetim kalanları (seans düzenleme, program sayfası katlanır günler, hareket çeşidi seçimi, kelime birliği).

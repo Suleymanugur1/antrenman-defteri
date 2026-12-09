@@ -2,6 +2,9 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Hareket notu: seansta "Not" ile yaz (ör. koltuk yüksekliği 4); her seansta ve salon modunda o hareketin altında görünür
+- 2026-12-09 — Atlas'ta kas toparlanması: son 72 saatte çalışan kaslar renkli, dinlenmiş büyük gruplar yazılı
+- 2026-12-09 — Ağrı yalnız ilgili bölgenin hareketlerinde yük artışını durdurur (dirsek ağrısı squat'ı etkilemez)
 - 2026-12-09 — "Evdeyim": salona gidemediğin gün planı ekipmansız hareketlere çevirir (push-up, split squat, nordic, köprü, plank…)
 - 2026-12-09 — Blok bitince ek hedefini tek dokunuşla ana hedef yapabilirsin; eski ana hedef koruma dozunda sürer
 - 2026-12-09 — Ağrı kuralı aşılan seanstan sonra yük artırılmaz; seans sonu ağrı sabah kontrolünde ayrı satır olarak görünür

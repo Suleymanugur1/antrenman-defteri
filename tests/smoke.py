@@ -109,6 +109,8 @@ async def run(width):
         await inp.nth(0).fill('40')
         await inp.nth(1).fill('8')
         await inp.nth(2).fill('2')
+        await pg.locator('#t-active [data-note]').last.click(); await pg.fill('#nt-v', 'koltuk 4'); await pg.click('#nt-s'); await pg.wait_for_timeout(150)
+        assert 'koltuk 4' in await pg.inner_text('#t-active'), 'hareket notu görünmüyor'
         await pg.click('#d-gym'); await pg.wait_for_selector('#g-ok')
         if OUT: await pg.screenshot(path=os.path.join(OUT, f'{width}-03c-salon.png'))
         await pg.click('#g-kp'); await pg.click('#g-rp'); await pg.click('[data-rir="1"]'); await pg.click('#g-ok'); await pg.wait_for_timeout(100)
@@ -202,6 +204,7 @@ async def run(width):
         assert g[0] == 'guc' and 'kas' in g[1], g
         await go('atlas')
         assert await pg.locator('#a-out .exa').count() >= 3, 'atlas boş'
+        assert 'Son 72 saat' in await pg.inner_text('#a-rec'), 'toparlanma kartı yok'
         await shot('06-atlas')
 
         # yatay taşma denetimi
