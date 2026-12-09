@@ -706,7 +706,7 @@ function renderToday(){
   const d=new Date();$('#t-date').textContent=DL[wd(d)]+', '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
   const p=todayPlan();const PZ=pauseNow();
   if(S.profile.me&&S.profile.me.mod==='t'){const hs=habits().filter(h=>due(h,today()));const dn=hs.filter(h=>doneSlots(h,today()).length>=h.slots.length).length;$('#t-plan').innerHTML=`<div class="card"><b>Bugünün alışkanlıkları: ${dn}/${hs.length}</b><p class="mu sm" style="margin:4px 0 8px">${hs.filter(h=>doneSlots(h,today()).length<h.slots.length).map(h=>esc(h.name)).join(', ')||'Hepsi tamam.'}</p><a class="btn-like" href="#takvim" style="background:var(--acf);color:#fff;border-color:var(--acf)">Takvim'de işaretle</a></div>`}
-  else if(PZ){const n=dBetween(PZ.a,today())+1;$('#t-plan').innerHTML=`<div class="card" style="border-color:var(--sp)"><b>Ara · ${n}. gün${PZ.k==='hasta'?' (hastalık)':''}</b><p class="sm" style="margin:4px 0 8px">Spor alışkanlıkları bu sürede beklenmez, serilerin bozulmaz. ${PZ.k==='hasta'?SICK:'2–3 haftaya kadar aralar kuvveti belirgin azaltmaz. <span class="ev">M-B (B6)</span>'}</p><button class="pri" id="pz-end">Döndüm</button></div>`;$('#pz-end').onclick=pauseEnd}
+  else if(PZ){const n=dBetween(PZ.a,today())+1;$('#t-plan').innerHTML=`<div class="card" style="border-color:var(--sp)"><b>Ara · ${n}. gün${PZ.k==='hasta'?' (hastalık)':''}</b><p class="sm" style="margin:4px 0 8px">Spor alışkanlıkları bu sürede beklenmez, spor serilerin bozulmaz. ${PZ.k==='hasta'?SICK:'2–3 haftaya kadar aralar kuvveti belirgin azaltmaz. <span class="ev">M-B (B6)</span>'}</p><button class="pri" id="pz-end">Döndüm</button></div>`;$('#pz-end').onclick=pauseEnd}
   else if(!S.program){$('#t-plan').innerHTML=`<div class="card"><b>Henüz program yok.</b><p class="mu sm" style="margin:4px 0 8px">Hedefini ve günlerini seç; bugünün seansı burada görünür. Yalnız alışkanlık takibi için Takvim'i kullanabilirsin.</p><button class="pri" id="t-mk">Program kur</button></div>`;$('#t-mk').onclick=()=>{location.hash='#program';setTimeout(()=>{const f=$('#p-form');if(f){f.open=true;f.scrollIntoView({block:'start'})}},50)};}
   else{
     const items=p.items||[];
@@ -726,7 +726,7 @@ function menuBtns(c,map){Object.entries(map).forEach(([id,f])=>{const b=c.queryS
 function addMenu(){const sd=doneToday('salon');const tdS=sd&&!draft?sessionsSorted().find(x=>x.type==='salon'&&x.date===today()):null;modal(`<h3>Kayıt ekle</h3><div style="display:grid;gap:8px;margin-top:8px">${tdS?'<button class="pri" id="b-edit">Bugünkü salon seansına ekle</button>':''}<button class="${tdS?'':'pri'}" id="b-start">${draft?'Açık seansa dön':sd?'Ayrı bir salon seansı':'Salon seansı'}</button>${me().tenis?'<button id="b-tenis">Tenis</button>':''}<button id="b-kosu">Koşu</button><button id="b-akt">Diğer aktivite<br><span class="mu sm">yüzme, pilates, bisiklet, yürüyüş…</span></button><button id="b-x" class="ghost">Vazgeç</button></div>`,c=>{c.querySelector('#b-akt').style.cssText='height:auto;padding:8px 14px';
   menuBtns(c,{'b-edit':()=>{if(tdS)editSession(tdS.id)},'b-start':()=>{close();if(draft){$('#t-active').scrollIntoView({behavior:'smooth'});return}const p=todayPlan();if(p&&(p.items||[]).some(i=>i.ex)&&!doneToday('salon'))startDraft();else pickSession()},'b-tenis':()=>quick('tenis'),'b-kosu':()=>quick('kosu'),'b-akt':()=>quickAkt(),'b-x':close})})}
 function moreMenu(){modal(`<h3>Bugünkü seans için</h3><div style="display:grid;gap:8px;margin-top:8px"><button id="mm-s" style="height:auto;padding:8px 14px;text-align:left"><b>Kısa seans</b><br><span class="mu sm">Zaman yok: ana hareketlerde 2 set</span></button><button id="mm-h" style="height:auto;padding:8px 14px;text-align:left"><b>Evdeyim</b><br><span class="mu sm">Ekipmansız hareketlere çevir</span></button><button id="mm-t" style="height:auto;padding:8px 14px;text-align:left"><b>Otel / küçük salon</b><br><span class="mu sm">Yalnız dambıl ve sehpa: makine ve kablo hareketleri dambılla</span></button><button id="mm-g" style="height:auto;padding:8px 14px;text-align:left"><b>Salon modu</b><br><span class="mu sm">Tam ekran, tek set, büyük düğmeler</span></button><button id="mm-p" style="height:auto;padding:8px 14px;text-align:left"><b>Başka günün seansı</b><br><span class="mu sm">Programdaki başka bir seansı bugün yap</span></button><button id="mm-x" class="ghost">Vazgeç</button></div>`,c=>menuBtns(c,{'mm-p':()=>{close();pickSession()},'mm-s':()=>{close();shortSession()},'mm-h':()=>{close();homeSession()},'mm-t':()=>{close();travelSession()},'mm-g':()=>{close();if(!draft)startDraft();if(draft)gymOpen()},'mm-x':close}))}
-function pauseStart(){if(pauseNow()){toast('Ara zaten açık.');return}modal(`<h3>Ara veriyorum</h3><p class="mu sm">Program durur; bu sürede salon, koşu ve tenis beklenmez, serilerin bozulmaz. Döndüğünde "Döndüm"e dokun. Uzun aradan sonra ilk seanslar kendiliğinden hafif önerilir.</p><div class="row"><button class="pri" id="pz-h">Hastayım</button><button id="pz-a">Tatil / başka sebep</button></div><div class="row" style="margin-top:8px"><button id="pz-x">Vazgeç</button></div>`,c=>{c.querySelector('#pz-x').onclick=close;
+function pauseStart(){if(pauseNow()){toast('Ara zaten açık.');return}modal(`<h3>Ara veriyorum</h3><p class="mu sm">Program durur; bu sürede salon, koşu ve tenis beklenmez, spor serilerin bozulmaz. Diğer alışkanlıkların (su, diş…) her zamanki gibi sayılır. Döndüğünde "Döndüm"e dokun. Uzun aradan sonra ilk seanslar kendiliğinden hafif önerilir.</p><div class="row"><button class="pri" id="pz-h">Hastayım</button><button id="pz-a">Tatil / başka sebep</button></div><div class="row" style="margin-top:8px"><button id="pz-x">Vazgeç</button></div>`,c=>{c.querySelector('#pz-x').onclick=close;
   const go=k=>async()=>{S.profile={...S.profile,pauses:[...PAUSES(),{a:today(),b:null,k}]};close();renderAll();if(k==='hasta')modal(`<h3>Geçmiş olsun</h3><p class="sm">${SICK}</p><div class="row"><button class="pri" id="m-ok">Tamam</button></div>`,c2=>{c2.querySelector('#m-ok').onclick=close});await save('profile',S.profile)};
   c.querySelector('#pz-h').onclick=go('hasta');c.querySelector('#pz-a').onclick=go('ara')})}
 async function pauseEnd(){const P=PAUSES().map(p=>!p.b?{...p,b:today()}:p);S.profile={...S.profile,pauses:P};renderAll();const RM=retMode();toast(RM?`Hoş geldin. ${RM.gap} gün ara: ${RM.len===14?'2 hafta':'1 hafta'} yük artmaz, 1 set az.`:'Hoş geldin; program kaldığı yerden sürüyor.');await save('profile',S.profile)}
@@ -772,7 +772,7 @@ function renderWeekReview(){
   $('#wr-ok').onclick=async()=>{S.profile={...S.profile,wrSeen:[...(S.profile.wrSeen||[]).slice(-20),ws]};renderWeekReview();await save('profile',S.profile)};
 }
 /* ---------- blok ve test haftası ---------- */
-function blockWeek(){const P=S.program;if(!P)return null;const st=pd(P.blockStart||P.made);const k=Math.floor((pd(today())-st)/6048e5)+1;return{k,L:P.blockLen||6}}
+function blockWeek(){const P=S.program;if(!P)return null;const b0=pd(P.blockStart||P.made);const st=weekStart(b0);if(wd(b0)>=5)st.setDate(st.getDate()+7);if(pd(today())<st)return{k:1,L:P.blockLen||6};const k=Math.floor((pd(today())-st)/6048e5)+1;return{k,L:P.blockLen||6}}
 function renderBlock(){
   const b=blockWeek(),el=$('#t-block');if(!b){el.innerHTML='';return}
   if(b.k>b.L){el.innerHTML=`<div class="card"><b>Blok ${S.program.blockNo||1} bitti.</b><p class="sm" style="margin:4px 0 8px">Kapı sorularını yeniden sor: yeni bir belirti ya da tanı var mı, öncelik değişti mi, takvim değişti mi? Değişmediyse aynı programla yeni blok aç; ilerleme 3–4 hafta durduysa önce tek değişkeni değiştir (Program sekmesi). <span class="ev">UG</span></p><div class="row"><button class="pri" id="bl-new">Aynı programla yeni blok</button><a href="#program" style="align-self:center;flex:0 0 auto">Programı değiştir</a></div>${(S.program.extra||[]).length?`<p class="sm" style="margin:12px 0 4px">Ek hedefini bu blokta ana hedef yapmak ister misin? Her blokta tek öncelik; eski ana hedef koruma dozuna iner. <span class="ev">M-B (B14)</span></p><div class="tools">${S.program.extra.map(g=>`<button data-swap="${esc(g)}">${esc(GOALT[g]||g)} ana hedef olsun</button>`).join('')}</div>`:''}</div>`;
@@ -886,6 +886,7 @@ function hint(ex){
   else if(g.why==='kolay')h+=`<br><span class="tag ac">Geçen sefer Kolay → +${fmt(g.inc)} kg</span> <span class="ev">uygulamanın kuralı</span>`;
   else if(g.why==='agri')h+=`<br><span class="tag">Geçen seans ağrı kuralı aşıldı → aynı yük</span> <span class="ev">M-A (Ağaç B)</span>`;
   else if(g.why==='ara')h+=`<br><span class="tag">Aradan dönüş → aynı yük, 1 set az, 2–3 RIR</span> <span class="ev">M-D (B12)</span>`;
+  else if(g.rep)h+=`<br><span class="tag">Aynı yük, 1 tekrar fazla dene</span> <span class="ev">çift ilerleme, M-B</span>`;
   else if(g.why==='zor')h+=`<br><span class="tag">Geçen sefer Zor → aynı yük</span> <span class="ev">uygulamanın kuralı</span>`;
   return h;
 }
@@ -922,7 +923,8 @@ function pickSession(){const L=progSessions();if(!L.length){startDraft();return}
     c.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{close();const it=L[+b.dataset.ps];startDraft(withRehab({items:[it]}).items[0])})})}
 function startDraft(gx){if(draft){confirmReplaceDraft(()=>startDraft(gx));return}if(gx&&gx.type)gx=null;
   const p=todayPlan();const g=gx||(p&&(p.items||[]).find(i=>i.ex))||(rhEx().length?{label:'Rehab · '+RH().b,ex:rhEx()}:null);
-  draft={type:'salon',date:today(),title:g?g.label:'Salon',ex:(g?g.ex:[]).map(x=>({name:x.name,grp:x.grp,range:x.range,rest:x.rest||120,sets:Array.from({length:x.sets||3},()=>({kg:'',r:'',rir:''}))}))};
+  const bwk=blockWeek(),light=bwk&&bwk.k===bwk.L;
+  draft={type:'salon',date:today(),title:g?g.label+(light?' · hafif hafta':''):'Salon',ex:(g?g.ex:[]).map(x=>({name:x.name,grp:x.grp,range:x.range,rest:x.rest||120,sets:Array.from({length:light&&!x.prot?Math.max(1,Math.round((x.sets||3)/2)):(x.sets||3)},()=>({kg:'',r:'',rir:''}))}))};
   try{draft.ex.forEach(e=>sugToPh(e,suggestSets(e)))}catch(e){}
   saveDraft();
   renderDraft();$('#t-active').scrollIntoView({behavior:'smooth'});
@@ -934,7 +936,7 @@ function suggestSets(x){const L=lastFor(x.name);if(!L)return null;const XS=typeo
   // seans sonu hissi (uygulamanın kuralı; kitap: setler 1–3 RIR'de biter): RIR girilmediyse Kolay bir basamak artırır, Zor artışı durdurur
   const why=L.pain?'agri':reached?(L.feel==='z'&&noRir?'zor':'top'):(L.feel==='k'&&noRir&&!L.oneTap&&!L.pain&&inRange&&L.e.sets.length>1&&num(L.e.sets[0].kg)?'kolay':'');const all=why==='top'||why==='kolay';const top=Math.max(0,...L.e.sets.map(s=>num(s.kg)||0));const inc=LOWER.includes(x.grp)&&top>=60?5:2.5; // Ek F: alt vücut 2,5–5, üst 1–2,5 kg
   const n=Math.max(1,XS||L.e.sets.length);const src=Array.from({length:n},(_,i)=>L.e.sets[i]||L.e.sets[L.e.sets.length-1]);
-  return{up:!!all,why,inc,sets:src.map(s=>all?(num(s.kg)?{kg:String(num(s.kg)+inc),r:String(why==='kolay'?s.r:(lo||s.r)),rir:s.rir}:{kg:s.kg,r:String((num(s.r)||0)+1),rir:s.rir}):{kg:s.kg,r:s.r,rir:s.rir})}}
+  return{up:!!all,why,inc,sets:src.map(s=>all?(num(s.kg)?{kg:String(num(s.kg)+inc),r:String(why==='kolay'?s.r:(lo||s.r)),rir:s.rir}:{kg:s.kg,r:String((num(s.r)||0)+1),rir:s.rir}):{kg:s.kg,r:!why&&hi&&num(s.r)&&num(s.r)<hi&&!L.pain?String(num(s.r)+1):s.r,rir:s.rir}),rep:!why&&hi&&L.e.sets.some(z=>num(z.r)&&num(z.r)<hi)}}
 function sugText(x){const g=suggestSets(x);if(!g)return'';const s=g.sets[0];return` · ${g.up?'↑ ':''}${fmt(num(s.kg))} kg × ${s.r||'–'}`}
 async function sameAsLast(){
   const p=todayPlan();const g=p&&(p.items||[]).find(i=>i.ex);if(!g)return;
@@ -996,6 +998,7 @@ $('#t-active').addEventListener('click',async e=>{
   else if(t.id==='d-plate')plateCalc();
   else if(t.id==='d-cancel'){const n=draft.ex.reduce((a,e)=>a+e.sets.filter(s=>num(s.r)).length,0);const go=()=>{draft=null;renderDraft();renderToday()};if(!n)go();else modal(`<h3>Seans silinsin mi?</h3><p class="mu sm">Girdiğin ${n} set kaydedilmeden silinecek.</p><div class="row"><button id="m-y">Sil</button><button class="pri" id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=()=>{close();go()}})}
   else if(t.id==='d-save'){if(!draft.ex.some(x=>x.sets.some(s=>num(s.r)))){toast('Kaydedilecek set yok: en az bir sete tekrar sayısını yaz.');return}
+    {const bad=draft.ex.find(x=>x.sets.some(s=>(num(s.kg)!=null&&(num(s.kg)<0||num(s.kg)>500))||(num(s.r)!=null&&(num(s.r)<0||num(s.r)>100))));if(bad){toast(`${bad.name}: kilo 0–500, tekrar 0–100 arasında olmalı.`);return}}
     {const emp=draft.ex.filter(x=>!x.sets.some(s=>num(s.r)));if(emp.length&&!t.dataset.ok){modal(`<h3>${emp.length} hareket boş</h3><p class="mu sm">${emp.map(x=>esc(x.name)).join(', ')} için set girilmedi; bunlar kaydedilmez. Öneri değerlerini yazmak için "Öneriyi yaz"ı kullanabilirsin.</p><div class="row"><button class="pri" id="m-y">Yine de kaydet</button><button id="m-n">Geri dön</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=()=>{close();t.dataset.ok=1;t.click();delete t.dataset.ok}});return}}
     draft.ex.forEach(x=>{x.sets=x.sets.filter(s=>num(s.r)).map(s=>({kg:s.kg,r:s.r,rir:s.rir}));delete x.swapFrom});draft.ex=draft.ex.filter(x=>x.sets.length);
     const pr=findPRs(draft);if(pr.length)draft.pr=pr.map(x=>x.name);
@@ -1039,7 +1042,7 @@ function gymNext(){const e=draft.ex[gi];if(gj<e.sets.length-1)gj++;else{gi++;gj=
 function quick(type,dd){
   const ten=type==='tenis';
   modal(`<h3>${ten?'Tenis':'Koşu'} kaydı</h3><div class="grid2" style="margin-top:10px">
-   <label class="f">Tarih<input type="date" id="q-d" value="${dd||today()}"></label><label class="f">Süre (dk)<input inputmode="numeric" id="q-dk"></label>
+   <label class="f">Tarih<input type="date" id="q-d" value="${dd||today()}" max="${today()}"></label><label class="f">Süre (dk)<input inputmode="numeric" id="q-dk"></label>
    ${ten?`<label class="f">Tür<select id="q-k"><option>Ders</option><option>Maç</option><option>Antrenman</option></select></label>
    <div id="q-m" class="hidden" style="grid-column:1/-1"><div class="grid2"><label class="f">Rakip<input id="q-rk"></label><label class="f">Skor (ör. 6-4 3-6 10-7)<input id="q-sk"></label>
    <label class="f">Sonuç<select id="q-so"><option value="">Seç</option><option value="G">Kazandım</option><option value="M">Kaybettim</option></select></label><label class="f">Tekler / çiftler<select id="q-tc"><option>Tekler</option><option>Çiftler</option></select></label>
@@ -1050,7 +1053,7 @@ function quick(type,dd){
     c.querySelector('#q-c').onclick=dd?()=>dayModal(dd):close;
     const qk=c.querySelector('#q-k'),qm=c.querySelector('#q-m');if(qm)qk.onchange=()=>qm.classList.toggle('hidden',qk.value!=='Maç');
     c.querySelector('#q-s').onclick=async()=>{const v=k=>c.querySelector(k)?.value||'';
-      if(!num(v('#q-dk'))){mErr(c,'Süreyi yaz (dakika).','#q-dk');return}
+      if(!(num(v('#q-dk'))>0)||num(v('#q-dk'))>600){mErr(c,'Süreyi 1–600 dakika arasında yaz.','#q-dk');return}if(v('#q-d')>today()){mErr(c,'Gelecek tarihe kayıt eklenemez.','#q-d');return}
       const s={type,date:v('#q-d')||today(),t:new Date().toTimeString().slice(0,5),title:(ten?'Tenis · ':'Koşu · ')+v('#q-k'),kind:v('#q-k'),dk:num(v('#q-dk')),hiz:num(v('#q-h')),egim:num(v('#q-e')),nabiz:num(v('#q-n')),rpe:num(v('#q-r')),dkFromUser:num(v('#q-dk'))?1:undefined};
       if(ten&&s.kind==='Maç')Object.assign(s,{rakip:v('#q-rk'),skor:v('#q-sk'),sonuc:v('#q-so'),tc:v('#q-tc'),ilkServis:num(v('#q-is')),ciftHata:num(v('#q-ch')),not:v('#q-not')});
       const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();if(dd)dayModal(s.date);else if(ten&&LF().agri)sessionEnd(id,[]);await save(id,s)}});
@@ -1058,14 +1061,14 @@ function quick(type,dd){
 const AKT=['Yüzme','Pilates','Bisiklet','Yürüyüş','Yoga','Kayak','Diğer'];
 function quickAkt(dd){
   modal(`<h3>Aktivite kaydı</h3><div class="grid2" style="margin-top:10px">
-   <label class="f">Tür<select id="a-k">${AKT.map(k=>`<option>${k}</option>`).join('')}</select></label><label class="f">Tarih<input type="date" id="a-d" value="${dd||today()}"></label>
+   <label class="f">Tür<select id="a-k">${AKT.map(k=>`<option>${k}</option>`).join('')}</select></label><label class="f">Tarih<input type="date" id="a-d" value="${dd||today()}" max="${today()}"></label>
    <label class="f">Süre (dk)<input inputmode="numeric" id="a-dk"></label><label class="f" id="a-ml">Mesafe (m)<input inputmode="decimal" id="a-m"></label>
    <label class="f">Ort. nabız<input inputmode="numeric" id="a-n"></label><label class="f">Zorluk (RPE 1–10)<input inputmode="numeric" id="a-r"></label></div>
    <label class="f" style="margin-top:8px">Not<input id="a-not" placeholder="ör. 20 × 50 m serbest, reformer"></label>
    <div class="row" style="margin-top:12px"><button class="pri" id="a-s">Kaydet</button><button id="a-c">Vazgeç</button></div>`,c=>{
     const k=c.querySelector('#a-k'),ml=c.querySelector('#a-ml');const upd=()=>{ml.firstChild.textContent=k.value==='Yüzme'?'Mesafe (m)':'Mesafe (km)';ml.classList.toggle('hidden',['Pilates','Yoga'].includes(k.value))};k.onchange=upd;upd();
     c.querySelector('#a-c').onclick=dd?()=>dayModal(dd):close;
-    c.querySelector('#a-s').onclick=async()=>{const v=s=>c.querySelector(s).value;const dk=num(v('#a-dk'));if(!dk){mErr(c,'Süreyi yaz (dakika).','#a-dk');return}
+    c.querySelector('#a-s').onclick=async()=>{const v=s=>c.querySelector(s).value;const dk=num(v('#a-dk'));if(!(dk>0)||dk>900){mErr(c,'Süreyi 1–900 dakika arasında yaz.','#a-dk');return}if(v('#a-d')>today()){mErr(c,'Gelecek tarihe kayıt eklenemez.','#a-d');return}
       const s={type:'akt',kind:v('#a-k'),date:v('#a-d')||today(),t:new Date().toTimeString().slice(0,5),title:v('#a-k'),dk,mesafe:num(v('#a-m')),birim:v('#a-k')==='Yüzme'?'m':'km',nabiz:num(v('#a-n')),rpe:num(v('#a-r')),not:v('#a-not'),dkFromUser:1};
       const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();if(dd)dayModal(s.date);await save(id,s)}})}
 $("#b-pz").onclick=pauseStart;
@@ -1261,7 +1264,7 @@ $('#p-make').onclick=async()=>{
 
 /* ---------- PROFİL ---------- */
 function latest(k){const t=[...(S.profile.tests||[])].sort((a,b)=>b.date.localeCompare(a.date)).find(x=>x[k]!=null);return t?t[k]:null}
-function curW(){const l=[...(S.weights.list||[])].sort((a,b)=>a.d.localeCompare(b.d));if(!l.length)return null;const last=l.slice(-7);return last.reduce((a,x)=>a+x.kg,0)/last.length}
+function curW(){const l=[...(S.weights.list||[])].sort((a,b)=>a.d.localeCompare(b.d));if(!l.length)return null;const e=l[l.length-1].d;const last=l.filter(x=>x.d>addDays(e,-7));return last.reduce((a,x)=>a+x.kg,0)/last.length}
 /* Normlar cinsiyet ve yaşa göre. [persentil, değer]; low: düşük değer iyi; sd: tablo dışını normal dağılımla uzatmak için. */
 const VO2T={E:{b:[20,30,40,50,60,70],r:{10:[28.6,24.9,22.1,18.6,15.8,13.6],20:[35.2,29.8,26.7,22.2,18.5,15.9],30:[40.0,33.5,29.7,24.5,20.7,17.3],40:[43.6,37.0,32.4,26.9,22.8,19.1],50:[46.5,39.7,35.3,29.2,24.6,20.6],60:[49.0,43.4,37.9,31.8,26.5,22.2],70:[51.9,46.4,40.9,34.3,28.7,23.8],80:[54.5,50.0,45.2,38.3,32.0,25.9],90:[58.6,55.5,50.8,43.4,37.1,29.4]}},
  K:{b:[20,30,40,50,60,70],r:{10:[22.5,18.6,17.2,16.5,13.4,12.3],20:[27.2,21.9,19.7,18.5,15.4,14.0],30:[30.8,24.2,21.8,20.1,17.0,15.2],40:[34.0,26.4,23.9,21.5,18.3,16.2],50:[36.6,28.3,25.7,22.9,19.6,17.2],60:[39.0,31.0,27.7,24.6,20.9,18.3],70:[41.8,33.6,30.0,26.3,22.4,19.6],80:[44.8,37.0,33.0,28.4,24.3,20.8],90:[49.0,42.1,37.8,32.4,27.3,22.8]}}};
@@ -1520,7 +1523,7 @@ function sessionEnd(id,pr){const s=S.sessions[id];if(!s)return;const sal=s.type=
   const nS=sal?(s.ex||[]).reduce((a,e)=>a+e.sets.length,0):0;const lb=(RH()&&RH().b)||LF().agriB||AGRB[0];
   const draw=c=>{const x=S.sessions[id]||s;c.innerHTML=`<h3>${sal?'Seans kaydedildi':'Tenis kaydedildi'}</h3>
    ${sal?`<p class="sm" style="margin:6px 0 2px">${(s.ex||[]).length} hareket · ${nS} set</p><p class="mu sm" style="margin:0 0 6px">${Object.entries(vol).sort((a,b)=>b[1]-a[1]).map(([g,v])=>esc(g)+' '+fmt(v)).join(' · ')}</p><p class="mu sm" style="margin:0">Set sayısı; yardımcı kas yarım sayılır.</p>`:''}
-   ${pr.length?`<div class="okm"><b>Yeni rekor (tahmini 1 tekrar maks.)</b>${pr.map(r=>`<br>${esc(r.name)}: ${fmt(Math.round(r.old*10)/10)} → <b>${fmt(Math.round(r.v*10)/10)} kg</b>`).join('')}</div>`:''}
+   ${pr.length?`<div class="okm"><b>Yeni rekor</b>${pr.map(r=>`<br>${esc(r.name)} · ${esc(r.what)}: ${fmt(Math.round(r.old*10)/10)} → <b>${fmt(Math.round(r.v*10)/10)} kg</b>`).join('')}</div>`:''}
    ${sal?`<p style="margin:12px 0 4px"><b>Nasıldı?</b> <span class="mu sm">isteğe bağlı</span></p><div class="row">${[['k','Kolay'],['t','Tam kararında'],['z','Zor']].map(([k,l])=>`<button data-fe="${k}" class="${x.feel===k?'pri':''}" aria-pressed="${x.feel===k}">${l}</button>`).join('')}</div><p class="mu sm" style="margin:4px 0 0">RIR girmediysen bir sonraki öneriyi ayarlar: Kolay yükü bir basamak artırır, Zor artırmaz. Uygulamanın kuralı; kitap: hipertrofide setler tükenmeye 0–3, kuvvette 1–3 tekrar kala biter (Ek F).</p>`:''}
    ${ag?`<p style="margin:12px 0 4px"><b>Ağrı var mı?</b> <span class="mu sm">0–10, isteğe bağlı</span></p><select id="se-b" aria-label="Bölge">${AGRB.map(b=>`<option ${(x.agri?x.agri.b:lb)===b?'selected':''}>${esc(b)}</option>`).join('')}</select>
      <div class="grid3" style="grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px">${['Yok',1,2,3,4,5,6,7,8,9,10].map((v,i)=>`<button data-ag="${i}" class="${x.agri&&x.agri.v===i?'pri':''}" style="padding:0">${v}</button>`).join('')}</div>`:''}
@@ -1562,8 +1565,8 @@ function setupForm(first){
    <label class="f trn2">Cinsiyet<select id="o-c"><option value="E" ${m.cins!=='K'?'selected':''}>Erkek</option><option value="K" ${m.cins==='K'?'selected':''}>Kadın</option></select></label>
    <label class="f trn2">Doğum yılı<input inputmode="numeric" id="o-y" value="${esc(m.dogum||'')}" placeholder="ör. ${y-28}"></label>
    <label class="f trn2">Boy (cm)<input inputmode="numeric" id="o-b" value="${esc(m.boy||'')}"></label>
-   <label class="f trn2">Şu anki kilo<input inputmode="decimal" id="o-w0" value="${first?'':esc(G.w0)}"></label>
-   <label class="f trn2">Hedef kilo<input inputmode="decimal" id="o-w1" value="${first?'':esc(G.w1)}"></label>
+   <label class="f trn2">Şu anki kilo<input inputmode="decimal" id="o-w0" value="${first||m.mod==='t'?'':esc(G.w0)}"></label>
+   <label class="f trn2">Hedef kilo<input inputmode="decimal" id="o-w1" value="${first||m.mod==='t'?'':esc(G.w1)}"></label>
    <label class="f trn2">Hedef tarih<input type="date" id="o-wd" value="${esc(G.wd)}"></label>
    <label class="f trn2">Tenis oynuyor musun?<select id="o-t"><option value="0">Hayır</option><option value="1" ${m.tenis?'selected':''}>Evet</option></select></label></div>
    ${first?`<p style="margin:14px 0 4px"><b>Takvimde takip edilecekler</b></p>${HOPT.filter(x=>x.id!=='tenis').map(o=>`<label class="chk"><input type="checkbox" data-o="${o.id}" ${(hab?hab.has(o.id):o.on)?'checked':''}>${esc(o.name)}${o.weekly?' (haftada '+o.weekly+')':''}</label>`).join('')}<p class="mu sm">Sonra Takvim sekmesinden ekleyip silebilirsin.</p>`:''}

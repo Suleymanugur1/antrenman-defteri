@@ -2,6 +2,8 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Öneri artık ilerliyor: aralığın üstüne ulaşmadıysan aynı yükle 1 tekrar fazla, ulaşınca yük artar (çift ilerleme); blokun son (hafif) haftasında setler yarıya iner
+- 2026-12-09 — Düzeltmeler: rekor türü doğru yazılır; gelecek tarihe ve negatif süreyle kayıt yok; 7 günlük kilo ortalaması gerçekten son 7 gün; blok haftaları pazartesiden sayılır; saçma kilo/tekrar kaydedilmez
 - 2026-12-09 — Düzeltme: boş kalmış bir seans kaydı bugünkü planı engellemiyor; "Salon modu" boş seansı planla doldurur
 - 2026-12-09 — Programdaki başka bir günün seansını seçip bugün yapabilirsin ("Başka…" → "Başka günün seansı" ya da "Kayıt ekle → Salon seansı")
 - 2026-12-09 — Ayarlar → Görünüm: kanıt düzeyi kodlarını (M-A, UG…) gizleyebilirsin; yedek artık kopyaladığın metinden de yüklenir

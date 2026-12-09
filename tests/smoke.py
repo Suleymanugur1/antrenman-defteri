@@ -347,6 +347,9 @@ async def run(width):
             await pg.click('#g-x'); await pg.wait_for_timeout(150)
             await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
             if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
+        # çift ilerleme: üst uca ulaşmayan sette +1 tekrar, ulaşınca +yük; 7 günlük ortalama yalnız son 7 gün
+        dp = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=S.sessions;const d=a.addDays(a.ymd(new Date()),-2);const run=r=>{S.sessions={s_x:{type:'salon',date:d,t:'10:00',ex:[{name:'X',grp:'Göğüs',sets:[{kg:'60',r,rir:'2'},{kg:'60',r,rir:'2'}]}]}};const g=a.suggestSets({name:'X',grp:'Göğüs',range:'6–10',sets:2});return g.sets[0].kg+'x'+g.sets[0].r};const r=[run('8'),run('10')];S.sessions=keep;return r}""")
+        assert dp == ['60x9', '62.5x6'], dp
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')
