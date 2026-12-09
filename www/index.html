@@ -230,7 +230,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
     </div>
     <ul class="mu sm" style="padding-left:18px;margin:0 0 12px">
       <li>Kavrama: dinamometre, iki elden 3'er deneme, en yüksek değer.</li>
-      <li>Sıçrama: kollar serbest, dizleri bükerek sıçra-uzan; en iyi 3 deneme.</li>
+      <li>Sıçrama: kollar serbest, dizleri bükerek sıçra-uzan; 3 deneme yap, ortalamasını yaz (izlemede en iyi değil ortalama güvenilir, M-A).</li>
       <li>Şınav: tam vücut, dirsek 90°, 1 dakikada doğru tekrar.</li>
       <li>Saatin VO2max tahmini tek kişide yaklaşık ±10 birim hatalıdır; kitap tek saat değerini persentil tablosuna yerleştirmeyi önermez. Uygulama saat değerinde aralığı da gösterir. <span class="ev">P-A; güçlü</span></li>
       <li>Tartı ya da el cihazı biyoimpedansıyla ölçülen yağ yüzdesi de birkaç puan şaşar; aynı cihaz ve aynı saatte ölç.</li></ul>
@@ -263,7 +263,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   <h2>Kuvvet eğilimi</h2>
   <div class="card"><select id="e-sel"></select>
     <div class="fig chart" id="e-fig"><svg id="e-svg"></svg></div>
-    <p class="mu sm">Tahmini 1RM, 10 tekrar ve altındaki setlerden (tekrar + RIR) Epley formülüyle hesaplanır. Değişikliğin etkisini 4–6 haftadan önce değerlendirme. <span class="ev">M-D</span></p></div>
+    <p class="mu sm">Tahmini 1RM, 10 tekrar ve altındaki setlerden (tekrar + RIR) Epley formülüyle hesaplanır (3–6 tekrarlık setler en güvenilir; RIR eklemek uygulamanın seçimi). Değişikliğin etkisini 4–6 haftadan önce değerlendirme. <span class="ev">M-C (B15)</span></p></div>
   <h2>Koşu izleme</h2>
   <div class="card"><div id="k-tab"></div>
     <p class="mu sm">En pratik ölçü: aynı bant hızı ve eğimde 8–10 dakikalık koşunun son 2 dakikasının ortalama nabzı, haftada bir. Aynı hızda nabız haftalarca yükseliyorsa önce odayı serinlet, sonra yorgunluk ve hastalığı sorgula. <span class="ev">M-D</span></p></div>
@@ -401,8 +401,9 @@ $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 
 /* ---------- BUGÜN ---------- */
 const busyNow=()=>!!(S.profile&&S.profile.busy===ymd(weekStart()));
-function busyDay(day){ // kitap Vaka 2 / B14: koruma dozu — ana hareketler 2 set, kolay koşu önce kesilir
-  return{...day,items:(day.items||[]).filter(i=>!(i.kind==='kosu'&&!i.hard)).map(i=>i.ex?{...i,label:i.label+' · yoğun hafta',ex:i.ex.filter(e=>!e.prot).slice(0,4).map(e=>({...e,sets:Math.min(e.sets||2,2),dose:'Yoğun hafta: 2 set, 1–3 RIR'}))}:i.kind==='kosu'?{...i,note:'Yoğun hafta: 15–20 dk aralıklı ya da hiç. Kolay koşu bu hafta yok.'}:i)}}
+const BUSYEX=[['Uyluk ön','Squat (back, front, goblet, Smith)'],['Hamstring','Romanian or stiff-leg deadlift'],['Göğüs','Bench press (barbell, Smith, dumbbell)'],['Sırt','Chest-supported row, single-arm dumbbell row']];
+function busyDay(day){ // kitap Vaka 2 / B14 / Ağaç C: tam vücut × 2, ana harekette 2 set; kolay koşu önce kesilir
+  return{...day,items:(day.items||[]).filter(i=>!(i.kind==='kosu'&&!i.hard)).map(i=>i.ex?{...i,label:'Tam vücut · yoğun hafta',ex:BUSYEX.map(([grp,name])=>{const big=e=>!e.prot&&e.grp===grp&&!/^(10–20|10–15|12–15)$/.test(e.range||'');const own=i.ex.find(big)||(S.program?S.program.week.flatMap(w=>w.items.flatMap(x=>x.ex||[])).find(big):null);const o=own||i.ex.find(e=>e.name===name)||{};return{range:'6–10',rest:120,...o,grp:o.grp||grp,name:o.name||name,sets:2,dose:'Yoğun hafta: 2 set, 1–3 RIR'}})}:i.kind==='kosu'?{...i,note:'Yoğun hafta: 15–20 dk aralıklı ya da hiç. Kolay koşu bu hafta yok.'}:i)}}
 function todayPlan(){if(!S.program)return null;const d=S.program.week[wd(new Date())];return busyNow()?busyDay(d):d}
 
 /* ---------- günün tek işi ve iş sayacı (Profil'den açılır, varsayılan kapalı) ---------- */
@@ -513,7 +514,7 @@ function plateCalc(){
     c.querySelector('#pc-t').oninput=run;c.querySelector('#pc-b').oninput=run;c.querySelector('#pc-c').onclick=close;c.querySelector('#pc-t').focus()});
 }
 /* ---------- sabah kontrolü ve ağrı ---------- */
-const TIS={'Aşil tendonu':{lim:5,ten:1,ev:'M-B'},'Patellar tendon (diz önü)':{lim:5,ten:1,ev:'M-D'},'Dirsek dışı (tenisçi dirseği)':{lim:5,ten:1,ev:'M-D'},'Kaval kemiği iç yüzü':{lim:4,ev:'M-B'},'Omuz':{},'Bel':{},'Kasık / adduktor':{},'Diğer':{}};
+const TIS={'Aşil tendonu':{lim:5,ten:1,ev:'M-B'},'Patellar tendon (diz önü)':{lim:5,ten:1,ev:'M-D'},'Dirsek dışı (tenisçi dirseği)':{lim:5,ten:1,ev:'M-D'},'Kaval kemiği iç yüzü':{lim:4,ge:1,mor:1,ev:'M-B (Ek F.9)'},'Omuz':{lim:5,ten:1,gen:1,ev:'M-A (B16A)'},'Bel':{lim:5,ten:1,gen:1,ev:'M-A (B16A)'},'Kasık / adduktor':{lim:5,ten:1,gen:1,ev:'M-A (B16A)'},'Diğer':{lim:5,ten:1,gen:1,ev:'M-A (B16A)'}};
 const FLAGS=['Noktasal kemik hassasiyeti ya da gece ağrısı','Bacağa yayılan ağrı, uyuşma ya da güç kaybı','Ani "kopma" hissi ya da tendon kopması şüphesi','Yoğun seans sonrası şişlik ve koyu idrar','Eforla göğüs ağrısı, bayılma, yeni çarpıntı ya da orantısız nefes darlığı'];
 function dailyList(){return[...(S.daily.list||[])].sort((a,b)=>a.d.localeCompare(b.d))}
 function todayDaily(){return dailyList().find(x=>x.d===today())}
@@ -558,8 +559,8 @@ function alerts(asOf){
   const A=[];const now=asOf?pd(asOf):new Date();const NOW=ymd(now);const D=dailyList().filter(x=>x.d<=NOW);const t=D.find(x=>x.d===NOW);const dAgo=n=>ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()-n));
   if(t&&(t.flags||[]).length)A.push({k:'flag',r:1,h:`<b>Kırmızı bayrak işaretledin:</b> ${t.flags.map(i=>esc(FLAGS[i])).join('; ')}. Antrenmanı bırak ve değerlendirme sağla; şişlik ve koyu idrarda aynı gün. <span class="ev">UG; güçlü</span>`});
   if(t)(t.agri||[]).forEach(a=>{const R=TIS[a.bolge]||{};const prev=[...D].reverse().find(x=>x.d<t.d&&(x.agri||[]).some(y=>y.bolge===a.bolge));const ps=prev?prev.agri.find(y=>y.bolge===a.bolge).sabah:null;
-    if(R.lim){const bad=(a.sira!=null&&a.sira>R.lim)||(R.ten&&a.sabah!=null&&ps!=null&&a.sabah>ps);
-      A.push({k:bad?'pain':'painok',r:0,h:bad?`<b>${esc(a.bolge)}: ağrı kuralı bozuldu</b> (${R.ten?'yük sırasında '+R.lim+'/10 üstü ya da sabah ağrısı arttı':R.lim+'/10 üstü'}). Ağaç B: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt; ağrısız bölgeleri çalışmaya devam et. ${R.ten?'Tendinopatide ağır–yavaş direnç temel alınır.':''} <span class="ev">${R.ev}</span>`:`${esc(a.bolge)}: ağrı kural sınırında (${R.lim}/10 ve sabah artmıyor). Yükü artırmadan sürdür, yarın yeniden gir. <span class="ev">${R.ev}</span>`})}
+    if(R.lim){const bad=(a.sira!=null&&(R.ge?a.sira>=R.lim:a.sira>R.lim))||(R.mor&&a.sabah!=null&&a.sabah>=R.lim)||(R.ten&&a.sabah!=null&&ps!=null&&a.sabah>ps);
+      A.push({k:bad?'pain':'painok',r:0,h:bad?`<b>${esc(a.bolge)}: ağrı kuralı bozuldu</b> (${R.ge?'yük sırasında ya da ertesi gün '+R.lim+'/10 ve üstü':R.ten?'yük sırasında '+R.lim+'/10 üstü ya da sabah ağrısı arttı':R.lim+'/10 üstü'}). Ağaç B: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt; ağrısız bölgeleri çalışmaya devam et. ${R.ten&&!R.gen?'Tendinopatide ağır–yavaş direnç temel alınır.':''}${R.ge?'Aynı fazda kal, koşu süresini kısalt.':''} <span class="ev">${R.ev}</span>`:`${esc(a.bolge)}: ağrı kural sınırında (${R.ge?R.lim+'/10\'un altında':R.lim+'/10'} ve sabah artmıyor). Yükü artırmadan sürdür, yarın yeniden gir. <span class="ev">${R.ev}</span>`})}
     else if((a.sira??0)>0||(a.sabah??0)>0)A.push({k:'pain',r:0,h:`${esc(a.bolge)}: bu bölge için kitapta koşu kadar ayrıntılı ağrı kuralı yok. Ağaç B'yi uygula: son 4–6 haftada ne arttı, yükü sırayla ayarla. Yavaş başlangıçlı ağrıda antrenmanı bırakma. <span class="ev">M-A</span>`})});
   if(D.some(x=>x.ea&&x.d>=dAgo(6)))A.push({k:'flag',r:1,h:`<b>Düşük enerji erişilebilirliği belirteci işaretledin.</b> Bu bir program değil klinik değerlendirme konusu: enerji açığını sonlandır, belirti sürerse değerlendirme yaptır. <span class="ev">P-B; güçlü</span>`});
   const st=D.filter(x=>x.adim);const s7=st.filter(x=>x.d>=dAgo(7)),s21=st.filter(x=>x.d<dAgo(7)&&x.d>=dAgo(28));if(s7.length>=4&&s21.length>=7){const m=a=>a.reduce((s,x)=>s+x.adim,0)/a.length;if(m(s7)<m(s21)*.85)A.push({k:'steps',r:0,h:`<b>Günlük adım ortalaman %${fmt((1-m(s7)/m(s21))*100,0)} düştü.</b> Diyet sırasında kendiliğinden azalan hareket, kilo kaybının durmasının önemli bir nedeni; açığı büyütmeden önce adımı geri getir. (%15 eşiği uygulamaya ait.) <span class="ev">M-D</span>`})}
@@ -608,13 +609,13 @@ async function sameAsLast(){
   if(ex.some(e=>!e)){toast('Bazı hareketlerin önceki kaydı yok; seansı başlatıp değerleri gir.');startDraft();return}
   const ups=g.ex.filter(x=>(suggestSets(x)||{}).up).length;
   const id='s_'+Date.now();const s={type:'salon',date:today(),t:new Date().toTimeString().slice(0,5),title:g.label,ex,oneTap:1};S.sessions[id]=s;renderAll();
-  toast(ups?`Kaydedildi. ${ups} harekette yük 2,5 kg artırılmış öneriyle.`:'Önerilen değerlerle kaydedildi.');await save(id,s);
+  toast(ups?`Kaydedildi. ${ups} harekette yük artırılmış öneriyle (alt vücutta 2,5–5, üstte 2,5 kg).`:'Önerilen değerlerle kaydedildi.');await save(id,s);
 }
 
 /* zaman yokken: ana (çok eklemli) hareketlerde 2 zor set, önerilen yükle; koruma dozu (B14, M-B) */
 async function shortSession(){
   const p=todayPlan();const g=p&&(p.items||[]).find(i=>i.ex);if(!g)return;
-  const main=g.ex.filter(x=>!x.prot&&/^(3–5|4–6|6–10|8–15)$/.test(x.range||'')).slice(0,3);
+  const main=g.ex.filter(x=>!x.prot&&/^(2–5|3–5|4–6|5|6–10|8–15)$/.test(x.range||'')).slice(0,3);
   if(!main.length){toast('Kısa seans için ana hareket bulunamadı.');return}
   modal(`<h3>Kısa seans</h3><p class="sm" style="margin:6px 0">Zaman yokken ana hareketlerde 1–3 zor set kazanımı korur <span class="ev">M-B</span>. Kaydedilecek: ${main.map(x=>esc(x.name)).join(', ')} · her birinde 2 set, önerilen yükle.</p>
     <div class="row"><button class="pri" id="ks-y">Yaptım, kaydet</button><button id="ks-d">Değerleri gir</button><button id="ks-n">Vazgeç</button></div>`,c=>{
@@ -710,13 +711,13 @@ function quick(type,dd){
    <label class="f" style="margin-top:8px">Not (ne bozuldu, ne işe yaradı)<input id="q-not"></label></div>`:`<label class="f">Hız (km/sa)<input inputmode="decimal" id="q-h"></label><label class="f">Eğim (%)<input inputmode="decimal" id="q-e" value="1"></label><label class="f">Tür<select id="q-k"><option>Kolay</option><option>Uzun</option><option>Tempo/eşik</option><option>Aralıklı</option></select></label>`}
    <label class="f">Ort. nabız<input inputmode="numeric" id="q-n"></label><label class="f">Zorluk (RPE 1–10)<input inputmode="numeric" id="q-r"></label></div>
    <div class="row" style="margin-top:12px"><button class="pri" id="q-s">Kaydet</button><button id="q-c">Vazgeç</button></div>`,c=>{
-    c.querySelector('#q-c').onclick=close;
+    c.querySelector('#q-c').onclick=dd?()=>dayModal(dd):close;
     const qk=c.querySelector('#q-k'),qm=c.querySelector('#q-m');if(qm)qk.onchange=()=>qm.classList.toggle('hidden',qk.value!=='Maç');
     c.querySelector('#q-s').onclick=async()=>{const v=k=>c.querySelector(k)?.value||'';
       if(!num(v('#q-dk'))){mErr(c,'Süreyi yaz (dakika).','#q-dk');return}
       const s={type,date:v('#q-d')||today(),t:new Date().toTimeString().slice(0,5),title:(ten?'Tenis · ':'Koşu · ')+v('#q-k'),kind:v('#q-k'),dk:num(v('#q-dk')),hiz:num(v('#q-h')),egim:num(v('#q-e')),nabiz:num(v('#q-n')),rpe:num(v('#q-r')),dkFromUser:num(v('#q-dk'))?1:undefined};
       if(ten&&s.kind==='Maç')Object.assign(s,{rakip:v('#q-rk'),skor:v('#q-sk'),sonuc:v('#q-so'),tc:v('#q-tc'),ilkServis:num(v('#q-is')),ciftHata:num(v('#q-ch')),not:v('#q-not')});
-      const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();if(dd)dayModal(dd);await save(id,s)}});
+      const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();if(dd)dayModal(s.date);await save(id,s)}});
 }
 const AKT=['Yüzme','Pilates','Bisiklet','Yürüyüş','Yoga','Kayak','Diğer'];
 function quickAkt(dd){
@@ -727,10 +728,10 @@ function quickAkt(dd){
    <label class="f" style="margin-top:8px">Not<input id="a-not" placeholder="ör. 20 × 50 m serbest, reformer"></label>
    <div class="row" style="margin-top:12px"><button class="pri" id="a-s">Kaydet</button><button id="a-c">Vazgeç</button></div>`,c=>{
     const k=c.querySelector('#a-k'),ml=c.querySelector('#a-ml');const upd=()=>{ml.firstChild.textContent=k.value==='Yüzme'?'Mesafe (m)':'Mesafe (km)';ml.classList.toggle('hidden',['Pilates','Yoga'].includes(k.value))};k.onchange=upd;upd();
-    c.querySelector('#a-c').onclick=close;
+    c.querySelector('#a-c').onclick=dd?()=>dayModal(dd):close;
     c.querySelector('#a-s').onclick=async()=>{const v=s=>c.querySelector(s).value;const dk=num(v('#a-dk'));if(!dk){mErr(c,'Süreyi yaz (dakika).','#a-dk');return}
       const s={type:'akt',kind:v('#a-k'),date:v('#a-d')||today(),t:new Date().toTimeString().slice(0,5),title:v('#a-k'),dk,mesafe:num(v('#a-m')),birim:v('#a-k')==='Yüzme'?'m':'km',nabiz:num(v('#a-n')),rpe:num(v('#a-r')),not:v('#a-not'),dkFromUser:1};
-      const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();if(dd)dayModal(dd);await save(id,s)}})}
+      const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();if(dd)dayModal(s.date);await save(id,s)}})}
 $("#b-akt").onclick=()=>quickAkt();
 $('#b-start').onclick=startDraft;$('#b-tenis').onclick=()=>quick('tenis');$('#b-kosu').onclick=()=>quick('kosu');
 function renderWeek(){
@@ -760,11 +761,12 @@ const T={
  PU:{label:'İtme',heavy:0,ex:[['Göğüs','Bench press (barbell, Smith, dumbbell)','m'],['Göğüs','Incline press (30–45°)','m'],['Omuz','Overhead press (dumbbell, barbell, machine)','m'],['Omuz','Lateral raise (dumbbell, cable, machine)','s'],['Kol','Overhead triceps extension (cable, dumbbell)','s'],['Kol','Triceps pushdown','s']]},
  PL:{label:'Çekme',heavy:0,ex:[['Sırt','Lat pulldown (front, pronated or neutral grip)','m'],['Sırt','Chest-supported row, single-arm dumbbell row','m'],['Omuz','Reverse fly, reverse pec deck','s'],['Üst sırt ve skapula','Prone Y and T raise, reverse fly, face pull','s'],['Kol','Preacher curl','s'],['Kol','Hammer curl and reverse curl','s']]}
 };
-function dose(goal,kind,first,lvl){
+function dose(goal,kind,first,lvl,name){
+  if(goal==='kosu'&&/calf raise/i.test(name||''))return{sets:3,range:'6–10',rest:90,txt:'3–4 × 6–10 ağır (baldır ve Aşil), 1–3 RIR; haftada 2–3'};
   if(goal==='saglik')return{sets:2,range:'8–15',rest:90,txt:'2 × 8–15, 1–3 RIR, 1–2 dk'};
-  if(goal==='guc'&&first)return{sets:3,range:'3–6',rest:180,txt:'3 × 3–6, orta yük (%30–70 1RM), kalkış olabildiğince hızlı, tükenmeden çok uzak; 2–3 dk'};
+  if(goal==='guc'&&first)return{sets:3,range:'2–5',rest:180,txt:'3 × 2–5, orta yük (%30–70 1RM), kalkış olabildiğince hızlı, tükenmeden çok uzak; 2–3 dk'};
   if(goal==='guc')return{sets:2,range:'6–10',rest:90,txt:'2 × 6–10, 1–3 RIR, 1,5 dk'};
-  if(goal==='kemik'&&first)return{sets:5,range:'5',rest:150,txt:'5 × 5 ağır (%80–85 1RM), teknik bozulmadan; 2–3 dk'};
+  if(goal==='kemik'&&first)return{sets:5,range:'5',rest:150,txt:'5 × 5 ağır (1RM\'nin %85\'i üstü), gözetimli, teknik bozulmadan; 2–3 dk'};
   if(goal==='kemik')return{sets:2,range:'8–12',rest:90,txt:'2 × 8–12, 1–3 RIR, 1,5 dk'};
   if(goal==='denge')return{sets:2,range:'8–12',rest:90,txt:'2 × 8–12, orta zorluk (2–4 RIR), 1–2 dk'};
   if(goal==='kondisyon')return first?{sets:3,range:'6–10',rest:120,txt:'3 × 6–10, 1–3 RIR, 2 dk'}:{sets:2,range:'8–15',rest:75,txt:'2 × 8–15, 1–3 RIR, 1–1,5 dk'};
@@ -791,7 +793,8 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
   else if(n===4){let lo=[byGap[0]];const nxt=byGap.slice(1).find(d=>Math.abs(d-lo[0])>1&&Math.abs(d-lo[0])<6)??byGap[1];lo.push(nxt);sal.forEach(d=>plan[d]=lo.includes(d)?'LO':'UP')}
   else if(n>=5){const lo=[byGap[0]];const nx=byGap.slice(1).find(d=>Math.abs(d-lo[0])>1&&Math.abs(d-lo[0])<6);if(nx!=null)lo.push(nx);const rest=sal.filter(d=>!lo.includes(d));const seq=['PU','PL','UP','PU','PL'];rest.forEach((d,i)=>plan[d]=seq[i]);lo.forEach(d=>plan[d]='LO')}
   const model=n<=3?'Tam vücut':n===4?'Üst/alt':'İtme–çekme–bacak + üst/alt';
-  Object.entries(plan).forEach(([d,k])=>{const t=T[k];W[d].items.push({kind:'salon',label:t.label,heavy:t.heavy,ex:t.ex.map(([g,nm,kd],i)=>{const ds=dose(goal,kd,i===0,lvl);return{grp:g,name:nm,dose:ds.txt,sets:ds.sets,range:ds.range,rest:ds.rest}})})});
+  const KSW={'Leg press, hack squat':'Squat (back, front, goblet, Smith)','Machine chest press':'Bench press (barbell, Smith, dumbbell)'};const MAIN=/^(Squat \(|Bench press)/;
+  Object.entries(plan).forEach(([d,k])=>{const t=T[k];const kfc=goal==='kuvvet'&&k==='FC';W[d].items.push({kind:'salon',label:kfc?'Tam vücut C · ağır squat':t.label,heavy:kfc?1:t.heavy,ex:t.ex.map(([g,nm,kd],i)=>{if(kfc&&KSW[nm])nm=KSW[nm];const ds=dose(goal,kd,i===0||(goal==='kuvvet'&&MAIN.test(nm)),lvl,nm);return{grp:g,name:nm,dose:ds.txt,sets:ds.sets,range:ds.range,rest:ds.rest}})})});
   if(tenis.length){
     const PROT=[['Omuz','Side-lying or cable external rotation'],['Omuz','Full can (scaption)'],['Ön kol ve kavrama','Wrist curl and reverse wrist curl'],['Adduktorlar','Copenhagen adduction'],['Bacak','Seated calf raise']];
     W.forEach(day=>day.items.filter(i=>i.kind==='salon').forEach(it=>{
@@ -802,7 +805,7 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
   tenis.forEach(d=>W[d].items.push({kind:'tenis',label:'Tenis',note:'Beceri sporu: ağır bacak gününden en az 24 sa, mümkünse 48 sa uzakta.'}));
   // koşular
   const hardN=Math.max(...G.map(g=>g==='kondisyon'?(runs>=4?2:runs>=2?1:0):g==='yag'?(runs>=2?1:0):runs>=3?1:0));const free=[0,1,2,3,4,5,6].filter(d=>!W[d].items.length);
-  const light=sal.filter(d=>!T[plan[d]].heavy);const cand=[...free,...light,...tenis.filter(d=>!sal.includes(d))];
+  const light=sal.filter(d=>!W[d].items.some(i=>i.heavy));const cand=[...free,...light,...tenis.filter(d=>!sal.includes(d))];
   const isHeavy=d=>W[d].items.some(i=>i.heavy);
   const hardOk=d=>!tset.has((d+6)%7)&&!tset.has((d+1)%7)&&!tset.has(d)&&!isHeavy((d+6)%7)&&!isHeavy(d);
   let placed=[];
@@ -821,31 +824,32 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
     if(!isHeavy(d))continue;const nx=(d+1)%7;
     if(tset.has(d))warn.push(`${DL[d]}: ağır bacak ve tenis aynı gün. Öncelik önce gelsin, araya en az 3 sa, mümkünse 6 sa koy. <span class="ev">M-C</span>`);
     if(tset.has(nx))warn.push(`${DL[d]} ağır bacak, ertesi gün (${DL[nx]}) tenis: 24 saat sınırında. Mümkünse ağır bacağı tenisten 48 saat önceye al. <span class="ev">M-C/M-D</span>`);
-    if(W[nx].items.some(i=>i.hard))warn.push(`${DL[nx]} sert koşu, ağır bacağın ertesi günü: yalnız kolay koşu, üst vücut ya da dinlenme olmalı. <span class="ev">M-C</span>`);
+    if(W[nx].items.some(i=>i.hard))warn.push(`${DL[nx]} sert koşu, ağır bacağın ertesi günü: yalnız kolay koşu, üst vücut ya da dinlenme olmalı. <span class="ev">M-D (Ek F.8)</span>`);
   }
-  for(let d=0;d<7;d++)if(W[d].items.some(i=>i.hard)&&(tset.has((d+1)%7)||tset.has((d+6)%7)))warn.push(`${DL[d]} sert koşu tenise bitişik. Sert seanslar art arda günlere konmaz; yoğun maç da sert sayılır. <span class="ev">M-C</span>`);
+  for(let d=0;d<7;d++)if(W[d].items.some(i=>i.hard)&&(tset.has((d+1)%7)||tset.has((d+6)%7)))warn.push(`${DL[d]} sert koşu tenise bitişik. Sert seanslar art arda günlere konmaz; yoğun maç da sert sayılır. <span class="ev">UG (Ek F.8)</span>`);
   // hacim
   const vol={};GROUPS.forEach(g=>vol[g]=0);const freq={};
   W.forEach(day=>day.items.filter(i=>i.ex).forEach(it=>{const seen=new Set();it.ex.forEach(e=>{vol[e.grp]+=e.sets;seen.add(e.grp);synOf(e.name,e.grp).forEach(g=>{vol[g]+=e.sets*.5;seen.add(g)})});seen.forEach(g=>freq[g]=(freq[g]||0)+1)}));
   if(n>=2){const low=['Göğüs','Sırt','Uyluk ön','Hamstring','Omuz'].filter(g=>(freq[g]||0)<2);if(low.length)warn.push('Haftada 2 kez çalışmayan büyük gruplar: '+low.join(', ')+'. Her kas haftada en az iki kez çalışmalı. <span class="ev">M-C</span>');else ok.push('Büyük kas grupları haftada en az iki kez çalışıyor. <span class="ev">M-C</span>')}
   if(n===1)warn.push('Tek salon günü koruma dozudur (ana harekette 1–3 zor set). Kuvvet kazancı haftada en az iki seansla artar. <span class="ev">M-B</span>');
   if(goal==='kas'){const lowv=GROUPS.filter(g=>['Göğüs','Sırt','Uyluk ön','Hamstring','Kalça','Omuz'].includes(g)&&vol[g]<10);if(lowv.length)warn.push('Hipertrofi başlangıcı kas başına 10–12 kesirli set; altında kalanlar: '+lowv.map(g=>g+' '+fmt(vol[g])).join(', ')+'. Zaman varsa set ekle. <span class="ev">M-A</span>')}
-  if(has('yag'))ok.push('Kalori açığında direnç antrenmanı ve yeterli protein yağsız kütleyi korur; kayıp hızı haftada vücut ağırlığının %0,5–1\'ini geçmesin. <span class="ev">M-A</span>');
+  if(has('yag'))ok.push('Kalori açığında direnç antrenmanı ve yeterli protein yağsız kütleyi korur; kayıp hızı haftada vücut ağırlığının %0,5–1\'ini geçmesin. <span class="ev">M-B (B8)</span>');
   if(has('tenis'))ok.push('Tenis için: ağır hareketlerde kalkış hızlı, iniş kontrollü. Salon günlerinin başına 2–3 set kısa sıçrama ya da yön değiştirme koyabilirsin (toplam 40–60 temas). <span class="ev">M-C/M-D</span>');
-  if(has('guc'))ok.push('Güç için orta yük ve hızlı kalkış önerilir (ACSM 2026). Salon günlerinin başında 3–4 set kısa sıçrama ya da 10–20 m sprint, tam dinlenmeyle. <span class="ev">M-A</span>');
-  if(has('kemik')){ok.push('Her salon gününün başında 3–5 set × 5–10 sıçrama ya da sıçrayıp yere inme (eklem ağrısı yoksa). Haftada 2 ağır seans, 8 ayda bel ve kalça kemik yoğunluğunu artırdı (LIFTMOR). <span class="ev">M-B</span>');warn.push('Kemik erimesi ya da daha önce kırık varsa ağır yüke doktor onayı ve gözetimle başla; ilk haftalarda yük hafif, teknik önce. <span class="ev">UG</span>');if(n<2)warn.push('Kemik için haftada en az 2 salon günü seç.')}
-  if(has('denge')){ok.push('Her salon gününe 10 dk denge ekle: tek ayakta durma, topuk-parmak yürüyüşü, basamağa çıkma, sandalyeden kalkma. Zorlaştırmak için gözleri kapat ya da yumuşak zemine geç. <span class="ev">M-A (DSÖ)</span>');if(n<3)warn.push('Denge ve kuvvet haftada en az 3 gün önerilir; salon dışı günlerde 10 dk denge yeterli. <span class="ev">M-A</span>')}
+  if(has('guc'))ok.push('Güç için orta yük ve olabildiğince hızlı kalkış; hız belirgin düşünce seti bitir. <span class="ev">M-B (B13)</span> Salon günlerinin başında, yorgunluk yokken 3–4 set kısa sıçrama, tam dinlenmeyle. <span class="ev">plyometri dozu M-D</span>');
+  if(has('kemik')){ok.push('Haftada 2 gözetimli ağır seans (5 × 5, 1RM\'nin %85\'i üstü) ve az sayıda sıçrama: 8 ayda bel kemik yoğunluğu arttı, kalçada kayıp önlendi (LIFTMOR). <span class="ev">M-B (B33B)</span>');warn.push('Omurga (vertebra) kırığı öyküsü varsa ağır yükleme yapılmaz; birden çok vertebra kırığında darbe, hızlı yürüyüşü aşmamalı. Düşme riski yüksekse önce denge. Kemik erimesinde başlarken gözetim gerekir. <span class="ev">UG (B33B)</span>');if(n<2)warn.push('Kemik için haftada en az 2 salon günü seç.')}
+  if(has('denge')){ok.push('Her salon gününe kısa bir denge bölümü ekle: tek ayakta durma, topuk-parmak yürüyüşü, basamağa çıkma, sandalyeden kalkma. Zorlaştırmak için gözleri kapat ya da yumuşak zemine geç. Denge ve kuvvet egzersizi düşmeleri yaklaşık %24 azaltır. <span class="ev">M-A</span>');if(n<3)warn.push('Denge ve kuvvet haftada en az 3 gün önerilir (DSÖ 2020); salon dışı günlerde kısa denge çalışması yeterli. <span class="ev">UG</span>')}
   if(has('kondisyon')&&runs<2)warn.push('VO2max önceliğinde haftada en az 2 koşu seç; biri aralıklı olur. <span class="ev">M-A</span>');
   // birden fazla hedef: çatışmalar (eşzamanlı antrenman etkileşimi)
   if(extra.length){ok.push(`Ana hedef ${GOALT[goal]}: set ve tekrar dozu ona göre. Ek hedefler (${extra.map(g=>GOALT[g]).join(', ')}) koruma dozunda tutulur: kaybetmemek için haftada en az 1 seans ve ana harekette 1–3 zor set yeter. Her blokta tek öncelik; blok bitince istersen ek hedefi ana hedef yap. <span class="ev">M-B (B14)</span>`);
     const both=(a,b)=>has(a)&&has(b);
     const end=has('kosu')||has('kondisyon')||runs>=3;
-    if(end&&(has('kas')||has('kuvvet')))ok.push('Kuvvet ve dayanıklılık birlikte: güncel analizde (43 çalışma) kas ve maksimal kuvvet kazancında kayıp neredeyse yok. Yine de koşuyu ağır bacak gününden ayır, ertesine sert koşu koyma. <span class="ev">M-B (B7)</span>');
+    if(end&&(has('kas')||has('kuvvet')))ok.push('Kuvvet ve dayanıklılık birlikte: güncel analizde (43 çalışma) kas ve maksimal kuvvet kazancında kayıp neredeyse yok. Yine de koşuyu ağır bacak gününden ayır, ertesine sert koşu koyma. <span class="ev">M-A (B7)</span>');
     if(end&&(has('guc')||has('tenis')))warn.push('Dayanıklılık eklenince en çok patlayıcı güç etkilenir. Sert koşuyu güç seansından ayrı güne koy, kolay koşu hacmini makul tut. <span class="ev">M-B (B7)</span>');
-    if(both('kas','yag'))ok.push('Kas + yağ kaybı birlikte: yeni başlayanda ve uzun aradan dönende ikisi aynı anda olabilir; antrenmanlıda yavaş kayıp (%0,5/hafta) ve yüksek protein gerekir. <span class="ev">M-B</span>');
-    if(both('kuvvet','yag'))warn.push('Kalori açığında maksimal kuvvet artışı yavaşlar; bu blokta kuvveti korumayı hedefle. <span class="ev">M-B</span>');
-    if(both('guc','kas')||both('tenis','kas'))ok.push('Güç ve kas birlikte uyumludur: ağır setlerde kalkışı hızlı yap. <span class="ev">M-C</span>');}
-  if(goal==='kosu')ok.push('Ağır alt vücut setlerinden sonra kısa plyometri: 40–60 temasla başla, haftada %10–20\'den fazla artırma. <span class="ev">M-D</span>');
+    if(both('kas','yag'))ok.push('Kas + yağ kaybı birlikte: yeni başlayanda ve uzun aradan dönende ikisi aynı anda olabilir; antrenmanlıda kazanç küçük ve yavaştır; yüksek protein gerekir. <span class="ev">M-C (B8)</span>');
+    if(both('kuvvet','yag'))ok.push('Kalori açığında kuvvet kazancı anlamlı biçimde azalmaz; azalan yağsız kütle kazancıdır. Ağır setleri ve yüksek proteini sürdür. <span class="ev">M-B (B8, B12)</span>');
+    if(both('guc','kas')||both('tenis','kas'))ok.push('Güç ve kas birlikte uyumludur: ağır setlerde kalkışı hızlı yap. <span class="ev">M-B (B13)</span>');}
+  if(goal==='kosu')ok.push('Salon seansının başında, yorgunluk yokken kısa plyometri: 40–60 temasla başla, haftada %10–20\'den fazla artırma. <span class="ev">M-D (B13)</span>');
+  if(goal==='saglik'&&runs<2)warn.push('Sağlık hedefinin tabanı haftada 150–300 dk orta ya da 75–150 dk yüksek şiddette aerobik ve en az 2 gün kuvvet. Koşu seçmediysen bu süreyi tenis, bisiklet ya da tempolu yürüyüşle tamamla. <span class="ev">UG (DSÖ 2020, B34)</span>');
   return{goal,extra,mod,pil,model,week:W,vol,warn,ok,made:today(),salon:sal,tenis,runs,lvl,blockLen:6,blockNo:1,blockStart:today()};
 }
 
@@ -874,14 +878,14 @@ function editEx(key){
 }
 $('#p-out').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)editEx(b.dataset.ed)});
 const GOALT={saglik:'Sağlık ve genel kondisyon',kas:'Kas kütlesi',kuvvet:'Maksimal kuvvet',yag:'Yağ kaybı (kası koruyarak)',tenis:'Tenis performansı',kondisyon:'Kondisyon ve VO2max',guc:'Sıçrama ve sprint gücü',kemik:'Kemik sağlığı',denge:'Sağlıklı yaşlanma: denge ve düşme önleme',kosu:'10K ya da yarı maraton'};
-const GDESC={saglik:'En az zamanla en çok sağlık: her kasa haftada 2 kez az sayıda zor set, isteğe bağlı kolay koşu.',
+const GDESC={saglik:'En az zamanla en çok sağlık: her kasa haftada 2 kez az sayıda zor set, üstüne haftada 150–300 dk orta şiddette aerobik (DSÖ).',
  kas:'Hipertrofi: kas başına haftada 10–20 kesirli set, setler tükenmeye 0–3 tekrar kala biter.',
  kuvvet:'Ana harekette ağır ve az tekrar (3–5), uzun dinlenme; yardımcılar hipertrofi dozunda.',
- yag:'Salon kas kaybını önler, kalori açığını yemek yaratır: haftada vücut ağırlığının %0,5–1\'i kadar kayıp, protein 1,6–2,2 g/kg. Koşuların biri aralıklı.',
+ yag:'Salon kas kaybını önler, kalori açığını yemek yaratır: haftada vücut ağırlığının %0,5–1\'i kadar kayıp, protein açıkta yağsız kütle başına 2,3–3,1 g/kg (Profil\'de hesaplanır). Koşulardan birinin aralıklı olması uygulamanın seçimi.',
  tenis:'Kortta hız ve dayanıklılık için: ana harekette patlayıcı ağır setler, sakatlık koruma bloğu, ağır bacak günü tenisten uzak.',
  kondisyon:'VO2max önce gelir: haftada 1–2 aralıklı koşu (ör. 4 × 4 dk), geri kalanı kolay; salon koruma dozunda.',
  guc:'Ana harekette orta yük (1 tekrar maks.ın %30–70\'i), kalkışı olabildiğince hızlı; az tekrar, tam dinlenme. Sıçrama ve sprint için.',
- kemik:'Haftada 2 kez ağır bileşik hareketler (5 × 5 ağır) ve kısa sıçramalar. Kemik yoğunluğunu artıran en güçlü uyaran; düşük kemik yoğunluğunda başlarken gözetim gerekir.',
+ kemik:'Haftada 2 kez gözetimli ağır bileşik hareketler (5 × 5, 1RM\'nin %85\'i üstü) ve az sayıda sıçrama. Düşük kemik yoğunluğunda başlarken gözetim gerekir; omurga kırığı öyküsünde ağır yükleme yapılmaz.',
  denge:'Haftada en az 3 gün kuvvet + denge birlikte; orta zorluk. 65 yaş üstü ve düşme riski olanlar için Dünya Sağlık Örgütü önerisi.',
  kosu:'Koşu önce gelir; kuvvet 2 seansla tutulur, ağır alt vücut ve kısa plyometri koşu ekonomisini destekler.'};
 let pSal=new Set([0,2,4]),pTen=new Set(),pExt=new Set();
@@ -910,10 +914,10 @@ function renderProgram(){
 }
 $('#p-form').addEventListener('toggle',e=>{e.target.dataset.touched=1});$('#p-form').addEventListener('click',e=>{if(e.target.closest('button,select'))$('#p-form').dataset.dirty=1});$('#p-form').addEventListener('change',()=>{$('#p-form').dataset.dirty=1});
 $('#p-make').onclick=async()=>{
-  if(!pSal.size&&!pTen.size){toast('En az bir gün seç.');return}
+  if(!me().tenis)pTen=new Set();if(!pSal.size&&!pTen.size){toast('En az bir gün seç.');return}
   if(S.program&&S.program.edited&&!$('#p-make').dataset.ok){modal(`<h3>Program yeniden kurulsun mu?</h3><p class="mu sm">Elle yaptığın hareket ve set değişiklikleri silinir; yeni blok başlar.</p><div class="row"><button class="pri" id="m-y">Yeniden kur</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=()=>{close();$('#p-make').dataset.ok=1;$('#p-make').click();delete $('#p-make').dataset.ok}});return}
   const P=makeProgram($('#p-goal').value,[...pSal],[...pTen].sort(),+$('#p-run').value,$('#p-lvl').value,[...pExt],{mod:$('#p-mod').value,pil:+$('#p-pil').value});
-  P.blockLen=+$('#p-blk').value;const O=S.program;const same=O&&O.goal===P.goal&&(O.mod||'Koşu')===P.mod&&JSON.stringify([...(O.extra||[])].sort())===JSON.stringify([...(P.extra||[])].sort())&&(O.blockLen||6)===P.blockLen;
+  P.blockLen=+$('#p-blk').value;const O=S.program;P.first=O?(O.first||[O.blockStart,O.made,...Object.values(S.sessions||{}).map(x=>x.date),...Object.keys(S.hlog||{})].filter(Boolean).sort()[0]||O.made):today();const same=O&&O.goal===P.goal&&(O.mod||'Koşu')===P.mod&&JSON.stringify([...(O.extra||[])].sort())===JSON.stringify([...(P.extra||[])].sort())&&(O.blockLen||6)===P.blockLen;
   if(same){P.blockNo=O.blockNo||1;P.blockStart=O.blockStart||O.made;toast('Günler güncellendi; blok ve hafta sayısı korundu.')}else P.blockNo=(O?.blockNo||0)+1;
   S.program=P;const pf=$('#p-form');pf.open=false;delete pf.dataset.touched;delete pf.dataset.dirty;renderProgram();renderToday();$('#p-top').scrollIntoView({behavior:'smooth'});await save('program',P);
 };
@@ -1027,7 +1031,7 @@ function nutri(){
   const r7=D.filter(x=>x.protein&&x.d>=ymd(new Date(Date.now()-7*864e5)));const avg=r7.length?r7.reduce((s,x)=>s+x.protein,0)/r7.length:null;
   const l=[...(S.weights.list||[])].sort((a,b)=>a.d.localeCompare(b.d));let rate=null;
   if(l.length>=10){const pts=l.map((x,i)=>{const win=l.slice(Math.max(0,i-6),i+1);return{x:pd(x.d).getTime(),y:win.reduce((a,v)=>a+v.kg,0)/win.length}});const a=pts[pts.length-1],b=pts.find(p=>p.x>=a.x-28*864e5);if(b&&a.x-b.x>=13*864e5)rate=-(a.y-b.y)/((a.x-b.x)/6048e5)/a.y*100}
-  return{lo:base*lo,hi:base*hi,meal:base*.4,why,ev,avg,n:r7.length,rate,w}
+  return{lo:base*lo,hi:base*hi,meal:(w||S.profile.goals.w0||base)*.4,why,ev,avg,n:r7.length,rate,w}
 }
 function renderNutri(){
   const N=nutri();let verdict='';
@@ -1090,7 +1094,7 @@ let calM=null;
 const habits=()=>S.habits&&S.habits.list?S.habits.list:HOPT.filter(o=>o.on||(o.id==='tenis'&&me().tenis)).map(({on,...o})=>o);
 const hlog=()=>S.hlog||{};
 function autoDone(h,d){if(!h.auto)return false;if(h.auto==='tarti')return(S.weights.list||[]).some(x=>x.d===d);return sessionsSorted().some(s=>s.date===d&&(h.auto==='spor'?(s.type==='salon'||s.type==='kosu'||s.type==='akt'):s.type===h.auto))}
-function plannedAuto(h,wdN,d){if(h.auto==='tarti'||!S.program)return true;if(d&&S.program.made&&d<S.program.made)return false;const it=S.program.week[wdN].items;return h.auto==='spor'?it.some(i=>i.kind==='salon'||i.kind==='kosu'||i.kind==='pil'):it.some(i=>i.kind===h.auto)}
+function plannedAuto(h,wdN,d){if(h.auto==='tarti'||!S.program)return true;if(d&&S.program.first&&d<S.program.first)return false;const it=S.program.week[wdN].items;return h.auto==='spor'?it.some(i=>i.kind==='salon'||i.kind==='kosu'||i.kind==='pil'):it.some(i=>i.kind===h.auto)}
 function due(h,d){const w=wd(pd(d));if(h.auto)return plannedAuto(h,w,d);if(h.days)return h.days.includes(w);if(h.weekly)return false;return true}
 function doneSlots(h,d){if(h.auto)return autoDone(h,d)?h.slots.map((_,i)=>i):[];return((hlog()[d]||{})[h.id])||[]}
 function dayScore(d){let need=0,got=0;habits().forEach(h=>{const n=h.slots.length,ds=doneSlots(h,d).length;if(due(h,d)){need+=n;got+=Math.min(n,ds)}else if(ds){got+=0}});return need?got/need:null}
@@ -1169,9 +1173,9 @@ function showPRs(pr){modal(`<h3>Yeni rekor</h3>${pr.map(x=>`<p style="margin:8px
 const r25=x=>Math.round(x/2.5)*2.5;
 function warmup(e){const w=num((e.sets.find(s=>num(s.kg))||{}).kg)||(()=>{const L=lastFor(e.name);return L?Math.max(...L.e.sets.map(s=>num(s.kg)||0)):0})();
   if(!w){toast('Önce ilk setin kilosunu yaz.');return}
-  const bar=20;const rows=w<=bar+10?[[w*.5,10],[w*.75,5]]:[[bar,10],[w*.4,6],[w*.6,4],[w*.8,2]];
+  const bar=20;const top=num(String(e.range||'').split(/[–-]/).pop());const heavy=top&&top<=6;const rows=heavy?[[w*.4,6],[w*.6,4],[w*.8,2]]:[[w*.55,7]];
   const list=rows.map(([k,r])=>[Math.max(bar>w?0:bar,r25(k)),r]).filter(([k],i,a)=>k<w&&(i===0||k>a[i-1][0]));
-  modal(`<h3>Isınma · ${esc(e.name)}</h3><p class="mu sm">Çalışma kilosu ${fmt(w)} kg. Isınma setleri yorgunluk yaratmayacak kadar hafif; sette tükenme yok.</p><div class="sets" style="grid-template-columns:auto 1fr 1fr">${list.map(([k,r],i)=>`<span class="mu">${i+1}</span><b>${fmt(k)} kg</b><span>${r} tekrar</span>`).join('')}</div><p class="ev">Kademeli ısınma: uzman uzlaşısı (M-D). Hafif hareketlerde 1–2 set yeter.</p><div class="row"><button class="pri" id="wu-c">Tamam</button></div>`,c=>{c.querySelector('#wu-c').onclick=close})}
+  modal(`<h3>Isınma · ${esc(e.name)}</h3><p class="mu sm">Çalışma kilosu ${fmt(w)} kg. Isınma setleri yorgunluk yaratmayacak kadar hafif; sette tükenme yok.</p><div class="sets" style="grid-template-columns:auto 1fr 1fr">${list.map(([k,r],i)=>`<span class="mu">${i+1}</span><b>${fmt(k)} kg</b><span>${r} tekrar</span>`).join('')}</div><p class="mu sm">${heavy?'Ağır çalışmada (3–6 tekrar) ilk ana harekette %40 × 6, %60 × 4, %80 × 2.':'8–15 tekrarlık çalışmada ilk harekette tek set %50–60 × 6–8; yardımcı hareketlerde 0–1 set yeter.'}</p><p class="ev">Isınma setlerinin yükü M-C (B16, Tablo 16.1).</p><div class="row"><button class="pri" id="wu-c">Tamam</button></div>`,c=>{c.querySelector('#wu-c').onclick=close})}
 function progressBox(name){const pts=[];sessionsSorted().reverse().forEach(s=>{if(s.type!=='salon')return;const e=(s.ex||[]).find(x=>x.name===name);if(!e)return;const b=Math.max(0,...e.sets.map(x=>e1rm(x)||0));if(b)pts.push({d:s.date,b})});
   if(!pts.length)return'';const best=pts.reduce((a,x)=>x.b>a.b?x:a);const last=pts[pts.length-1];
   let sv='';if(pts.length>1){const W=300,Hh=70,mn=Math.min(...pts.map(p=>p.b)),mx=Math.max(...pts.map(p=>p.b)),sp=mx-mn||1;const xy=pts.map((p,i)=>[(i/(pts.length-1))*(W-8)+4,Hh-6-((p.b-mn)/sp)*(Hh-14)]);
@@ -1221,7 +1225,7 @@ async function backup(){
   let cp=false;try{await navigator.clipboard.writeText(data);cp=true}catch(e){}
   modal(`<h3>Yedek</h3><p class="mu sm">${cp?'Yedek panoya kopyalandı. ':''}Dosya olarak indir ya da aşağıdaki metni kopyalayıp bir yere kaydet; geri yüklerken .json dosyası olarak seç.</p><textarea id="bk-t" readonly rows="5" style="width:100%;font-size:12px">${esc(data)}</textarea><div class="row" style="margin-top:10px"><button class="pri" id="bk-d">Dosya indir</button><button id="bk-c">Kopyala</button><button id="bk-x">Kapat</button></div>`,c=>{
     c.querySelector('#bk-x').onclick=close;
-    c.querySelector('#bk-d').onclick=()=>{try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){mErr(c,'İndirilemedi; metni kopyala.')}};
+    c.querySelector('#bk-d').onclick=()=>{try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);mErr(c,'İndirme başlamadıysa "Kopyala" ile metni al.')}catch(e){mErr(c,'İndirilemedi; metni kopyala.')}};
     c.querySelector('#bk-c').onclick=async()=>{const t=c.querySelector('#bk-t');try{await navigator.clipboard.writeText(data);mErr(c,'Kopyalandı.')}catch(e){t.focus();t.select();try{document.execCommand('copy');mErr(c,'Kopyalandı.')}catch(_){mErr(c,'Metni seçili bıraktım; uzun basıp kopyala.')}}}})
 }
 function restore(file){const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result);if(o.app!=='antrenman-defteri'||!o.S)throw 0;
@@ -1356,7 +1360,7 @@ function renderSettings(){document.body.classList.toggle('noten',!!(S.profile&&S
 function renderAll(){renderSettings();checkSetup();renderToday();renderLife();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();if(!$('#v-takvim').classList.contains('hidden'))renderHabits();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
-window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S};
+window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay};
 loadDraft();route();renderAll();initStore().then(()=>{setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000);setTimeout(()=>hcSync(false),2500)});
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem();hcSync(false)})}catch(e){}
 }

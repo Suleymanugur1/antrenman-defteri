@@ -121,7 +121,6 @@ async def run(width):
         await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
         ht = await pg.inner_text('#t-hist'); assert 'Yüzme' in ht, (ht, errs, await pg.inner_text('#banner'))
         st = await pg.inner_text('#t-stats'); assert 'Diğer' in st, st
-        n0 = await pg.locator('#t-hist .hist').count()
         await pg.click('#b-tenis'); await pg.click('#q-s'); await pg.wait_for_timeout(150)
         assert await pg.locator('#modal-c .merr').count() == 1, 'boş tenis formu kaydedildi'
         await pg.select_option('#q-k', 'Maç'); await pg.fill('#q-dk', '60'); await pg.click('#q-s'); await pg.wait_for_timeout(200)
@@ -194,5 +193,10 @@ async def main():
     for w in (390, 360):
         await run(w)
     print('DUMAN TESTİ GEÇTİ')
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import oneriler
+    f = await oneriler.check()
+    assert not f, 'öneri tablosu: ' + ' | '.join(f)
+    print('ÖNERİ TESTİ GEÇTİ')
 
 asyncio.run(main())

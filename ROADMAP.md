@@ -17,7 +17,7 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 
 ## GECE SIRASI (2026-12-09 gecesi; bu sıra aşağıdaki bütün listelerin önüne geçer)
 0. ~~Başta kullanıcı testi (kurallardaki 3 kullanıcı); kesin hataları düzelt.~~ (yapıldı)
-1. Önerilerin doğruluğunu kitaptan test et (aşağıdaki bölüm) — yanlışları düzelt, tests/oneriler.json ekle.
+1. ~~Önerilerin doğruluğunu kitaptan test et~~ (yapıldı 2026-12-09: 29 FARKLI madde düzeltildi; tests/oneriler.json + tests/oneriler.py, smoke sonunda çalışır). Kalan: kitapta olmayıp etiketsiz duran ~20 metin/sayı (güç/kemik/denge/tenis/kondisyon yardımcı dozları, yüzme notları, BMI ≥30 eşiği, uyum %60) "uygulamanın seçimi" diye etiketlenmeli; sıçrama testinde ortalama girişi.
 2. Hayat takibi kalanları: dirsek/ağrı takibi, kordaj hatırlatması, piyano/kitap günlüğü, sebze-meyve alışkanlığı.
 3. Freeletics maddeleri: seans sonu Kolay/Tam/Zor, "30 dk / ekipman yok" modu, blok sonu ek hedef sorusu.
 4. Seans sonu özet kartı, kas toparlanma haritası, hareket notu.

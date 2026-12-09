@@ -1,0 +1,21 @@
+{
+  "_not": "Kitapla (Kanıta Dayalı Antrenman Bilimi) doğrulanmış öneri değerleri. tests/oneriler.py uygulamadaki fonksiyonlarla karşılaştırır. Bir değeri değiştirirsen önce kitaptaki karşılığını denetle.",
+  "dose": [
+    {"args": ["saglik", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "8–15", "sets": 2, "kaynak": "B11 §13, Tablo F.7"},
+    {"args": ["kas", "m", false, "a", "Bench press"], "range": "6–10", "sets": 3, "kaynak": "B12 §13, Tablo F.7"},
+    {"args": ["kas", "s", false, "a", "Lateral raise"], "range": "10–20", "kaynak": "B12 §13, Tablo F.7"},
+    {"args": ["kuvvet", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "3–5", "txt_has": "%80–90", "kaynak": "B13 §12, Tablo F.7"},
+    {"args": ["guc", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "2–5", "txt_has": "%30–70", "kaynak": "B13 §12, Tablo F.7"},
+    {"args": ["kemik", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "5", "sets": 5, "txt_has": "%85", "kaynak": "B33B §3 (LIFTMOR), B6A"},
+    {"args": ["kosu", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "4–6", "kaynak": "Tablo F.7"},
+    {"args": ["kosu", "s", false, "a", "Standing calf raise (machine, Smith, single-leg dumbbell)"], "range": "6–10", "kaynak": "B20 Tablo 20.1"}
+  ],
+  "agri": [
+    {"bolge": "Aşil tendonu", "lim": 5, "kaynak": "Ağaç B, B16A (M-B)"},
+    {"bolge": "Kaval kemiği iç yüzü", "lim": 4, "ge": 1, "mor": 1, "kaynak": "Ek F.9, B22 §7 (M-B)"},
+    {"bolge": "Omuz", "lim": 5, "kaynak": "B16A kural 2 (M-A)"},
+    {"bolge": "Bel", "lim": 5, "kaynak": "B16A kural 2 (M-A)"}
+  ],
+  "beslenme": {"ogun_g_kg_vucut": 0.4, "acik_yagsiz_kutle_g_kg": [2.3, 3.1], "kaynak": "B8 karar kuralı 2 ve 3"},
+  "program": {"kuvvet_ana_hareket_haftada_en_az": 2, "yogun_hafta_hareket": 4, "yogun_hafta_set": 2, "kaynak": "B13 (M-A); B34 Vaka 2, Ağaç C"}
+}

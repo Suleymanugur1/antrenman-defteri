@@ -2,6 +2,9 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Öneriler kitapla tek tek karşılaştırıldı ve düzeltildi: güçte 2–5 tekrar, kemikte %85 üstü 5 × 5, koşucuda ağır baldır, kuvvette squat ve bench haftada 2 kez ağır
+- 2026-12-09 — Yoğun hafta artık tam vücut (squat, kalça menteşesi, press, çekiş; 2'şer set); ısınma önerisi çalışma tekrarına göre (ağırda 3 set, ortada 1 set)
+- 2026-12-09 — Ağrı kuralı: kaval kemiğinde 4/10 ve üstü (ertesi gün dahil) uyarır; omuz, bel, kasık için genel kural (≤5/10, ertesi sabah artmıyor)
 - 2026-12-09 — Takvimde geçmiş güne kilo, koşu, tenis ya da aktivite eklenebilir ("Ekle"); program kurulmadan önceki günler "planlı" sayılmaz
 - 2026-12-09 — Yedek web'de dosya olarak indirilir ya da metin olarak kopyalanır; ilk açılışta form doldurmadan yedekten yüklenebilir
 - 2026-12-09 — Düzeltmeler: Takvim yenilenince eski görünmüyor; boş tenis kaydı ve skorsuz maçın galibiyet sayılması önlendi; tenis oynamayana tenis düğmeleri gösterilmez; form hataları formun içinde yazar
