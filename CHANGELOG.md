@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Ağrı / rehab (Program sekmesi ya da Bugün → Rehab): dirsek, omuz, diz önü, Aşil, bel, kasık için kırmızı bayrak soruları, evreli program ve ağrı kuralı; hareketler salon günlerinin sonuna eklenir
 - 2026-12-09 — Hareket notu: seansta "Not" ile yaz (ör. koltuk yüksekliği 4); her seansta ve salon modunda o hareketin altında görünür
 - 2026-12-09 — Atlas'ta kas toparlanması: son 72 saatte çalışan kaslar renkli, dinlenmiş büyük gruplar yazılı
 - 2026-12-09 — Ağrı yalnız ilgili bölgenin hareketlerinde yük artışını durdurur (dirsek ağrısı squat'ı etkilemez)

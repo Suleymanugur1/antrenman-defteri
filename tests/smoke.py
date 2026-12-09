@@ -195,6 +195,15 @@ async def run(width):
         assert 'veri yok' not in txt, 'beşgen puanları hesaplanmadı'
         await shot('05-profil')
 
+        # rehab: "dizim ağrıyor" akışı
+        await go('program'); await pg.click('#rh-start'); await pg.wait_for_timeout(100)
+        await pg.click('#modal-c button:has-text("Patellar")'); await pg.click('#rf-no'); await pg.click('[data-re="0"]'); await pg.wait_for_timeout(250)
+        rt = await pg.inner_text('#p-rehab'); assert 'Ağrı kuralı' in rt and 'evre 1/' in rt, rt
+        if OUT: await pg.screenshot(path=os.path.join(OUT, f'{width}-07-rehab.png'), full_page=False)
+        n = await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=S.program.week.find(x=>x.items.some(i=>i.ex));return a.withRehab(d).items.find(i=>i.ex).ex.filter(e=>e.rehab).length})()")
+        assert n >= 2, f'rehab hareketleri salon gününe eklenmedi: {n}'
+        await pg.click('#rh-next'); await pg.wait_for_timeout(150); assert 'evre 2/' in await pg.inner_text('#p-rehab')
+        await pg.click('#rh-end'); await pg.click('#m-y'); await pg.wait_for_timeout(150); assert await pg.locator('#rh-start').count() == 1
         # ekipmansız seans ve blok sonu hedef değiştirme
         hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',['guc'],{});a.homeSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
         print('evde:', hm); assert len(hm) >= 4 and not any(n.startswith(('Squat (', 'Leg press', 'Bench', 'Lat pulldown', 'Seated', 'Lying', 'Romanian')) for n in hm), hm

@@ -21,7 +21,7 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 2. Hayat takibi kalanları: ~~dirsek/ağrı takibi, kordaj hatırlatması, sebze-meyve alışkanlığı~~ (yapıldı 2026-12-09; ağrı seans sonu kartında, Profil'den açılır). Kalan: piyano/kitap günlüğü (eleştirmen: en sona; kitap adı otomatik dolsun, yalnız sayfa/dakika sorulsun).
 3. Freeletics maddeleri: ~~seans sonu Kolay/Tam/Zor~~ (yapıldı: RIR girilmemişse Kolay +1 basamak, Zor artışı durdurur; tek dokunuş kayıt, ağrılı seans, aralık altı ve tek set hariç), ~~"ekipman yok" modu ("Evdeyim"; 30 dk için mevcut "Kısa seans"), blok sonu ek hedef sorusu~~ (yapıldı 2026-12-09).
 4. ~~Seans sonu özet kartı, kas toparlanma haritası (Atlas, 72 sa), hareket notu (profile.exNotes)~~ (yapıldı 2026-12-09).
-5. Rehabilitasyon ve koruma modülü (aşağıdaki bölüm).
+5. ~~Rehabilitasyon ve koruma modülü~~ (ilk sürüm yapıldı 2026-12-09: data.json `rehab`, 6 bölge, evreler elle ilerler; profile.rehab={b,e,d}). Kalan: kartı olmayan 12 hareket için teknik kartı (omuz izometrik dış rotasyon, skapular sıkıştırma, masada/duvarda kaydırma, full can; kedi-deve, kuş-köpek; eğimli tek bacak squat, sıçrama-iniş, basamaktan inme; pogo) — kartlar eklenince evrelere girsin; ertesi sabah ağrısına göre otomatik evre önerisi; kasık ve diz önü kaynakta zayıf.
 6. İlk açılış tanıtımı, turnuva modu, kayak hazırlığı, uyku-performans, büyük yazı/tema, uzun basma kısayolları, widget.
 7. Denetim kalanları (seans düzenleme, program sayfası katlanır günler, hareket çeşidi seçimi, kelime birliği).
 Sonda yeniden kullanıcı testi. Her iş bitince ayrı push (derleme sürümü artar); yarım iş push edilmez.

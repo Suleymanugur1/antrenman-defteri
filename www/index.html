@@ -90,6 +90,7 @@ nav.tabs a.on{color:var(--ac);font-weight:600}
 .pain{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:end;margin-top:6px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.chk input{width:20px;min-height:20px;flex:0 0 auto}
 .noten .ten-only{display:none!important}
+#p-rehab .ev,#modal-c .ev{white-space:normal}
 </style>
 <section id="v-bugun" class="wrap">
   <div class="today-head"><div><div class="mu" id="t-date"></div><h1>Bugün</h1></div></div>
@@ -167,6 +168,8 @@ details ol,details ul{padding-left:20px;margin:0 0 12px}details li{margin:4px 0;
   <div class="card"><h3>Bu hafta yapılan: kas grubu başına kesirli set</h3>
     <p class="mu sm" style="margin:4px 0 8px">Ana kas 1 set, sinerjist yarım set sayılır (Ek A'daki sinerjist sütunundan). Kırmızı çizgi 10 set (başlangıç), çubuk sonu 20 set. <span class="ev">M-A / M-B</span></p>
     <div id="t-vol"></div></div>
+  <h2>Ağrı / rehab</h2>
+  <div id="p-rehab"></div>
   <h2>Program aksarsa: dört karar ağacı</h2>
   <p class="mu sm">Her ağaç aynı iki soruyla başlar: kırmızı bayrak var mı, sorun gerçek ve kalıcı mı? Her dal tek bir değişiklikle ve bir yeniden ölçüm tarihiyle biter.</p>
   <div class="warn"><b>Kırmızı bayrak, egzersizi bırak:</b> eforla göğüs ağrısı, efor senkopu, yeni çarpıntı, orantısız nefes darlığı; noktasal kemik hassasiyeti, gece ağrısı; bacağa yayılan ağrı, nörolojik bulgu, tendon kopması şüphesi; yoğun seanstan sonra orantısız kas ağrısı, şişlik ve koyu idrar (aynı gün). <span class="ev">UG; güçlü</span></div>
@@ -406,7 +409,35 @@ const busyNow=()=>!!(S.profile&&S.profile.busy===ymd(weekStart()));
 const BUSYEX=[['Uyluk ön','Squat (back, front, goblet, Smith)'],['Hamstring','Romanian or stiff-leg deadlift'],['Göğüs','Bench press (barbell, Smith, dumbbell)'],['Sırt','Chest-supported row, single-arm dumbbell row']];
 function busyDay(day){ // kitap Vaka 2 / B14 / Ağaç C: tam vücut × 2, ana harekette 2 set; kolay koşu önce kesilir
   return{...day,items:(day.items||[]).filter(i=>!(i.kind==='kosu'&&!i.hard)).map(i=>i.ex?{...i,label:'Tam vücut · yoğun hafta',ex:BUSYEX.map(([grp,name])=>{const big=e=>!e.prot&&e.grp===grp&&!/^(10–20|10–15|12–15)$/.test(e.range||'');const own=i.ex.find(big)||(S.program?S.program.week.flatMap(w=>w.items.flatMap(x=>x.ex||[])).find(big):null);const o=own||i.ex.find(e=>e.name===name)||{};return{range:'6–10',rest:120,...o,grp:o.grp||grp,name:o.name||name,sets:2,dose:'Yoğun hafta: 2 set, 1–3 RIR'}})}:i.kind==='kosu'?{...i,note:'Yoğun hafta: 15–20 dk aralıklı ya da hiç. Kolay koşu bu hafta yok.'}:i)}}
-function todayPlan(){if(!S.program)return null;const d=S.program.week[wd(new Date())];return busyNow()?busyDay(d):d}
+function todayPlan(){if(!S.program)return null;const d=S.program.week[wd(new Date())];return withRehab(busyNow()?busyDay(d):d)}
+/* rehab bloğu: etkin rehab evresinin hareketleri salon günlerinin sonuna eklenir (programı değiştirmez) */
+const RH=()=>S.profile&&S.profile.rehab&&S.profile.rehab.b?S.profile.rehab:null;
+function rhRow(){const r=RH();return r?(DATA.rehab||[]).find(x=>x.bolge===r.b):null}
+function rhEx(){const r=RH(),row=rhRow();if(!row)return[];const ev=row.evreler[Math.min(r.e||0,row.evreler.length-1)];return ev.egz.map(e=>{const m=String(e.doz||'').match(/(\d+)\s*[×x]\s*(\d+(?:[–-]\d+)?)/);return{grp:e.grp,name:e.ad,rehab:1,prot:1,sets:m?Math.min(+m[1],5):2,range:m?m[2].replace('-','–'):'',rest:60,dose:'Rehab: '+(e.doz||'doz kaynakta yok; ağrı kuralına göre, 2 set uygulamanın varsayılanı')}})}
+function withRehab(d){const ex=rhEx();if(!d||!ex.length)return d;let done=false;return{...d,items:(d.items||[]).map(i=>{if(!i.ex||done)return i;done=true;return{...i,ex:[...i.ex.filter(e=>!ex.some(x=>x.name===e.name)),...ex]}})}}
+function rehabFlow(step,b){const L=DATA.rehab||[];if(!L.length){toast('Rehab verisi yüklenemedi.');return}
+  if(!step){modal(`<h3>Ağrı / rehab</h3><p class="mu sm">Hangi bölge? Bu bölüm tanı koymaz; ağrıyı yöneten egzersiz programı verir.</p>${L.map((x,i)=>`<button data-rb="${i}" style="display:block;width:100%;text-align:left;margin:6px 0">${esc(x.bolge)}</button>`).join('')}<div class="row" style="margin-top:8px"><button id="rf-x">Vazgeç</button></div>`,c=>{c.querySelector('#rf-x').onclick=close;c.querySelectorAll('[data-rb]').forEach(x=>x.onclick=()=>rehabFlow('flag',+x.dataset.rb))});return}
+  const row=L[b];
+  if(step==='flag'){modal(`<h3>${esc(row.bolge)}</h3><p class="sm" style="margin:6px 0"><b>Önce kırmızı bayraklar.</b> Bunlardan biri varsa egzersiz programı değil değerlendirme gerekir:</p><ul class="sm" style="padding-left:18px">${row.bayrak.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><div class="row"><button class="pri" id="rf-no">Hiçbiri yok</button><button id="rf-yes">Biri var</button></div>`,c=>{
+      c.querySelector('#rf-yes').onclick=()=>modal(`<h3>Değerlendirme</h3><p class="sm">Bu bulguda önce hekim değerlendirmesi gerekir; ağrılı bölgeyi yükleme. Ağrısız bölgelerin çalışması sürebilir. <span class="ev">UG; güçlü</span></p><div class="row"><button class="pri" id="rf-c">Tamam</button></div>`,c2=>{c2.querySelector('#rf-c').onclick=close});
+      c.querySelector('#rf-no').onclick=()=>rehabFlow('stage',b)});return}
+  if(step==='stage'){const cur=RH()&&RH().b===row.bolge?RH().e||0:0;modal(`<h3>${esc(row.bolge)}: evre seç</h3><p class="mu sm">Şu anki durumuna en uyan evre. Emin değilsen ilkini seç; geçiş ölçütü tutunca ilerlersin.</p>${row.evreler.map((e,i)=>`<button data-re="${i}" class="${i===cur?'pri':''}" style="display:block;width:100%;text-align:left;margin:6px 0;height:auto;padding:8px 10px"><b>${esc(e.ad)}</b><br><span class="sm" style="opacity:.85">${esc(e.hedef||'')}</span></button>`).join('')}<div class="row"><button id="rf-b">Geri</button></div>`,c=>{c.querySelector('#rf-b').onclick=()=>rehabFlow();c.querySelectorAll('[data-re]').forEach(x=>x.onclick=async()=>{S.profile={...S.profile,rehab:{b:row.bolge,e:+x.dataset.re,d:today()}};close();renderAll();if(location.hash!=='#program')location.hash='#program';await save('profile',S.profile);toast('Rehab bloğu salon günlerinin sonuna eklendi.')})});return}
+}
+function renderRehab(){const el=$('#p-rehab');if(!el)return;const r=RH(),row=rhRow();
+  if(!row){el.innerHTML=`<div class="card"><p class="sm" style="margin:0 0 8px">Sık ağrıyan bölgeler (dirsek, omuz, diz önü, Aşil, bel, kasık) için kaynağa dayalı evreli egzersiz programı. Hareketler salon günlerinin sonuna eklenir.</p><button id="rh-start">Bölge seç</button></div>`;$('#rh-start').onclick=()=>rehabFlow();return}
+  const i=Math.min(r.e||0,row.evreler.length-1),ev=row.evreler[i];
+  el.innerHTML=`<div class="card"><div class="mu sm">${esc(row.bolge)} · evre ${i+1}/${row.evreler.length} · başlangıç ${esc((r.d||'').split('-').reverse().join('.'))}</div><h3 style="margin:2px 0 6px">${esc(ev.ad)}</h3><p class="sm" style="margin:0 0 6px">${esc(ev.hedef||'')}</p>
+   <ul class="dose">${ev.egz.map(e=>`<li><button class="exn" data-info="${esc(e.grp+'|'+e.ad)}">${esc(e.ad)}</button> <span class="mu">· ${esc(e.doz||'doz kaynakta yok')}</span> <span class="ev">${esc(e.ev||'')}</span></li>`).join('')}</ul>
+   <div class="warn"><b>Ağrı kuralı:</b> ${esc(row.kural.metin)} <span class="ev">${esc(row.kural.ev)}</span></div>
+   ${row.siklik&&row.siklik.metin?`<p class="sm" style="margin:6px 0">Sıklık: ${esc(row.siklik.metin)} <span class="ev">${esc(row.siklik.ev)}</span></p>`:''}
+   ${ev.gecis?`<p class="sm" style="margin:6px 0"><b>Sonraki evreye geçiş:</b> ${esc(ev.gecis)}</p>`:''}
+   ${(ev.yap||[]).length?`<p class="sm" style="margin:6px 0 0"><b>Yap:</b> ${ev.yap.map(esc).join('; ')}</p>`:''}${(ev.yapma||[]).length?`<p class="sm" style="margin:2px 0 0"><b>Yapma:</b> ${ev.yapma.map(esc).join('; ')}</p>`:''}
+   <p class="mu sm" style="margin:6px 0 0">Kaynak: ${esc(row.kaynak)}. Ameliyat sonrası ya da tanı konmuş durumda hekiminin ve fizyoterapistinin programı önce gelir.</p>
+   ${!S.program||!(S.program.salon||[]).length?'<p class="sm" style="margin:6px 0 0">Salon programın yok: bu hareketleri ayrı yap; "Salon seansı başlat" salon günü olmayan günde rehab listesini açar. Sıklık kaynakta yoksa haftada 2–3 gün uygulamanın varsayılanı.</p>':''}
+   <div class="tools">${i<row.evreler.length-1?'<button class="pri" id="rh-next">Geçiş ölçütü tuttu: sonraki evre</button>':''}${i>0?'<button id="rh-prev">Önceki evreye dön</button>':''}<button id="rh-end">Rehabı bitir</button></div></div>`;
+  const setE=async e=>{S.profile={...S.profile,rehab:{...r,e,d:today()}};renderAll();await save('profile',S.profile)};
+  const n=$('#rh-next');if(n)n.onclick=()=>setE(i+1);const pv=$('#rh-prev');if(pv)pv.onclick=()=>setE(i-1);
+  $('#rh-end').onclick=()=>modal(`<h3>Rehab bitsin mi?</h3><p class="mu sm">Hareketler salon günlerinden çıkar. Kayıtların silinmez.</p><div class="row"><button class="pri" id="m-y">Bitir</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{const {rehab,...rest}=S.profile;S.profile={...rest,rehab:{}};close();renderAll();await save('profile',S.profile)}})}
 
 /* ---------- günün tek işi ve iş sayacı (Profil'den açılır, varsayılan kapalı) ---------- */
 const LF=()=>(S.profile&&S.profile.life)||{};
@@ -536,10 +567,10 @@ function renderDaily(){
     <div class="grid3" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px">${[1,2,3,4,5].map(i=>`<button data-iyi="${i}" aria-label="İyilik ${i}">${i}</button>`).join('')}</div>
     <div class="row mu sm" style="justify-content:space-between;margin-top:2px"><span style="flex:0 0 auto">kötü</span><span style="flex:0 0 auto;white-space:nowrap">çok iyi</span></div>
     ${wT?'':`<div class="row" style="margin-top:10px"><input inputmode="decimal" id="qw" placeholder="Sabah kilo (kg)" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`}
-    <div class="tools"><button class="ghost" id="dl-open">Ağrı ya da ayrıntı</button></div></div>`;
+    <div class="tools"><button class="ghost" id="dl-open">Ağrı ya da ayrıntı</button><button class="ghost" id="rh-open">Rehab</button></div></div>`;
     el.querySelectorAll('[data-iyi]').forEach(b=>b.onclick=()=>quickDaily({iyi:+b.dataset.iyi}));
     const qs=el.querySelector('#qw-s');if(qs)qs.onclick=()=>{const kg=num(el.querySelector('#qw').value);if(kg)quickWeight(kg)};
-    $('#dl-open').onclick=dailyForm;return}
+    $('#dl-open').onclick=dailyForm;$('#rh-open').onclick=()=>rehabFlow();return}
   el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b style="flex:1">Sabah kontrolü</b><button class="ghost" id="dl-open" style="flex:0 0 auto">Düzenle</button></div><div class="mu sm">${[t.uyku!=null?'Uyku '+fmt(t.uyku)+' sa':'',t.iyi?'İyilik '+t.iyi+'/5':'',t.yorg?'Yorgunluk '+t.yorg+'/5':'',t.nabiz?'Sabah nabzı '+t.nabiz:'',t.protein?'Protein '+t.protein+' g':'',t.adim?fmt(t.adim,0)+' adım':'',wT?'Kilo '+fmt(wT.kg)+' kg':''].filter(Boolean).join(' · ')}${(t.agri||[]).length?'<br>Ağrı: '+t.agri.map(a=>esc(a.bolge)+' '+(a.sira??'–')+'/'+(a.sabah??'–')).join(', '):''}</div></div>`;
   $('#dl-open').onclick=dailyForm;
   if(!wT){el.querySelector('.card').insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:8px"><input inputmode="decimal" id="qw" placeholder="Sabah kilo (kg)" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`);el.querySelector('#qw-s').onclick=()=>{const kg=num(el.querySelector('#qw').value);if(kg)quickWeight(kg)}}
@@ -614,10 +645,10 @@ const HOME={'Göğüs':['Göğüs','Push-up'],'Sırt':['Sırt','Pull-up and chin
 function homeSession(){if(draft){confirmReplaceDraft(homeSession);return}
   const p=todayPlan();const g=p&&(p.items||[]).find(i=>i.ex);if(!g)return;const seen=new Set();
   const ex=g.ex.map(x=>HOME[x.grp]).filter(Boolean).filter(([gr,n])=>!seen.has(n)&&seen.add(n)).map(([grp,name])=>{const o=g.ex.find(x=>HOME[x.grp]&&HOME[x.grp][1]===name)||{};return{name,grp,range:'',rest:90,home:1,sets:Array.from({length:Math.min(o.sets||2,3)},()=>({kg:'',r:'',rir:''}))}});
-  draft={type:'salon',date:today(),title:g.label+' · evde',home:1,ex};saveDraft();renderDraft();toast('Ekipmansız: her seti tükenmeye 0–3 tekrar kala bitir (B11; hafif yükte de kas kazanılır). Kol hareketleri çıkarıldı. Barfiks ve dead hang bar ister, yoksa çıkar. Plank ve dead hang\'de tekrar yerine saniye yaz.');$('#t-active').scrollIntoView({behavior:'smooth'});
+  draft={type:'salon',date:today(),title:g.label+' · evde',home:1,ex};saveDraft();renderDraft();toast('Plan ekipmansız hareketlere çevrildi; kol hareketleri çıkarıldı.');$('#t-active').scrollIntoView({behavior:'smooth'});
 }
 function startDraft(){if(draft){confirmReplaceDraft(startDraft);return}
-  const p=todayPlan();const g=p&&(p.items||[]).find(i=>i.ex);
+  const p=todayPlan();const g=(p&&(p.items||[]).find(i=>i.ex))||(rhEx().length?{label:'Rehab · '+RH().b,ex:rhEx()}:null);
   draft={type:'salon',date:today(),title:g?g.label:'Salon',ex:(g?g.ex:[]).map(x=>({name:x.name,grp:x.grp,range:x.range,rest:x.rest||120,sets:Array.from({length:x.sets||3},()=>({kg:'',r:'',rir:''}))}))};
   try{draft.ex.forEach(e=>sugToPh(e,suggestSets(e)))}catch(e){}
   saveDraft();
@@ -666,7 +697,7 @@ function loadDraft(){try{const d=JSON.parse(localStorage.getItem('ad-draft')||'n
 function renderDraft(){saveDraft();
   const box=$('#t-active');$('#t-quick').classList.toggle('hidden',!!draft);
   if(!draft){box.innerHTML='';return}
-  const old=draft.date!==today();box.innerHTML=`<h2>${esc(draft.title)} · kayıt</h2>${old?`<p class="warn">Bu yarım kalmış seans ${esc(draft.date.split('-').reverse().join('.'))} tarihli. Kaydedersen o güne yazılır; istemiyorsan Vazgeç.</p>`:''}<p class="mu sm" style="margin:-4px 0 8px">Gri sayılar öneridir; yalnız yazdığın ya da "Öneriyi yaz" dediğin setler kaydedilir.</p>`+draft.ex.map((e,i)=>`<div class="ex" data-i="${i}"><div class="hd"><div><h3><button class="exn" data-info="${esc(e.grp+'|'+e.name)}">${esc(e.name)}</button></h3><span class="tag">${esc(e.grp)}</span> ${e.range?`<span class="tag ac">${esc(e.range)} tekrar</span>`:''}<div style="margin-top:4px">${hint(e)}${exNote(e.name)?`<br><span class="sm">Not: ${esc(exNote(e.name))}</span>`:''}</div></div><button class="x" data-rmx="${i}" aria-label="Egzersizi çıkar">×</button></div>
+  const old=draft.date!==today();box.innerHTML=`<h2>${esc(draft.title)} · kayıt</h2>${draft.home?`<p class="mu sm" style="margin:4px 0">Ekipmansız: her seti tükenmeye 0–3 tekrar kala bitir; yük 1RM'in yaklaşık %30'unun altına inmedikçe kas kazanımı benzer <span class="ev">Ek F, B11</span>. Barfiks ve dead hang bar ister, yoksa çıkar. Plank ve dead hang'de tekrar yerine saniye yaz.</p>`:''}${old?`<p class="warn">Bu yarım kalmış seans ${esc(draft.date.split('-').reverse().join('.'))} tarihli. Kaydedersen o güne yazılır; istemiyorsan Vazgeç.</p>`:''}<p class="mu sm" style="margin:-4px 0 8px">Gri sayılar öneridir; yalnız yazdığın ya da "Öneriyi yaz" dediğin setler kaydedilir.</p>`+draft.ex.map((e,i)=>`<div class="ex" data-i="${i}"><div class="hd"><div><h3><button class="exn" data-info="${esc(e.grp+'|'+e.name)}">${esc(e.name)}</button></h3><span class="tag">${esc(e.grp)}</span> ${e.range?`<span class="tag ac">${esc(e.range)} tekrar</span>`:''}<div style="margin-top:4px">${hint(e)}${exNote(e.name)?`<br><span class="sm">Not: ${esc(exNote(e.name))}</span>`:''}</div></div><button class="x" data-rmx="${i}" aria-label="Egzersizi çıkar">×</button></div>
    <div class="sets"><span></span><span class="h">kg</span><span class="h">Tekrar</span><span class="h">RIR</span><span></span>${e.sets.map((s,j)=>`<span class="mu">${j+1}</span><input inputmode="decimal" data-f="kg" data-j="${j}" value="${esc(s.kg)}" placeholder="${esc(s.sk||'')}"><input inputmode="numeric" data-f="r" data-j="${j}" value="${esc(s.r)}" placeholder="${esc(s.sr||'')}"><input inputmode="numeric" data-f="rir" data-j="${j}" value="${esc(s.rir)}"><button class="x" data-rms="${j}" aria-label="Seti sil">×</button>`).join('')}</div>
    <div class="tools"><button data-adds="${i}">+ Set</button><button data-rest="${e.rest||120}">Dinlenme ${Math.floor((e.rest||120)/60)}:${p2((e.rest||120)%60)}</button>${e.sets.some(s=>s.sr&&!s.r)?`<button data-fill="${i}">Öneriyi yaz</button>`:''}<button data-copy="${i}">Son seansı kopyala</button><button data-warm="${i}">Isınma</button><button data-note="${i}">Not</button></div></div>`).join('')+
    `<div class="tools"><button class="pri" id="d-gym">Salon modu</button><button id="d-plate">Plaka hesabı</button></div>`+
@@ -927,7 +958,7 @@ function renderProgramForm(){const pf=$('#p-form');if(pf&&pf.open&&pf.dataset.di
   if(S.program){pSal=new Set(S.program.salon);pTen=new Set(S.program.tenis);$('#p-goal').value=S.program.goal;$('#p-run').value=S.program.runs;$('#p-mod').value=S.program.mod||'Koşu';$('#p-pil').value=S.program.pil||0;$('#p-lvl').value=S.program.lvl||'a';$('#p-blk').value=S.program.blockLen||6}
   dayBtns($('#p-salon'),pSal);dayBtns($('#p-tenis'),pTen);
 }
-function renderProgram(){
+function renderProgram(){renderRehab();
   const P=S.program,o=$('#p-out');const pf=$('#p-form'),pt=$('#p-top');
   if(pf){if(!P){pf.open=true;$('#p-fsum').textContent='Programı kur'}else{if(!pf.dataset.touched)pf.open=false;$('#p-fsum').textContent='Hedefi ya da günleri değiştir, yeni blok başlat'}}
   if(pt){const bw0=P&&blockWeek();pt.innerHTML=P?`<div class="card" style="border-left:4px solid var(--ac)"><div class="mu sm">Şu anki blok</div><b style="font-size:18px">${esc(GOALT[P.goal])}${(P.extra||[]).length?' + '+P.extra.map(g=>esc(GOALT[g])).join(' + '):''}</b><p class="sm" style="margin:4px 0 0">Blok ${P.blockNo||1}${bw0?` · hafta ${Math.min(bw0.k,bw0.L)}/${bw0.L}`:''} · ${esc(P.model)} · başlangıç ${esc((P.blockStart||P.made||'').split('-').reverse().join('.'))}</p><p class="mu sm" style="margin:4px 0 0">Haftanın planı aşağıda. Bugünkü seans Bugün ekranında.</p>
@@ -1094,10 +1125,10 @@ $('#w-save').onclick=async()=>{const kg=num($('#w-kg').value);if(!kg){toast('Kil
 /* ---------- ATLAS ---------- */
 let aG='Göğüs';
 /* kas toparlanma: son 72 saatte çalışan kaslar (ana kas 1, sinerjist 0,5 set) */
-function recovery(){const now=Date.now(),R={};sessionsSorted().filter(s=>s.type==='salon').forEach(s=>{const t=new Date(s.date+'T'+(s.t||'12:00')).getTime();const h=(now-t)/36e5;if(h<0||h>72)return;
+function recovery(){const now=Date.now(),R={};sessionsSorted().filter(s=>s.type==='salon').forEach(s=>{if(s.date>today())return;const t=new Date(s.date+'T'+(s.t||'12:00')).getTime();const h=Math.max(0,(now-t)/36e5);if(h>72)return;
   (s.ex||[]).forEach(e=>{const n=e.sets.length;const add=(g,v)=>{const r=R[g]||(R[g]={sets:0,h:99});r.sets+=v;r.h=Math.min(r.h,h)};add(e.grp,n);synOf(e.name,e.grp).forEach(g=>add(g,n*.5))})});return R}
 function renderRecovery(R){const el=$('#a-rec');if(!el)return;const big=['Göğüs','Sırt','Omuz','Uyluk ön','Hamstring','Kalça'];const busy=Object.entries(R).filter(([g,r])=>r.sets>=1).sort((a,b)=>a[1].h-b[1].h);
-  el.innerHTML=busy.length?`<div class="card"><b class="sm">Son 72 saat</b><p class="sm" style="margin:4px 0">${busy.map(([g,r])=>`<span style="white-space:nowrap"><i style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${r.h<48?'var(--ac)':'var(--wa)'};margin-right:4px"></i>${esc(g)} ${fmt(r.sets)} set · ${r.h<24?'bugün/dün':Math.floor(r.h/24)+' gün önce'}</span>`).join(' · ')}</p><p class="mu sm" style="margin:0">Dinlenmiş büyük gruplar: ${big.filter(g=>!R[g]||R[g].h>=48).join(', ')||'yok'}. Aynı kası yükleyen ağır seanslar arasında en az 24–48 saat <span class="ev">M-D</span>; tükenişe giden yüksek hacimde toparlanma 72 saati bulabilir <span class="ev">P-C</span>.</p></div>`:''}
+  el.innerHTML=busy.length?`<div class="card"><b class="sm">Son 72 saat</b><p class="sm" style="margin:4px 0">${busy.map(([g,r])=>`<span style="white-space:nowrap"><i style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${r.h<48?'var(--ac)':'var(--wa)'};margin-right:4px"></i>${esc(g)} ${fmt(r.sets)} set · ${r.h<24?'bugün/dün':Math.floor(r.h/24)+' gün önce'}</span>`).join(' · ')}</p><p class="mu sm" style="margin:0">Dinlenmiş büyük gruplar: ${big.filter(g=>!R[g]||R[g].sets<1||R[g].h>=48).join(', ')||'yok'}. Aynı kası yükleyen ağır seanslar arasında en az 24–48 saat <span class="ev">M-D</span>; tükenişe giden yüksek hacimde toparlanma 72 saati bulabilir <span class="ev">P-C</span>. Renk eşiği 48 saat ve yardımcı kasın yarım set sayılması uygulamanın seçimi.</p></div>`:''}
 function renderAtlas(){const RC=recovery();renderRecovery(RC);
   $('#a-g').innerHTML=GROUPS.map(g=>`<button class="${g===aG?'on':''}" data-g="${esc(g)}">${RC[g]&&RC[g].sets>=1?`<i style="background:${RC[g].h<48?'var(--ac)':'var(--wa)'}"></i>`:''}${esc(g)}</button>`).join('');
   const q=$('#a-q').value.trim().toLocaleLowerCase('tr');
@@ -1212,7 +1243,7 @@ function sessionEnd(id,pr){const s=S.sessions[id];if(!s)return;const sal=s.type=
   const draw=c=>{const x=S.sessions[id]||s;c.innerHTML=`<h3>${sal?'Seans kaydedildi':'Tenis kaydedildi'}</h3>
    ${sal?`<p class="sm" style="margin:6px 0 2px">${(s.ex||[]).length} hareket · ${nS} set</p><p class="mu sm" style="margin:0 0 6px">${Object.entries(vol).sort((a,b)=>b[1]-a[1]).map(([g,v])=>esc(g)+' '+fmt(v)).join(' · ')}</p><p class="mu sm" style="margin:0">Set sayısı; yardımcı kas yarım sayılır.</p>`:''}
    ${pr.length?`<div class="okm"><b>Yeni rekor (tahmini 1 tekrar maks.)</b>${pr.map(r=>`<br>${esc(r.name)}: ${fmt(Math.round(r.old*10)/10)} → <b>${fmt(Math.round(r.v*10)/10)} kg</b>`).join('')}</div>`:''}
-   ${sal?`<p style="margin:12px 0 4px"><b>Nasıldı?</b> <span class="mu sm">isteğe bağlı</span></p><div class="row">${[['k','Kolay'],['t','Tam kararında'],['z','Zor']].map(([k,l])=>`<button data-fe="${k}" class="${x.feel===k?'pri':''}" aria-pressed="${x.feel===k}">${l}</button>`).join('')}</div><p class="mu sm" style="margin:4px 0 0">RIR girmediysen bir sonraki öneriyi ayarlar: Kolay yükü bir basamak artırır, Zor artırmaz. Uygulamanın kuralı; kitap: setler tükenmeye 1–3 tekrar kala biter.</p>`:''}
+   ${sal?`<p style="margin:12px 0 4px"><b>Nasıldı?</b> <span class="mu sm">isteğe bağlı</span></p><div class="row">${[['k','Kolay'],['t','Tam kararında'],['z','Zor']].map(([k,l])=>`<button data-fe="${k}" class="${x.feel===k?'pri':''}" aria-pressed="${x.feel===k}">${l}</button>`).join('')}</div><p class="mu sm" style="margin:4px 0 0">RIR girmediysen bir sonraki öneriyi ayarlar: Kolay yükü bir basamak artırır, Zor artırmaz. Uygulamanın kuralı; kitap: hipertrofide setler tükenmeye 0–3, kuvvette 1–3 tekrar kala biter (Ek F).</p>`:''}
    ${ag?`<p style="margin:12px 0 4px"><b>Ağrı var mı?</b> <span class="mu sm">0–10, isteğe bağlı</span></p><select id="se-b" aria-label="Bölge">${AGRB.map(b=>`<option ${(x.agri?x.agri.b:lb)===b?'selected':''}>${esc(b)}</option>`).join('')}</select>
      <div class="grid3" style="grid-template-columns:repeat(6,minmax(0,1fr));margin-top:6px">${['Yok',1,2,3,4,5,6,7,8,9,10].map((v,i)=>`<button data-ag="${i}" class="${x.agri&&x.agri.v===i?'pri':''}" style="padding:0">${v}</button>`).join('')}</div>`:''}
    <div class="row" style="margin-top:12px"><button class="pri" id="se-c">Kapat</button></div>`;
@@ -1235,7 +1266,7 @@ function progressBox(name){const pts=[];sessionsSorted().reverse().forEach(s=>{i
     sv=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:70px" role="img" aria-label="Tahmini 1 tekrar maks. gelişimi"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${xy.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>${xy.map(a=>`<circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="2.5" fill="var(--ac)"/>`).join('')}</svg>`}
   return`<div class="card" style="margin:8px 0"><b class="sm">Gelişimin</b><p class="mu sm" style="margin:2px 0 4px">${pts.length} seans · en iyi tahmini 1 tekrar maks. ${fmt(Math.round(best.b*10)/10)} kg (${best.d.split('-').reverse().join('.')}) · son ${fmt(Math.round(last.b*10)/10)} kg</p>${sv}</div>`}
 function exInfo(key){
-  const i=key.indexOf('|');const grp=key.slice(0,i),name=key.slice(i+1);const row=EXMAP[key]||Object.values(EXMAP).find(r=>r.ad===name);const c=cardFor(row);
+  const i=key.indexOf('|');const grp=key.slice(0,i),name=key.slice(i+1);const row=EXMAP[key]||Object.values(EXMAP).find(r=>r.ad===name);const c=cardFor(row)||(DATA.ekE||[]).find(x=>x.ad===name)||null;
   modal(`<h3>${esc(name)}</h3><p style="margin:4px 0"><span class="tag">${esc(grp)}</span></p>${progressBox(name)}
    ${row?`<p class="sm" style="margin:8px 0 4px"><b>Hedef:</b> ${esc(row.hedef)}</p><p class="mu sm" style="margin:0 0 4px">Sinerjist ve yük alan: ${esc(row.sinerjist)}</p><p class="sm" style="margin:0 0 8px">${esc(row.not)}</p>`:''}
    ${c?`<div class="kart"><p style="margin:10px 0 2px"><b>Teknik kartı${c.ad!==name?': '+esc(c.ad):''}</b></p><dl>${['Kurulum','Hareket','Sık hatalar','İlerleme','Güvenlik','Alternatif','Not'].filter(k=>c[k]).map(k=>`<dt>${k}</dt><dd>${esc(c[k])}</dd>`).join('')}</dl><p class="ev">Teknik kartları uzman uzlaşısına dayanır (M-D).</p></div>`:'<p class="mu sm">Bu hareket için ayrı teknik kartı yok.</p>'}
@@ -1416,7 +1447,7 @@ function renderSettings(){document.body.classList.toggle('noten',!!(S.profile&&S
 function renderAll(){renderSettings();checkSetup();renderToday();renderLife();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();if(!$('#v-takvim').classList.contains('hidden'))renderHabits();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
-window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll};
+window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab};
 loadDraft();route();renderAll();initStore().then(()=>{setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000);setTimeout(()=>hcSync(false),2500)});
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem();hcSync(false)})}catch(e){}
 }
