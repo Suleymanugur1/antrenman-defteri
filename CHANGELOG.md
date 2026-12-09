@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Programdaki haftalık set tablosu tenis koruma ve rehab hareketlerini artık saymaz; omuz yükü olduğundan büyük görünmüyordu
 - 2026-12-09 — Aynı gün tenis ve salon: ağır bacak seansı tenis olmayan güne konur; aynı günde ikisi varsa planda ikisi de görünür ve aralarına 3–6 saat önerilir
 - 2026-12-09 — Kaydedilmiş seansı aç ve düzenle (Son kayıtlar'da dokun); yarım kalan seansa "Kayıt ekle → Bugünkü salon seansına ekle"; Takvim'den geçmiş güne salon seansı
 - 2026-12-09 — Düzeltmeler: kilo alma hedefi doğru yönde; Takvim'de işaretleyince Bugün güncellenir; Rehab açıkken Bugün'deki Rehab düğmesi programına gider
