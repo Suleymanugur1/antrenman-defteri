@@ -354,6 +354,9 @@ async def run(width):
         # geçmiş plan: program değişince eski günler eski plana göre sayılır
         hp = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const P=S.program,keep=[P.hist,P.since,P.first];const t=a.ymd(new Date());const past=a.addDays(t,-10);const w=(new Date(past).getDay()+6)%7;P.first=a.addDays(t,-40);P.since=t;P.hist=[{from:a.addDays(t,-40),to:t,k:[0,1,2,3,4,5,6].map(i=>i===w?['salon']:[]),salon:1,tenis:0,runs:0}];const h={auto:'salon',slots:['']};const r=a.due({...h,auto:'salon'},past);const wr=a.weekReview(a.ymd(a.weekStart(new Date(past)))).plan;[P.hist,P.since,P.first]=keep;return [r,wr&&wr.salon]}""")
         assert hp == [True, 1], hp
+        # Aşil: ertesi sabah 6/10 kural dışı
+        ak = await pg.evaluate("""()=>{const a=window.__ad,S=a.S(),t=a.ymd(new Date());const keep=S.daily;S.daily={list:[{d:t,agri:[{bolge:'Aşil tendonu',sira:5,sabah:6}]}]};const r=a.alerts().filter(x=>x.k==='pain'||x.k==='painok').map(x=>x.k)[0];S.daily=keep;return r}""")
+        assert ak == 'pain', ak
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')

@@ -2,6 +2,8 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Düzeltmeler: aynı anda kaydedilen seanslar birbirini ezmiyor; "Kitap bitti" o günün sayfalarını da kaydeder; konuşma zamanı gelen kişiler Bugün'de çıkar; bel ölçüsü Profil'de görünür
+- 2026-12-09 — Yoğun haftada haftalık değerlendirme ve spor serisi koruma dozuna göre sayılır; eski koşu nabız uyarısı takılı kalmaz; tendonda ertesi sabah ağrısı 5/10'u aşarsa kural bozuldu sayılır
 - 2026-12-09 — Programı değiştirince geçmiş haftalar eski plana göre sayılır; yoğun haftada Program sekmesi de koruma dozunu gösterir
 - 2026-12-09 — Düzeltmeler: haftalık alışkanlık oranı eklendiği haftadan başlar; "son 30 gün" 30 gün; seri kuralı Takvim'de yazıyor; aynı adla ikinci alışkanlık eklenmez; sabah kontrolünde değer sınırları; ilk açılışta yedek metinden de yüklenir; program kurarken gün seçili gelmez
 - 2026-12-09 — Öneri artık ilerliyor: aralığın üstüne ulaşmadıysan aynı yükle 1 tekrar fazla, ulaşınca yük artar (çift ilerleme); blokun son (hafif) haftasında setler yarıya iner
