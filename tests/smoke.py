@@ -193,6 +193,13 @@ async def run(width):
         assert 'veri yok' not in txt, 'beşgen puanları hesaplanmadı'
         await shot('05-profil')
 
+        # ekipmansız seans ve blok sonu hedef değiştirme
+        hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',['guc'],{});a.homeSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
+        print('evde:', hm); assert len(hm) >= 4 and not any(n.startswith(('Squat (', 'Leg press', 'Bench', 'Lat pulldown', 'Seated', 'Lying', 'Romanian')) for n in hm), hm
+        await pg.evaluate("(()=>{const a=window.__ad,S=a.S();S.program={...S.program,goal:'kas',extra:['guc'],blockStart:'2026-01-01',blockLen:6};a.renderAll()})()")
+        await go('bugun'); await pg.click('[data-swap="guc"]'); await pg.click('#m-y'); await pg.wait_for_timeout(200)
+        g = await pg.evaluate("[window.__ad.S().program.goal, window.__ad.S().program.extra]")
+        assert g[0] == 'guc' and 'kas' in g[1], g
         await go('atlas')
         assert await pg.locator('#a-out .exa').count() >= 3, 'atlas boş'
         await shot('06-atlas')

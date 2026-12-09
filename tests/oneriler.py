@@ -43,8 +43,8 @@ async def check():
         if abs(n['lo'] - 72 * bs['acik_yagsiz_kutle_g_kg'][0]) > 0.5 or abs(n['hi'] - 72 * bs['acik_yagsiz_kutle_g_kg'][1]) > 0.5: fail.append(f"açıkta protein {n['lo']}–{n['hi']}")
         al = await pg.evaluate("""()=>{const a=window.__ad,S=a.S(),t=a.ymd(new Date());const run=(sira,sabah)=>{S.daily={list:[{d:t,agri:[{bolge:'Kaval kemiği iç yüzü',sira,sabah}]}]};return a.alerts().filter(x=>x.k==='pain'||x.k==='painok').map(x=>x.k)[0]};return [run(4,0),run(3,4),run(3,1)]}""")
         if al != ['pain', 'pain', 'painok']: fail.append(f'MTSS ağrı kuralı (≥4 sırasında ya da ertesi gün): {al}')
-        fe = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const run=(feel,r,extra)=>{S.sessions={s_1:{type:'salon',date:'2026-01-01',t:'10:00',feel,...extra,ex:[{name:'X',grp:'Göğüs',sets:[{kg:'50',r,rir:''},{kg:'50',r,rir:''}]}]}};const g=a.suggestSets({name:'X',grp:'Göğüs',range:'6–10',sets:2});return g.why+':'+g.sets[0].kg};return [run('k','8'),run('z','10'),run('k','8',{oneTap:1}),run('t','8'),run('k','5')]}""")
-        if fe != ['kolay:52.5', 'zor:50', ':50', ':50', ':50']: fail.append(f'Kolay/Zor kuralı: {fe}')
+        fe = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const run=(feel,r,extra)=>{S.sessions={s_1:{type:'salon',date:'2026-01-01',t:'10:00',feel,...extra,ex:[{name:'X',grp:'Göğüs',sets:[{kg:'50',r,rir:''},{kg:'50',r,rir:''}]}]}};const g=a.suggestSets({name:'X',grp:'Göğüs',range:'6–10',sets:2});return g.why+':'+g.sets[0].kg};return [run('k','8'),run('z','10'),run('k','8',{oneTap:1}),run('t','8'),run('k','5'),run('t','10',{agri:{b:'Omuz',v:7}})]}""")
+        if fe != ['kolay:52.5', 'zor:50', ':50', ':50', ':50', 'agri:50']: fail.append(f'Kolay/Zor kuralı: {fe}')
         pr = E['program']
         k = await pg.evaluate("""()=>{const P=window.__ad.makeProgram('kuvvet',[0,2,4],[],3,'a',[],{});const hv=P.week.filter(d=>d.items.some(i=>(i.ex||[]).some(e=>/^Squat \\(/.test(e.name)&&e.range==='3–5')));return hv.every(d=>d.items.some(i=>i.heavy))?hv.length:-1}""")
         if k < pr['kuvvet_ana_hareket_haftada_en_az']: fail.append(f'kuvvet: ağır squat haftada {k} gün')

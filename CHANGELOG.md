@@ -2,6 +2,9 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — "Evdeyim": salona gidemediğin gün planı ekipmansız hareketlere çevirir (push-up, split squat, nordic, köprü, plank…)
+- 2026-12-09 — Blok bitince ek hedefini tek dokunuşla ana hedef yapabilirsin; eski ana hedef koruma dozunda sürer
+- 2026-12-09 — Ağrı kuralı aşılan seanstan sonra yük artırılmaz; seans sonu ağrı sabah kontrolünde ayrı satır olarak görünür
 - 2026-12-09 — Seans sonu kartı: set ve kas özeti, rekorlar ve tek dokunuş "Kolay / Tam kararında / Zor" (Kolay bir sonraki seansta yükü artırır, Zor artırmaz)
 - 2026-12-09 — İsteğe bağlı seans sonu ağrı sorusu (Profil'den aç): salon ve tenisten sonra bölge ve 0–10; haftalık değerlendirmede hangi seanstan sonra arttığı görünür
 - 2026-12-09 — Kordaj hatırlatması (tenis oynayana, 90 gün); Takvim'de hazır alışkanlık seçenekleri, yeni: günde 1 porsiyon sebze/meyve
