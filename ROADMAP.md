@@ -27,7 +27,7 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 Sonda yeniden kullanıcı testi. Her iş bitince ayrı push (derleme sürümü artar); yarım iş push edilmez.
 
 ## Süleyman onayladı (2026-12-09 sabah): kolaylaştırıcılar — "hepsini yapabilirsin"
-1. "Hastayım / ara verdim": program duraklar; dönüşte ilk seans yükleri ara süresine göre düşük önerilir (kitapta eşik yoksa "uygulamanın eşiği"); seri bozulmaz.
+1. ~~"Hastayım / ara verdim"~~ (yapıldı 2026-12-09: Bugün → "Ara / hastayım", profile.pauses; arada spor alışkanlıkları beklenmez; 14+ gün salon arasından sonra 1 hafta, 28+ günde 2 hafta yük artmaz ve 1 set az — B12 §14 M-D, süreler uygulamanın eşiği; hastalıkta B33A boyun altı kuralı) program duraklar; dönüşte ilk seans yükleri ara süresine göre düşük önerilir (kitapta eşik yoksa "uygulamanın eşiği"); seri bozulmaz.
 2. Seansta "makine dolu": hareketi o seanslık aynı gruptan alternatifle değiştir, programı değiştirme.
 3. Bildirimden işaretleme: akşam hatırlatmasında "Yaptım" eylemi (alışkanlık / tek iş).
 4. Haftalık planı .ics olarak dışa aktar (telefon takvimine eklenir; bulut yok).

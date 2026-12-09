@@ -216,6 +216,15 @@ async def run(width):
         print('omuz evre 1:', om)
         assert ['Isometric external rotation', 1, '10'] in om and ['Scapular retraction (squeeze)', 1, '10–15'] in om, om
         await pg.click('#rh-end'); await pg.click('#m-y'); await pg.wait_for_timeout(150); assert await pg.locator('#rh-start').count() == 1
+        # ara / hastalık: ara açıkken spor alışkanlığı beklenmez; 20 gün aradan sonra yük artmaz, 1 set az
+        await go('bugun'); await pg.click('#b-pz'); await pg.click('#pz-h'); await pg.wait_for_timeout(150)
+        assert 'boyun altı' in await pg.inner_text('#modal-c'); await pg.click('#m-ok')
+        tp = await pg.inner_text('#t-plan'); assert 'Ara · 1. gün' in tp, tp
+        due = await pg.evaluate("()=>{const a=window.__ad;const h=a.habits().find(x=>x.auto==='spor'||x.auto==='salon');return h?a.due(h,a.ymd(new Date())):false}")
+        assert not due, 'ara açıkken spor alışkanlığı beklendi'
+        await pg.click('#pz-end'); await pg.wait_for_timeout(150); assert 'Ara ·' not in await pg.inner_text('#t-plan')
+        rm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=S.sessions;const d=a.addDays(a.ymd(new Date()),-20);S.sessions={s_old:{type:'salon',date:d,t:'10:00',ex:[{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'100',r:'10',rir:''},{kg:'100',r:'10',rir:''},{kg:'100',r:'10',rir:''}]}]}};const r=a.retMode();const g=a.suggestSets({name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',range:'6–10',sets:3});S.sessions=keep;return [r,g.up,g.why,g.sets.length,g.sets[0].kg]}""")
+        print('dönüş:', rm); assert rm[0]['gap'] == 20 and rm[0]['len'] == 7 and rm[1] is False and rm[2] == 'ara' and rm[3] == 2 and rm[4] == '100', rm
         # ekipmansız seans ve blok sonu hedef değiştirme
         hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',['guc'],{});a.homeSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
         print('evde:', hm); assert len(hm) >= 4 and not any(n.startswith(('Squat (', 'Leg press', 'Bench', 'Lat pulldown', 'Seated', 'Lying', 'Romanian')) for n in hm), hm
