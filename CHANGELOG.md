@@ -2,6 +2,9 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Rehab'da "Fizyoterapist / hekim özeti": son 8 haftanın ağrı kayıtları, evre ve hareketlerin son yükleri tek metinde; paylaş ya da kopyala
+- 2026-12-09 — "Başka…" → "Otel / küçük salon": makine ve kablo hareketleri dambıl eşdeğerine çevrilir
+- 2026-12-09 — 30 gündür yedek alınmadıysa Bugün'de hatırlatma (telefon uygulamasında)
 - 2026-12-09 — "Makine dolu": seansta bir hareketi o gün için aynı kas grubundan başka bir hareketle değiştir; program değişmez
 - 2026-12-09 — Akşam hatırlatmasında "Hepsini yaptım" ve "Tek işi bitirdim" düğmeleri
 - 2026-12-09 — Program → "Telefon takvimine aktar": haftalık plan blok sonuna kadar takvim etkinliği olur (.ics)

@@ -213,6 +213,7 @@ async def run(width):
         n = await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=S.program.week.find(x=>x.items.some(i=>i.ex));return a.withRehab(d).items.find(i=>i.ex).ex.filter(e=>e.rehab).length})()")
         assert n >= 2, f'rehab hareketleri salon gününe eklenmedi: {n}'
         await pg.click('#rh-next'); await pg.wait_for_timeout(150); assert 'evre 2/' in await pg.inner_text('#p-rehab')
+        await pg.click('#rh-rep2'); await pg.wait_for_timeout(100); rp = await pg.input_value('#pr-t'); assert 'Patellar' in rp and 'evre 2/' in rp and 'tanı değildir' in rp, rp; await pg.click('#pr-x')
         # her rehab hareketinin teknik kartı var; izometrik doz 1 set, tekrar alanı kaynaktan
         miss = await pg.evaluate("""async()=>{const d=await (await fetch('data.json')).json();const n=new Set(d.ekE.map(c=>c.ad));const m=[];d.rehab.forEach(r=>r.evreler.forEach(e=>e.egz.forEach(x=>{if(!n.has(x.kart))m.push(x.kart)})));return m}""")
         assert not miss, f'kartı olmayan rehab hareketi: {miss}'
@@ -273,6 +274,9 @@ async def run(width):
         assert 'yerine' in await pg.inner_text('#t-active')
         await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
         if await pg.locator('#m-y').count(): await pg.click('#m-y')
+        # otel salonu: makine/kablo hareketi kalmaz
+        tv = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;const dr=a.draft();S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',[],{});const keep=localStorage.getItem('ad-draft');a.travelSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
+        print('otel:', tv); assert len(tv) >= 4 and not any(n.startswith(('Machine', 'Lat pulldown', 'Seated', 'Lying', 'Leg press', 'Leg extension', 'Triceps pushdown', 'Hip adduction')) for n in tv), tv
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')

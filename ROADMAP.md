@@ -31,10 +31,10 @@ Sonda yeniden kullanıcı testi. Her iş bitince ayrı push (derleme sürümü a
 2. ~~Seansta "makine dolu"~~ (yapıldı: swapOnce, seans taslağında; kayıtta swapFrom silinir): hareketi o seanslık aynı gruptan alternatifle değiştir, programı değiştirme.
 3. ~~Bildirimden işaretleme~~ (yapıldı: registerActionTypes AD_HAB/AD_HAB_F, notifAct; cihazda denenmedi): akşam hatırlatmasında "Yaptım" eylemi (alışkanlık / tek iş).
 4. ~~Haftalık planı .ics~~ (yapıldı: icsText, oktet katlama, Share önce; Google Takvim Android .ics açmaz) olarak dışa aktar (telefon takvimine eklenir; bulut yok).
-5. Fizyoterapist/hekim raporu: bölgenin 4–8 haftalık ağrı eğilimi, rehab evresi, yükler; tek sayfa.
-6. Ayda bir yedek hatırlatması (tek bildirim; otomatik yedek değil).
-7. Seyahat modu (otel salonu: dambıl + makine kısıtı).
-8. Ekran kapalıyken dinlenme bitti titreşimi (bildirimle).
+5. ~~Fizyoterapist/hekim raporu~~ (yapıldı: painReport, düz metin, Paylaş/Kopyala): bölgenin 4–8 haftalık ağrı eğilimi, rehab evresi, yükler; tek sayfa.
+6. ~~Ayda bir yedek hatırlatması~~ (yapıldı: Bugün satırı, profile.lastBackup, yalnız APK) (tek bildirim; otomatik yedek değil).
+7. ~~Seyahat modu~~ (yapıldı: travelSession, DBMAP) (otel salonu: dambıl + makine kısıtı).
+8. ~~Ekran kapalıyken~~ (zaten vardı: restNotif) dinlenme bitti titreşimi (bildirimle).
 
 ## Hayat modülleri (Süleyman 2026-12-09: "hayatımın uygulaması olsun; Bütçe ayrı, ikisi yetsin")
 Hepsi Profil'den açılır, varsayılan kapalı, veri yalnız telefonda, giriş en az. Bütçe deposuna dokunulmaz.
