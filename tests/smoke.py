@@ -125,6 +125,12 @@ async def run(width):
         assert 'k' in fe, 'seans sonu hissi kaydedilmedi'
         await pg.click('#se-c'); await pg.wait_for_timeout(100)
         assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'
+        await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=S.program.week.map(w=>w.items.find(i=>i.ex)).find(Boolean);S.program.week.forEach(w=>{if(!w.items.some(i=>i.ex))w.items.push(d)});const e=d.ex[0];S.sessions.s_hist={type:'salon',date:'2026-01-05',t:'10:00',ex:[{name:e.name,grp:e.grp,sets:[{kg:'40',r:'8',rir:''},{kg:'40',r:'8',rir:''}]}]}})()")
+        await pg.click('#b-start'); await pg.wait_for_timeout(200)
+        rows = await pg.evaluate("window.__ad.draft().ex.filter(e=>e.sets.length===0).length")
+        assert rows == 0, 'önceki kaydı olan harekette set satırı yok'
+        await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
+        if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(100)
         await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
         ht = await pg.inner_text('#t-hist'); assert 'Yüzme' in ht, (ht, errs, await pg.inner_text('#banner'))
         st = await pg.inner_text('#t-stats'); assert 'Diğer' in st, st
