@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Rehab'a 11 yeni teknik kartı: omuzda izometrik dış rotasyon, kürek sıkıştırma, masada ve duvarda kaydırma, full can; belde kedi-deve ve kuş-köpek; diz önünde basamaktan inme, tek bacak sıçrama-iniş, eğimli tek bacak squat; Aşil'de pogo
 - 2026-12-09 — Düzeltme: daha önce kaydedilmiş hareketlerde yeni seansta set satırları yine çıkıyor; programsız kullanıcıda "Spor" her gün gerekli sayılmıyor; ağrı mesajı girdiğin değeri yazar
 - 2026-12-09 — Rehab düzeltmeleri: programdaki aynı hareket yerinde kalır, rehab yükü kendiliğinden artmaz, Evdeyim'de rehab hareketleri korunur, rehab açıkken seans sonu ağrı sorulur
 - 2026-12-09 — Ağrı / rehab (Program sekmesi ya da Bugün → Rehab): dirsek, omuz, diz önü, Aşil, bel, kasık için kırmızı bayrak soruları, evreli program ve ağrı kuralı; hareketler salon günlerinin sonuna eklenir
