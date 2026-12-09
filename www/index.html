@@ -89,30 +89,27 @@ nav.tabs a.on{color:var(--ac);font-weight:600}
 #timer .num{font-size:28px;flex:1}#timer button{min-height:38px;background:transparent;color:var(--bg);border-color:var(--mu)}
 .pain{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 36px;gap:6px;align-items:end;margin-top:6px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:36px}.chk input{width:20px;min-height:20px;flex:0 0 auto}
-.noten .ten-only{display:none!important}
+.noten .ten-only{display:none!important}.tonly .trn{display:none!important}.tonly nav.tabs{grid-template-columns:repeat(4,1fr)}.tonly #v-profil>:not(#st-card):not(h1){display:none!important}
 #p-rehab .ev,#modal-c .ev{white-space:normal}
 </style>
 <section id="v-bugun" class="wrap">
   <div class="today-head"><div><div class="mu" id="t-date"></div><h1>Bugün</h1></div></div>
   <div id="t-block"></div>
   <div id="t-alerts"></div>
+  <div id="t-plan"></div>
+  <div id="t-active"></div>
+  <div class="row trn" id="t-quick" style="margin-top:12px">
+    <button id="b-add">Kayıt ekle</button>
+    <button id="b-pz" class="ghost">Ara / hastayım</button>
+  </div>
+  <div id="t-daily"></div>
   <div id="t-life"></div>
   <div id="t-week"></div>
   <div id="t-report"></div>
-  <div id="t-daily"></div>
-  <div id="t-plan"></div>
-  <div id="t-active"></div>
-  <div class="row" id="t-quick" style="margin-top:12px">
-    <button class="pri" id="b-start">Salon seansı başlat</button>
-    <button id="b-tenis" class="ten-only">Tenis kaydet</button>
-    <button id="b-kosu">Koşu kaydet</button>
-    <button id="b-akt">Diğer aktivite</button>
-    <button id="b-pz" class="ghost">Ara / hastayım</button>
-  </div>
-  <h2>Bu hafta</h2>
-  <div class="stats" id="t-stats"></div>
-  <h2>Son kayıtlar</h2>
-  <div id="t-hist" class="card"></div>
+  <h2 class="trn">Bu hafta</h2>
+  <div class="stats trn" id="t-stats"></div>
+  <h2 class="trn">Son kayıtlar</h2>
+  <div id="t-hist" class="card trn"></div>
 </section>
 
 <!-- PROGRAM -->
@@ -132,7 +129,7 @@ summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weig
 details ol,details ul{padding-left:20px;margin:0 0 12px}details li{margin:4px 0;font-size:15px}
 </style>
 <section id="v-program" class="wrap hidden">
-  <div class="mu">Bölüm 34'teki soru sırasıyla</div><h1>Haftalık program</h1>
+  <div class="today-head"><div><div class="mu">Hedef, günler ve haftanın planı</div><h1>Program</h1></div><a class="btn-like" href="#atlas" style="flex:0 0 auto">Rehber ›</a></div>
   <div id="p-top"></div>
   <details class="card" id="p-form" style="padding:0 14px 14px"><summary id="p-fsum">Programı kur</summary>
     <label class="f">1. Ana hedef (Tablo 34.1)
@@ -166,41 +163,8 @@ details ol,details ul{padding-left:20px;margin:0 0 12px}details li{margin:4px 0;
     <div class="row" style="margin-top:12px"><button class="pri" id="p-make">Programı kur</button></div>
   </details>
   <div id="p-out"></div>
-  <div class="card"><h3>Bu hafta yapılan: kas grubu başına kesirli set</h3>
-    <p class="mu sm" style="margin:4px 0 8px">Ana kas 1 set, sinerjist yarım set sayılır (Ek A'daki sinerjist sütunundan). Kırmızı çizgi 10 set (başlangıç), çubuk sonu 20 set. <span class="ev">M-A / M-B</span></p>
-    <div id="t-vol"></div></div>
   <h2>Ağrı / rehab</h2>
   <div id="p-rehab"></div>
-  <h2>Program aksarsa: dört karar ağacı</h2>
-  <p class="mu sm">Her ağaç aynı iki soruyla başlar: kırmızı bayrak var mı, sorun gerçek ve kalıcı mı? Her dal tek bir değişiklikle ve bir yeniden ölçüm tarihiyle biter.</p>
-  <div class="warn"><b>Kırmızı bayrak, egzersizi bırak:</b> eforla göğüs ağrısı, efor senkopu, yeni çarpıntı, orantısız nefes darlığı; noktasal kemik hassasiyeti, gece ağrısı; bacağa yayılan ağrı, nörolojik bulgu, tendon kopması şüphesi; yoğun seanstan sonra orantısız kas ağrısı, şişlik ve koyu idrar (aynı gün). <span class="ev">UG; güçlü</span></div>
-  <details><summary>A · İlerleme durdu (kuvvet ya da kas)</summary><ol>
-    <li>Gerçek mi? Aynı RIR'de 3–4 hafta ölçüm hatasını aşan ilerleme yok. Kas boyutu için 8–12 haftadan önce karar verme. <span class="ev">M-D</span></li>
-    <li>Uygulama: kaçan seans, setler gerçekten 0–3 RIR'de mi bitiyor, egzersizler 6–8 hafta sabit mi? <span class="ev">M-B</span></li>
-    <li>Toparlanma: uyku, enerji ve protein; aynı kası yükleyen seansların aralığı; ağır bacak ile tenis/koşu yakınlığı.</li>
-    <li>Bir yapı ağrıyor mu? Önce o yapının haftalık yükünü düzelt. <span class="ev">M-D</span></li>
-    <li>Sonra tek değişken: hipertrofide kas başına haftada 2–4 set ekle <span class="ev">M-C</span>; kuvvette yük aralığı ya da varyant değiştir <span class="ev">M-B</span>. Yorgunluk belirginse önce hafifletme haftası.</li>
-    <li>4–6 hafta sonra aynı yöntemle yeniden ölç.</li></ol></details>
-  <details><summary>B · Ağrı başladı</summary><ol>
-    <li>Kırmızı bayrakları ayıkla.</li>
-    <li>Akut sakatlıkta 1–3 gün koru, sonra kademeli yükle <span class="ev">M-B</span>; yavaş başlangıçlı, yükle ilişkili ağrıda antrenmanı sürdür <span class="ev">M-A</span>.</li>
-    <li>Dokuya göre kural: Aşil tendinopatisinde etkinlik sırasında 5/10'a kadar ağrı kabul, ertesi sabaha geçmemeli <span class="ev">M-B</span>; MTSS'de 4/10.</li>
-    <li>Son 4–6 haftada ne arttı: tek seans sıçraması, yeni hareket, bant eğimi, zemin?</li>
-    <li>Sırayla: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt. Tendinopatide ağır–yavaş direnç. <span class="ev">M-A</span></li>
-    <li>Dönüş ölçüte bağlı: ağrı kuralını bozmadan son basamakta 2 hafta, kuvvet farkı yaklaşık %10'un altında. <span class="ev">P-B</span></li></ol></details>
-  <details><summary>C · Zamanım azaldı</summary><ol>
-    <li>Ne kadar, ne süreyle? Birkaç haftalık ara uzun dönem kazanımı bozmaz. <span class="ev">M-B</span></li>
-    <li>Önceliği koru; diğerleri koruma dozuna: kuvvette haftada 1 seans, ana harekette 1–3 zor set. <span class="ev">M-B</span></li>
-    <li>2 gün kaldıysa tam vücut × 2, 3 gün kaldıysa tam vücut × 3.</li>
-    <li>Seansı sıkıştır: yardımcıları süperset yap, ısınmanın genel kısmını kısalt; dinlenmeyi kısaltırsan bir set ekle.</li>
-    <li>Koşuda kolay hacmi kes, eşik/tempo seansını koru. <span class="ev">M-C</span></li>
-    <li>Kısıt bitince hacmi birden eski düzeye çıkarma.</li></ol></details>
-  <details><summary>D · Koşu performansı düştü</summary><ol>
-    <li>Ölçüm aynı mı? Bant eğimi %1, aynı oda sıcaklığı ve vantilatör, aynı saat. Saatin VO2max düşüşü tek başına kanıt değildir. <span class="ev">P-A</span></li>
-    <li>Sağlık: açıklanamayan kondisyon düşüşü, haftalarca yüksek submaksimal nabız, yeni nefes darlığı ya da çarpıntı değerlendirme ister; anemi, tiroid, ilaç, düşük enerji. <span class="ev">UG; güçlü</span></li>
-    <li>Yorgunluk: uyku, sıcak, hastalık; ağır bacak günü kaliteli koşuya 24 saatten yakın mı?</li>
-    <li>Kolay günler gerçekten kolay mı, sert seans haftada 2'yi aşıyor mu, art arda mı?</li>
-    <li>8–12 haftada yanıt yoksa doz ve süreyi gözden geçir. Kuvvet antrenmanını çıkarma. <span class="ev">M-A</span></li></ol></details>
 </section>
 
 <!-- PROFİL -->
@@ -283,11 +247,44 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .kart dl{margin:0 0 12px;font-size:14px}.kart dt{font-weight:600;margin-top:6px}.kart dd{margin:0}
 </style>
 <section id="v-atlas" class="wrap hidden">
-  <div class="mu">Ek A ve Ek E</div><h1>Kas atlası</h1>
+  <a href="#program" class="mu sm" style="display:inline-block;min-height:32px">‹ Program</a><h1>Rehber</h1><div class="mu">Kas atlası, teknik kartları, haftalık set ve karar ağaçları</div>
   <input id="a-q" placeholder="Egzersiz ya da kas ara" style="margin:12px 0 6px">
   <div id="a-rec"></div>
   <div class="gchips" id="a-g"></div>
   <div id="a-out"></div>
+  <h2>Bu hafta: kas grubu başına set</h2>
+  <div class="card">    <p class="mu sm" style="margin:4px 0 8px">Ana kas 1 set, sinerjist yarım set sayılır (Ek A'daki sinerjist sütunundan). Kırmızı çizgi 10 set (başlangıç), çubuk sonu 20 set. <span class="ev">M-A / M-B</span></p>
+    <div id="t-vol"></div></div>
+  <h2>Program aksarsa: dört karar ağacı</h2>
+  <p class="mu sm">Her ağaç aynı iki soruyla başlar: kırmızı bayrak var mı, sorun gerçek ve kalıcı mı? Her dal tek bir değişiklikle ve bir yeniden ölçüm tarihiyle biter.</p>
+  <div class="warn"><b>Kırmızı bayrak, egzersizi bırak:</b> eforla göğüs ağrısı, efor senkopu, yeni çarpıntı, orantısız nefes darlığı; noktasal kemik hassasiyeti, gece ağrısı; bacağa yayılan ağrı, nörolojik bulgu, tendon kopması şüphesi; yoğun seanstan sonra orantısız kas ağrısı, şişlik ve koyu idrar (aynı gün). <span class="ev">UG; güçlü</span></div>
+  <details><summary>A · İlerleme durdu (kuvvet ya da kas)</summary><ol>
+    <li>Gerçek mi? Aynı RIR'de 3–4 hafta ölçüm hatasını aşan ilerleme yok. Kas boyutu için 8–12 haftadan önce karar verme. <span class="ev">M-D</span></li>
+    <li>Uygulama: kaçan seans, setler gerçekten 0–3 RIR'de mi bitiyor, egzersizler 6–8 hafta sabit mi? <span class="ev">M-B</span></li>
+    <li>Toparlanma: uyku, enerji ve protein; aynı kası yükleyen seansların aralığı; ağır bacak ile tenis/koşu yakınlığı.</li>
+    <li>Bir yapı ağrıyor mu? Önce o yapının haftalık yükünü düzelt. <span class="ev">M-D</span></li>
+    <li>Sonra tek değişken: hipertrofide kas başına haftada 2–4 set ekle <span class="ev">M-C</span>; kuvvette yük aralığı ya da varyant değiştir <span class="ev">M-B</span>. Yorgunluk belirginse önce hafifletme haftası.</li>
+    <li>4–6 hafta sonra aynı yöntemle yeniden ölç.</li></ol></details>
+  <details><summary>B · Ağrı başladı</summary><ol>
+    <li>Kırmızı bayrakları ayıkla.</li>
+    <li>Akut sakatlıkta 1–3 gün koru, sonra kademeli yükle <span class="ev">M-B</span>; yavaş başlangıçlı, yükle ilişkili ağrıda antrenmanı sürdür <span class="ev">M-A</span>.</li>
+    <li>Dokuya göre kural: Aşil tendinopatisinde etkinlik sırasında 5/10'a kadar ağrı kabul, ertesi sabaha geçmemeli <span class="ev">M-B</span>; MTSS'de 4/10.</li>
+    <li>Son 4–6 haftada ne arttı: tek seans sıçraması, yeni hareket, bant eğimi, zemin?</li>
+    <li>Sırayla: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt. Tendinopatide ağır–yavaş direnç. <span class="ev">M-A</span></li>
+    <li>Dönüş ölçüte bağlı: ağrı kuralını bozmadan son basamakta 2 hafta, kuvvet farkı yaklaşık %10'un altında. <span class="ev">P-B</span></li></ol></details>
+  <details><summary>C · Zamanım azaldı</summary><ol>
+    <li>Ne kadar, ne süreyle? Birkaç haftalık ara uzun dönem kazanımı bozmaz. <span class="ev">M-B</span></li>
+    <li>Önceliği koru; diğerleri koruma dozuna: kuvvette haftada 1 seans, ana harekette 1–3 zor set. <span class="ev">M-B</span></li>
+    <li>2 gün kaldıysa tam vücut × 2, 3 gün kaldıysa tam vücut × 3.</li>
+    <li>Seansı sıkıştır: yardımcıları süperset yap, ısınmanın genel kısmını kısalt; dinlenmeyi kısaltırsan bir set ekle.</li>
+    <li>Koşuda kolay hacmi kes, eşik/tempo seansını koru. <span class="ev">M-C</span></li>
+    <li>Kısıt bitince hacmi birden eski düzeye çıkarma.</li></ol></details>
+  <details><summary>D · Koşu performansı düştü</summary><ol>
+    <li>Ölçüm aynı mı? Bant eğimi %1, aynı oda sıcaklığı ve vantilatör, aynı saat. Saatin VO2max düşüşü tek başına kanıt değildir. <span class="ev">P-A</span></li>
+    <li>Sağlık: açıklanamayan kondisyon düşüşü, haftalarca yüksek submaksimal nabız, yeni nefes darlığı ya da çarpıntı değerlendirme ister; anemi, tiroid, ilaç, düşük enerji. <span class="ev">UG; güçlü</span></li>
+    <li>Yorgunluk: uyku, sıcak, hastalık; ağır bacak günü kaliteli koşuya 24 saatten yakın mı?</li>
+    <li>Kolay günler gerçekten kolay mı, sert seans haftada 2'yi aşıyor mu, art arda mı?</li>
+    <li>8–12 haftada yanıt yoksa doz ve süreyi gözden geçir. Kuvvet antrenmanını çıkarma. <span class="ev">M-A</span></li></ol></details>
 </section>
 
 <!-- TAKVİM -->
@@ -310,6 +307,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .cal .c .fill{height:4px;border-radius:2px;background:var(--ln);overflow:hidden}.cal .c .fill b{display:block;height:100%;background:var(--ac)}
 .hstat{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
 .hstat .num{font-size:18px;text-align:right;min-width:3.2em}
+a.btn-like{color:var(--ink);text-decoration:none}
 .btn-like{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);font-size:14px;cursor:pointer}
 .colors{display:flex;gap:8px;flex-wrap:wrap}.colors button{width:36px;min-height:36px;padding:0;border-radius:18px;border:2px solid transparent}.colors button.on{border-color:var(--ink)}
 </style>
@@ -321,7 +319,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
   <p class="mu sm">Günün çubuğu o gün yapılması gerekenlerin ne kadarının yapıldığını gösterir. Bir güne dokunup geçmişi düzeltebilir, not ekleyebilirsin.</p>
   <h2>Seriler ve son 30 gün</h2>
   <div class="card" id="h-stats"></div>
-  <details><summary>Alışkanlıkları düzenle</summary><div id="h-edit" style="padding-bottom:12px"></div></details>
+  <p><a class="btn-like" href="#ayarlar">Alışkanlıkları düzenle ›</a></p>
+</section>
+
+<section id="v-hayat" class="wrap hidden">
+  <div class="mu">Antrenman dışında düzenli işler</div><h1>Hayat</h1>
+  <div id="hy-out"></div>
+</section>
+<section id="v-ayarlar" class="wrap hidden">
+  <a href="#profil" class="mu sm" style="display:inline-block;min-height:32px">‹ Profil</a><h1>Ayarlar</h1>
+  <div id="set-out"></div>
+  <h2>Alışkanlıklar</h2>
+  <div class="card" id="h-edit"></div>
 </section>
 
 <div id="gym" class="hidden" role="dialog" aria-label="Salon modu"></div>
@@ -331,9 +340,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 <nav class="tabs" aria-label="Sekmeler">
   <a href="#bugun" data-v="bugun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Bugün</a>
   <a href="#takvim" data-v="takvim"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 14l2 2 4-4"/></svg>Takvim</a>
-  <a href="#program" data-v="program"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Program</a>
+  <a href="#program" data-v="program" class="trn"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Program</a>
+  <a href="#hayat" data-v="hayat"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/></svg>Hayat</a>
   <a href="#profil" data-v="profil"><svg viewBox="0 0 24 24"><path d="M12 3l8.5 6.2-3.2 10H6.7L3.5 9.2z"/></svg>Profil</a>
-  <a href="#atlas" data-v="atlas"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>Atlas</a>
 </nav>
 
 <script>
@@ -456,6 +465,44 @@ async function setDay(d,f){const L={...hlog()};const day={...(L[d]||{})};f(day);
 function periodStart(d,per){return per==='hafta'?ymd(weekStart(pd(d))):per==='gun'?d:d.slice(0,7)+'-01'}
 function monthPts(d,per){const a=periodStart(d,per||'ay');let p=0,n=0;Object.entries(hlog()).forEach(([k,v])=>{if(k>=a&&k<=d&&Array.isArray(v._w)){v._w.forEach(x=>{p+=x;n++})}});return{p,n}}
 function periodLeft(per){const dl=new Date();if(per==='gun')return 1;if(per==='hafta')return 7-((dl.getDay()+6)%7);return new Date(dl.getFullYear(),dl.getMonth()+1,0).getDate()-dl.getDate()+1}
+/* ---------- HAYAT: bakım ve son tarihler (LF().bakim), iş ve tek iş özeti ---------- */
+const BK=()=>LF().bakim||[];
+const addMon=(d,m)=>{const x=pd(d);const day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return ymd(x)};
+const bkNext=x=>x.t==='son'?x.bitis:(x.son?addMon(x.son,+x.ay||12):null);
+const BKPRE=[['Araç muayenesi','per',24],['Araç sigortası','per',12],['Kasko','per',12],['Yağ ve filtre değişimi','per',12],['Kombi bakımı','per',12],['Diş kontrolü','per',6],['Kan tahlili','per',12],['Pasaport','son'],['Ehliyet','son'],['Kimlik kartı','son']];
+function bkDue(win){const t=today();return BK().map(x=>({...x,n:bkNext(x)})).filter(x=>x.n&&dBetween(t,x.n)<=win).sort((a,b)=>a.n.localeCompare(b.n))}
+const dTR=d=>d?d.split('-').reverse().join('.'):'–';
+async function bkSave(L){S.profile={...S.profile,life:{...LF(),bakim:L}};renderHayat();renderLife();await save('profile',S.profile)}
+function bkForm(pre){const[ad,t,ay]=pre||['','per',12];modal(`<h3>Bakım ya da son tarih ekle</h3>
+  <div class="chips" style="margin:6px 0 10px">${BKPRE.map((p,i)=>`<button class="ghost sm" data-bp="${i}" style="min-height:36px">${esc(p[0])}</button>`).join('')}</div>
+  <label class="f">Ad<input id="bk-ad" value="${esc(ad)}" placeholder="ör. Araç muayenesi"></label>
+  <label class="f" style="margin-top:8px">Tür<select id="bk-t"><option value="per" ${t==='per'?'selected':''}>Düzenli tekrarlanan (her X ayda)</option><option value="son" ${t==='son'?'selected':''}>Son kullanma / bitiş tarihi</option></select></label>
+  <div class="grid2" id="bk-per" style="margin-top:8px"><label class="f">Son yapıldığı tarih<input type="date" id="bk-son" value="${today()}"></label><label class="f">Kaç ayda bir<input inputmode="numeric" id="bk-ay" value="${ay||12}"></label></div>
+  <label class="f hidden" id="bk-sonw" style="margin-top:8px">Bitiş tarihi<input type="date" id="bk-bit"></label>
+  <p class="mu sm" style="margin:8px 0 0">Belge numarası yazma; ad ve tarih yeter. Hazır seçeneklerdeki aralık yalnız başlangıç değeri, kendine göre değiştir.</p>
+  <div class="row" style="margin-top:10px"><button class="pri" id="bk-s">Kaydet</button><button id="bk-x">Vazgeç</button></div>`,c=>{const q=x=>c.querySelector(x);const sw=()=>{const p=q('#bk-t').value==='per';q('#bk-per').classList.toggle('hidden',!p);q('#bk-sonw').classList.toggle('hidden',p)};sw();q('#bk-t').onchange=sw;q('#bk-x').onclick=close;
+  c.querySelectorAll('[data-bp]').forEach(b=>b.onclick=()=>{const p=BKPRE[+b.dataset.bp];q('#bk-ad').value=p[0];q('#bk-t').value=p[1];if(p[2])q('#bk-ay').value=p[2];sw()});
+  q('#bk-s').onclick=async()=>{const a=q('#bk-ad').value.trim(),ty=q('#bk-t').value;if(!a){mErr(c,'Ad yaz.','#bk-ad');return}const x={id:'b'+Date.now(),ad:a,t:ty};if(ty==='per'){x.son=q('#bk-son').value;x.ay=Math.max(1,Math.min(120,Math.round(num(q('#bk-ay').value)||0)));if(!x.son){mErr(c,'Son yapıldığı tarihi seç.','#bk-son');return}if(!num(q('#bk-ay').value)){mErr(c,'Kaç ayda bir yapıldığını yaz.','#bk-ay');return}}else{x.bitis=q('#bk-bit').value;if(!x.bitis){mErr(c,'Bitiş tarihini seç.','#bk-bit');return}}close();await bkSave([...BK(),x]);toast('Eklendi.')}})}
+function renderHayat(){const el=$('#hy-out');if(!el)return;const t=today(),C=LF();let h='';
+  const L=BK().map(x=>({...x,n:bkNext(x)})).sort((a,b)=>(a.n||'9').localeCompare(b.n||'9'));
+  h+=`<h2 style="margin-top:14px">Bakım ve son tarihler</h2>`;
+  h+=L.length?`<div class="card">${L.map(x=>{const k=x.n?dBetween(t,x.n):null;const st=k==null?'':k<0?`<span class="tag ac">${-k} gün geçti</span>`:k<=30?`<span class="tag ac">${k} gün kaldı</span>`:`<span class="mu sm">${dTR(x.n)}</span>`;
+    return`<div class="hist" style="align-items:center"><div style="flex:1 1 auto"><b>${esc(x.ad)}</b> ${st}<div class="mu sm">${x.t==='son'?'Bitiş '+dTR(x.bitis):'Son '+dTR(x.son)+' · her '+x.ay+' ayda · sıradaki '+dTR(x.n)}</div></div><div class="row" style="flex:0 0 auto;gap:4px"><button data-bd="${esc(x.id)}" style="min-height:38px" aria-label="${esc(x.ad)}: ${x.t==='son'?'yenilendi':'yapıldı'}">${x.t==='son'?'Yenilendi':'Yapıldı'}</button><button class="x" data-bx="${esc(x.id)}" aria-label="${esc(x.ad)} sil">×</button></div></div>`}).join('')}</div>`
+    :`<div class="card"><p class="sm" style="margin:0">Araç muayenesi, sigorta, kombi bakımı, diş kontrolü, pasaport gibi ara sıra gelen işler. Bir kez tarih ve aralık gir; 30 gün kala burada, 7 gün kala Bugün'de çıkar.</p></div>`;
+  h+=`<button class="pri" id="bk-add" style="margin-top:4px">Ekle</button>`;
+  if(C.work||C.focus){h+=`<h2>İş ve odak</h2><div class="card">`;
+    if(C.work){const W=C.work,per=W.per||'ay',pts=W.pts&&W.pts.length;const cur=monthPts(t,per);const prevD=per==='ay'?addDays(t.slice(0,7)+'-01',-1):per==='hafta'?addDays(ymd(weekStart(pd(t))),-1):addDays(t,-1);const pr=monthPts(prevD,per);const v=x=>pts?x.p:x.n;const PL={ay:['Bu ay','Geçen ay'],hafta:['Bu hafta','Geçen hafta'],gun:['Bugün','Dün']}[per];
+      h+=`<p class="sm" style="margin:0 0 6px"><b>${esc(W.name||'İş sayacı')}</b> · hedef ${W.goal||(pts?140:20)} ${pts?'puan':'adet'}</p><div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><div class="mu sm">${PL[0]}</div><div class="num">${v(cur)}</div></div><div class="stat"><div class="mu sm">${PL[1]}</div><div class="num">${v(pr)}</div></div></div>`}
+    if(C.focus){let n=0,ok=0;for(let k=0;k<30;k++){const f=(hlog()[addDays(t,-k)]||{})._f;if(f&&f.t){n++;if(f.ok)ok++}}h+=`<p class="sm" style="margin:${C.work?'12px':'0'} 0 0"><b>Günün tek işi</b> · son 30 gün: ${n?`${n} gün yazıldı, ${ok} gün bitti (%${Math.round(ok/n*100)})`:'henüz yazılmadı'}</p>`}
+    h+=`</div>`}
+  {const K=C.kordaj||{};if(me().tenis&&K.d)h+=`<h2>Tenis ekipmanı</h2><div class="card sm">Kordaj ${dTR(K.d)} tarihinde takıldı${K.n?' ('+esc(K.n)+')':''}; ${dBetween(K.d,t)} gün oldu.</div>`}
+  h+=`<p style="margin-top:16px"><a class="btn-like" href="#ayarlar">Takip seçenekleri: Ayarlar ›</a></p>`;
+  el.innerHTML=h;$('#bk-add').onclick=()=>bkForm();
+  el.querySelectorAll('[data-bx]').forEach(b=>b.onclick=()=>{const x=BK().find(y=>y.id===b.dataset.bx);if(!x)return;modal(`<h3>${esc(x.ad)} silinsin mi?</h3><div class="row"><button class="pri" id="m-y">Sil</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{close();await bkSave(BK().filter(y=>y.id!==x.id))}})});
+  el.querySelectorAll('[data-bd]').forEach(b=>b.onclick=()=>{const x=BK().find(y=>y.id===b.dataset.bd);if(!x)return;
+    if(x.t!=='son'){modal(`<h3>${esc(x.ad)} yapıldı</h3><label class="f">Ne zaman<input type="date" id="bk-nd" value="${t}" max="${t}"></label><div class="row" style="margin-top:10px"><button class="pri" id="m-y">Kaydet</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{const v=c.querySelector('#bk-nd').value||t;close();toast(`${x.ad}: sıradaki ${dTR(addMon(v,+x.ay||12))}`);await bkSave(BK().map(y=>y.id===x.id?{...y,son:v}:y))}});return}
+    modal(`<h3>${esc(x.ad)} yenilendi</h3><label class="f">Yeni bitiş tarihi<input type="date" id="bk-nb"></label><div class="row" style="margin-top:10px"><button class="pri" id="m-y">Kaydet</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{const v=c.querySelector('#bk-nb').value;if(!v){mErr(c,'Tarihi seç.','#bk-nb');return}close();await bkSave(BK().map(y=>y.id===x.id?{...y,bitis:v}:y))}})});
+}
 function renderLife(){const el=$('#t-life');if(!el)return;const C=LF(),d=today(),day=hlog()[d]||{};let out='';
   if(C.focus){const f=day._f||{};out+=`<div class="card"><b class="sm">Günün tek önemli işi</b>${f.t?`<label class="chk" style="margin-top:6px"><input type="checkbox" id="lf-ok" ${f.ok?'checked':''}> <span style="${f.ok?'text-decoration:line-through;opacity:.6':''}">${esc(f.t)}</span></label><button class="ghost sm" id="lf-ed" style="margin-top:4px">Değiştir</button>`:`<div class="row" style="margin-top:6px"><input id="lf-t" placeholder="Bugün tek bir şey bitireceksen ne?" style="flex:1 1 12em"><button class="pri" id="lf-s" style="flex:0 0 auto">Yaz</button></div>`}</div>`}
   if(C.work){const W=C.work,per=W.per||'ay',pts=W.pts&&W.pts.length?W.pts:null,unit=pts?'puan':'adet',w=day._w||[],M0=monthPts(d,per),M={p:pts?M0.p:M0.n},g=W.goal||(pts?140:20),pct=Math.min(100,M.p/g*100);
@@ -465,6 +512,7 @@ function renderLife(){const el=$('#t-life');if(!el)return;const C=LF(),d=today()
     <p class="mu sm" style="margin:0 0 8px">${M.p>=g?'Hedef tamam.':per==='gun'?`Kalan ${g-M.p} ${unit}.`:`Kalan ${g-M.p} ${unit}, ${left} gün; günde yaklaşık ${Math.ceil((g-M.p)/left)} ${unit}.`}</p>
     <div class="tools">${pts?pts.map(x=>`<button data-wp="${x}">+1 (${x} puan)</button>`).join(''):'<button class="pri" data-wp="1">+1</button>'}${w.length?'<button id="lf-un">Geri al</button>':''}</div></div>`}
   {const K=C.kordaj||{};const ag=K.d?Math.floor((pd(d)-pd(K.d))/864e5):0;if(me().tenis&&K.d&&ag>90&&!(K.sn&&K.sn>d))out+=`<div class="warn">Kordaj ${ag} gündür takılı${K.n?' ('+esc(K.n)+')':''}; değiştirme zamanı. <span class="ev">90 gün uygulamanın eşiği</span><div class="tools"><button id="kd-new">Yeni kordaj taktım</button><button id="kd-later">14 gün sonra hatırlat</button></div></div>`}
+  {const D=bkDue(7);if(D.length)out+=`<div class="warn"><b>${esc(D[0].ad)}</b>: ${dBetween(d,D[0].n)<0?(-dBetween(d,D[0].n))+' gün geçti':dBetween(d,D[0].n)===0?'bugün':dBetween(d,D[0].n)+' gün kaldı'}${D.length>1?` · ${D.length-1} iş daha`:''} <a href="#hayat">Hayat ›</a></div>`}
   el.innerHTML=out;
   const kn2=$('#kd-new');if(kn2)kn2.onclick=async()=>{S.profile={...S.profile,life:{...LF(),kordaj:{...(LF().kordaj||{}),d,sn:undefined}}};renderLife();await save('profile',S.profile)};
   const kl=$('#kd-later');if(kl)kl.onclick=async()=>{S.profile={...S.profile,life:{...LF(),kordaj:{...(LF().kordaj||{}),sn:addDays(d,14)}}};renderLife();await save('profile',S.profile)};
@@ -477,23 +525,27 @@ function renderLife(){const el=$('#t-life');if(!el)return;const C=LF(),d=today()
 function renderToday(){
   const d=new Date();$('#t-date').textContent=DL[wd(d)]+', '+d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
   const p=todayPlan();const PZ=pauseNow();
-  if(PZ){const n=dBetween(PZ.a,today())+1;$('#t-plan').innerHTML=`<div class="card" style="border-color:var(--sp)"><b>Ara · ${n}. gün${PZ.k==='hasta'?' (hastalık)':''}</b><p class="sm" style="margin:4px 0 8px">Spor alışkanlıkları bu sürede beklenmez, serilerin bozulmaz. ${PZ.k==='hasta'?SICK:'2–3 haftaya kadar aralar kuvveti belirgin azaltmaz. <span class="ev">M-B (B6)</span>'}</p><button class="pri" id="pz-end">Döndüm</button></div>`;$('#pz-end').onclick=pauseEnd}
+  if(S.profile.me&&S.profile.me.mod==='t'){const hs=habits().filter(h=>due(h,today()));const dn=hs.filter(h=>doneSlots(h,today()).length>=h.slots.length).length;$('#t-plan').innerHTML=`<div class="card"><b>Bugünün alışkanlıkları: ${dn}/${hs.length}</b><p class="mu sm" style="margin:4px 0 8px">${hs.filter(h=>doneSlots(h,today()).length<h.slots.length).map(h=>esc(h.name)).join(', ')||'Hepsi tamam.'}</p><a class="btn-like" href="#takvim" style="background:var(--acf);color:#fff;border-color:var(--acf)">Takvim'de işaretle</a></div>`}
+  else if(PZ){const n=dBetween(PZ.a,today())+1;$('#t-plan').innerHTML=`<div class="card" style="border-color:var(--sp)"><b>Ara · ${n}. gün${PZ.k==='hasta'?' (hastalık)':''}</b><p class="sm" style="margin:4px 0 8px">Spor alışkanlıkları bu sürede beklenmez, serilerin bozulmaz. ${PZ.k==='hasta'?SICK:'2–3 haftaya kadar aralar kuvveti belirgin azaltmaz. <span class="ev">M-B (B6)</span>'}</p><button class="pri" id="pz-end">Döndüm</button></div>`;$('#pz-end').onclick=pauseEnd}
   else if(!S.program){$('#t-plan').innerHTML=`<div class="card"><b>Henüz program yok.</b><p class="mu sm" style="margin:4px 0 8px">Hedefini ve günlerini seç; bugünün seansı burada görünür. Yalnız alışkanlık takibi için Takvim'i kullanabilirsin.</p><button class="pri" id="t-mk">Program kur</button></div>`;$('#t-mk').onclick=()=>{location.hash='#program';setTimeout(()=>{const f=$('#p-form');if(f){f.open=true;f.scrollIntoView({block:'start'})}},50)};}
   else{
     const items=p.items||[];
     const itemDone=it=>it.kind==='pil'?sessionsSorted().some(s=>s.date===today()&&s.type==='akt'&&/Pilates|Yoga/.test(s.kind)):it.mod?sessionsSorted().some(s=>s.date===today()&&s.type==='akt'&&s.kind===it.mod):doneToday(it.kind);
     const btn=it=>{const ty=it.kind;if(ty==='salon'&&draft)return`<div class="tools"><button data-q="cont" style="background:#fff;color:var(--ac);border-color:#fff">Açık seansa devam et</button><button data-q="gym" style="background:transparent;color:#fff;border-color:#ffffff88">Salon modu</button></div>`;if(itemDone(it))return`<p style="margin:6px 0 0;opacity:.9">✓ Kaydedildi</p>`;
-      if(ty==='salon')return`<div class="tools"><button data-q="same" style="background:#fff;color:var(--ac);border-color:#fff">Önerilen gibi yaptım</button><button data-q="start" style="background:transparent;color:#fff;border-color:#ffffff88">Seansı başlat</button><button data-q="short" style="background:transparent;color:#fff;border-color:#ffffff88">Kısa seans</button><button data-q="home" style="background:transparent;color:#fff;border-color:#ffffff88">Evdeyim</button></div>`;
+      if(ty==='salon')return`<div class="tools"><button data-q="same" style="background:#fff;color:var(--ac);border-color:#fff">Önerilen gibi yaptım</button><button data-q="start" style="background:transparent;color:#fff;border-color:#ffffff88">Seansı başlat</button><button data-q="more" style="background:transparent;color:#fff;border-color:#ffffff88">Başka…</button></div>`;
       return`<div class="tools"><button data-q="${ty}" style="background:#fff;color:var(--ac);border-color:#fff">Yapıldı${ty==='tenis'?' (90 dk sayılır)':ty==='pil'?' (50 dk sayılır)':it.mod?' ('+(it.hard?35:45)+' dk sayılır)':' (40 dk sayılır)'}</button><button data-q="${ty==='pil'||it.mod?'akt':ty}-d" style="background:transparent;color:#fff;border-color:#ffffff88">Ayrıntı gir</button></div>`};
     const RM=retMode();$('#t-plan').innerHTML=items.length?`<div class="plan"><div class="mu">Planlanan</div>${RM&&items.some(i=>i.ex)?`<p class="sm" style="margin:4px 0 0">Aradan dönüş (${RM.gap} gün ara): ${RM.start?'':'ilk seanstan itibaren '}${RM.len===14?'2 hafta':'1 hafta'} yük artmaz, her harekette 1 set az, setler 2–3 RIR'de biter. <span style="opacity:.8;font-size:11px">M-D (B12); süre ve set uygulamanın seçimi</span></p>`:''}${items.map(it=>`<h3 style="margin-top:8px">${esc(it.label)}</h3>${it.ex?`<details style="background:transparent;border:0;padding:0;margin:2px 0"><summary style="min-height:36px;color:#fff;background:transparent">${it.ex.length} egzersiz</summary><ol>${it.ex.map(x=>`<li><button class="exn" style="color:#fff" data-info="${esc(x.grp+'|'+x.name)}">${esc(x.name)}</button> <span style="opacity:.8">· ${esc(x.dose)}${esc(sugText(x))}</span></li>`).join('')}</ol></details>`:`<p style="margin:4px 0 0">${esc(it.note||'')}</p>`}${btn(it)}`).join('')}</div>`:`<div class="card"><b>Dinlenme günü.</b> <span class="mu sm">Toparlanma da programın parçası.</span></div>`;
-    $('#t-plan').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='cont')$('#t-active').scrollIntoView({behavior:'smooth'});else if(q==='gym')gymOpen();else if(q==='same')sameAsLast();else if(q==='short')shortSession();else if(q==='home')homeSession();else if(q==='start')startDraft();else if(q==='akt-d')quickAkt();else if(q.endsWith('-d'))quick(q.slice(0,-2));else quickDone(q)});
+    $('#t-plan').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='cont')$('#t-active').scrollIntoView({behavior:'smooth'});else if(q==='gym')gymOpen();else if(q==='same')sameAsLast();else if(q==='short')shortSession();else if(q==='home')homeSession();else if(q==='more')moreMenu();else if(q==='start')startDraft();else if(q==='akt-d')quickAkt();else if(q.endsWith('-d'))quick(q.slice(0,-2));else quickDone(q)});
   }
-  {const sal=(p&&p.items||[]).some(i=>i.kind==='salon');const b=$('#b-start');b.classList.toggle('hidden',!!(sal&&!draft&&!doneToday('salon')&&!PZ));b.textContent=doneToday('salon')?'Ek salon seansı':'Salon seansı başlat'}
   renderDraft();renderWeek();renderHist();renderDaily();renderAlerts();renderBlock();renderWeekReview();renderReport();
 }
 
 /* ---------- haftalık değerlendirme (geçen hafta) ---------- */
 const SICK='Ateş, kas ağrısı ya da halsizlik gibi "boyun altı" belirtilerde egzersiz yapılmaz <span class="ev">UG</span>; yalnız ateşsiz burun akıntısı ya da hafif boğaz ağrısında hafif–orta deneme yapılabilir <span class="ev">M-D</span>. Hastalıktan sonra göğüs ağrısı ya da çarpıntı olursa egzersizden önce hekime git. <span class="ev">UG (B33A)</span>';
+function menuBtns(c,map){Object.entries(map).forEach(([id,f])=>{const b=c.querySelector('#'+id);if(b)b.onclick=f})}
+function addMenu(){const sd=doneToday('salon');modal(`<h3>Kayıt ekle</h3><div style="display:grid;gap:8px;margin-top:8px"><button class="pri" id="b-start">${draft?'Açık seansa dön':sd?'Ek salon seansı':'Salon seansı'}</button>${me().tenis?'<button id="b-tenis">Tenis</button>':''}<button id="b-kosu">Koşu</button><button id="b-akt">Diğer aktivite<br><span class="mu sm">yüzme, pilates, bisiklet, yürüyüş…</span></button><button id="b-x" class="ghost">Vazgeç</button></div>`,c=>{c.querySelector('#b-akt').style.cssText='height:auto;padding:8px 14px';
+  menuBtns(c,{'b-start':()=>{close();if(draft)$('#t-active').scrollIntoView({behavior:'smooth'});else startDraft()},'b-tenis':()=>quick('tenis'),'b-kosu':()=>quick('kosu'),'b-akt':()=>quickAkt(),'b-x':close})})}
+function moreMenu(){modal(`<h3>Bugünkü seans için</h3><div style="display:grid;gap:8px;margin-top:8px"><button id="mm-s" style="height:auto;padding:8px 14px;text-align:left"><b>Kısa seans</b><br><span class="mu sm">Zaman yok: ana hareketlerde 2 set</span></button><button id="mm-h" style="height:auto;padding:8px 14px;text-align:left"><b>Evdeyim</b><br><span class="mu sm">Ekipmansız hareketlere çevir</span></button><button id="mm-g" style="height:auto;padding:8px 14px;text-align:left"><b>Salon modu</b><br><span class="mu sm">Tam ekran, tek set, büyük düğmeler</span></button><button id="mm-x" class="ghost">Vazgeç</button></div>`,c=>menuBtns(c,{'mm-s':()=>{close();shortSession()},'mm-h':()=>{close();homeSession()},'mm-g':()=>{close();if(!draft)startDraft();if(draft)gymOpen()},'mm-x':close}))}
 function pauseStart(){if(pauseNow()){toast('Ara zaten açık.');return}modal(`<h3>Ara veriyorum</h3><p class="mu sm">Program durur; bu sürede salon, koşu ve tenis beklenmez, serilerin bozulmaz. Döndüğünde "Döndüm"e dokun. Uzun aradan sonra ilk seanslar kendiliğinden hafif önerilir.</p><div class="row"><button class="pri" id="pz-h">Hastayım</button><button id="pz-a">Tatil / başka sebep</button></div><div class="row" style="margin-top:8px"><button id="pz-x">Vazgeç</button></div>`,c=>{c.querySelector('#pz-x').onclick=close;
   const go=k=>async()=>{S.profile={...S.profile,pauses:[...PAUSES(),{a:today(),b:null,k}]};close();renderAll();if(k==='hasta')modal(`<h3>Geçmiş olsun</h3><p class="sm">${SICK}</p><div class="row"><button class="pri" id="m-ok">Tamam</button></div>`,c2=>{c2.querySelector('#m-ok').onclick=close});await save('profile',S.profile)};
   c.querySelector('#pz-h').onclick=go('hasta');c.querySelector('#pz-a').onclick=go('ara')})}
@@ -584,14 +636,14 @@ function renderDaily(){
   if(!t||!t.iyi){el.innerHTML=`<div class="card"><b>Bugün nasılsın?</b> <span class="mu sm">tek dokunuş</span>
     <div class="grid3" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px">${[1,2,3,4,5].map(i=>`<button data-iyi="${i}" aria-label="İyilik ${i}">${i}</button>`).join('')}</div>
     <div class="row mu sm" style="justify-content:space-between;margin-top:2px"><span style="flex:0 0 auto">kötü</span><span style="flex:0 0 auto;white-space:nowrap">çok iyi</span></div>
-    ${wT?'':`<div class="row" style="margin-top:10px"><input inputmode="decimal" id="qw" placeholder="Sabah kilo (kg)" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`}
-    <div class="tools"><button class="ghost" id="dl-open">Sabah kontrolü</button><button class="ghost" id="rh-open">Rehab</button></div></div>`;
+    ${wT?'':`<div class="row trn" style="margin-top:10px"><input inputmode="decimal" id="qw" placeholder="Sabah kilo (kg)" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`}
+    <div class="tools"><button class="ghost" id="dl-open">Sabah kontrolü</button><button class="ghost trn" id="rh-open">Rehab</button></div></div>`;
     el.querySelectorAll('[data-iyi]').forEach(b=>b.onclick=()=>quickDaily({iyi:+b.dataset.iyi}));
     const qs=el.querySelector('#qw-s');if(qs)qs.onclick=()=>{const kg=num(el.querySelector('#qw').value);if(kg)quickWeight(kg)};
     $('#dl-open').onclick=dailyForm;$('#rh-open').onclick=()=>rehabFlow();return}
   el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b style="flex:1">Sabah kontrolü</b><button class="ghost" id="rh-open2" style="flex:0 0 auto">Rehab</button><button class="ghost" id="dl-open" style="flex:0 0 auto">Düzenle</button></div><div class="mu sm">${[t.uyku!=null?'Uyku '+fmt(t.uyku)+' sa':'',t.iyi?'İyilik '+t.iyi+'/5':'',t.yorg?'Yorgunluk '+t.yorg+'/5':'',t.nabiz?'Sabah nabzı '+t.nabiz:'',t.protein?'Protein '+t.protein+' g':'',t.adim?fmt(t.adim,0)+' adım':'',wT?'Kilo '+fmt(wT.kg)+' kg':''].filter(Boolean).join(' · ')}${(t.agri||[]).length?'<br>Ağrı: '+t.agri.map(a=>esc(a.bolge)+' '+(a.sira??'–')+'/'+(a.sabah??'–')).join(', '):''}</div></div>`;
   $('#dl-open').onclick=dailyForm;$('#rh-open2').onclick=()=>rehabFlow();
-  if(!wT){el.querySelector('.card').insertAdjacentHTML('beforeend',`<div class="row" style="margin-top:8px"><input inputmode="decimal" id="qw" placeholder="Sabah kilo (kg)" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`);el.querySelector('#qw-s').onclick=()=>{const kg=num(el.querySelector('#qw').value);if(kg)quickWeight(kg)}}
+  if(!wT){el.querySelector('.card').insertAdjacentHTML('beforeend',`<div class="row trn" style="margin-top:8px"><input inputmode="decimal" id="qw" placeholder="Sabah kilo (kg)" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`);el.querySelector('#qw-s').onclick=()=>{const kg=num(el.querySelector('#qw').value);if(kg)quickWeight(kg)}}
 }
 function dailyForm(){
   const t=todayDaily()||{d:today(),agri:[]};const opt=(v,sel)=>[1,2,3,4,5].map(i=>`<option ${+sel===i?'selected':''}>${i}</option>`).join('');
@@ -812,8 +864,8 @@ function quickAkt(dd){
     c.querySelector('#a-s').onclick=async()=>{const v=s=>c.querySelector(s).value;const dk=num(v('#a-dk'));if(!dk){mErr(c,'Süreyi yaz (dakika).','#a-dk');return}
       const s={type:'akt',kind:v('#a-k'),date:v('#a-d')||today(),t:new Date().toTimeString().slice(0,5),title:v('#a-k'),dk,mesafe:num(v('#a-m')),birim:v('#a-k')==='Yüzme'?'m':'km',nabiz:num(v('#a-n')),rpe:num(v('#a-r')),not:v('#a-not'),dkFromUser:1};
       const id='s_'+Date.now();S.sessions[id]=s;close();renderAll();if(dd)dayModal(s.date);await save(id,s)}})}
-$("#b-akt").onclick=()=>quickAkt();$("#b-pz").onclick=pauseStart;
-$('#b-start').onclick=startDraft;$('#b-tenis').onclick=()=>quick('tenis');$('#b-kosu').onclick=()=>quick('kosu');
+$("#b-pz").onclick=pauseStart;
+$('#b-add').onclick=addMenu;
 function renderWeek(){
   const ws=ymd(weekStart());const wk=sessionsSorted().filter(s=>s.date>=ws);
   const c=t=>wk.filter(s=>s.type===t).length;const dk=wk.reduce((a,s)=>a+(s.dk||0),0);
@@ -1170,8 +1222,8 @@ $('#a-g').onclick=e=>{const b=e.target.closest('button');if(!b)return;aG=b.datas
 $('#a-q').oninput=renderAtlas;
 
 /* ---------- yönlendirme ---------- */
-const V=['bugun','takvim','program','profil','atlas'];
-function route(){const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'bugun';V.forEach(x=>$('#v-'+x).classList.toggle('hidden',x!==v));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));if(v==='profil')renderProfile();if(v==='takvim')renderHabits();window.scrollTo(0,0)}
+const V=['bugun','takvim','program','hayat','profil','atlas','ayarlar'];
+function route(){const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'bugun';V.forEach(x=>$('#v-'+x).classList.toggle('hidden',x!==v));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===({atlas:'program',ayarlar:'profil'}[v]||v)));if(v==='profil')renderProfile();if(v==='takvim')renderHabits();if(v==='ayarlar'){renderSettings();renderHabitEdit()}if(v==='hayat')renderHayat();window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 /* ---------- TAKVİM / ALIŞKANLIKLAR ---------- */
 const HCOL=['#b83a22','#1d4a75','#2f6b3a','#8a5a00','#5b3a8c','#2a7f86'];
@@ -1258,6 +1310,7 @@ function findPRs(d){const out=[];(d.ex||[]).forEach(e=>{const P=bestBefore(e.nam
   if(b>P.b*1.005&&P.b)out.push({name:e.name,what:'tahmini 1 tekrar maks.',v:b,old:P.b});else if(kg>P.kg&&P.kg)out.push({name:e.name,what:'en ağır set',v:kg,old:P.kg})});return out}
 const AGRB=['Dirsek dışı (tenisçi dirseği)','Omuz','Patellar tendon (diz önü)','Bel','Aşil tendonu','Kasık / adduktor','Kaval kemiği iç yüzü','Diğer'];
 function sessionEnd(id,pr){const s=S.sessions[id];if(!s)return;const sal=s.type==='salon';const ag=LF().agri||!!RH();if(!sal&&!ag)return;
+  if(sal&&!ag&&!pr.length&&(s.ex||[]).length&&(s.ex||[]).every(e=>e.sets.every(z=>z.rir!==''&&z.rir!=null))){const n=(s.ex||[]).reduce((a,e)=>a+e.sets.length,0);toast(`Seans kaydedildi: ${(s.ex||[]).length} hareket, ${n} set.`);return}
   const vol={};if(sal)(s.ex||[]).forEach(e=>{const n=e.sets.length;vol[e.grp]=(vol[e.grp]||0)+n;synOf(e.name,e.grp).forEach(g=>vol[g]=(vol[g]||0)+n*.5)});
   const nS=sal?(s.ex||[]).reduce((a,e)=>a+e.sets.length,0):0;const lb=(RH()&&RH().b)||LF().agriB||AGRB[0];
   const draw=c=>{const x=S.sessions[id]||s;c.innerHTML=`<h3>${sal?'Seans kaydedildi':'Tenis kaydedildi'}</h3>
@@ -1299,24 +1352,26 @@ function setupForm(first){
   const m=S.profile.me||{},G=S.profile.goals;const y=new Date().getFullYear();
   const hab=S.habits&&S.habits.list?new Set(S.habits.list.map(x=>x.id)):null;
   modal(`<h3>${first?'Hoş geldin':'Kişisel ayarlar'}</h3><p class="mu sm" style="margin:4px 0 10px">${first?'Normlar, protein hedefi ve takvim bu bilgilere göre ayarlanır. Sonra Profil sekmesinden değiştirebilirsin.':''}</p>
+   <label class="f" style="margin-bottom:8px">Ne için kullanacaksın?<select id="o-m"><option value="a">Antrenman ve alışkanlıklar</option><option value="t" ${m.mod==='t'?'selected':''}>Yalnız takvim ve alışkanlıklar</option></select></label>
    <div class="grid2"><label class="f">Adın<input id="o-ad" value="${esc(m.ad||'')}"></label>
-   <label class="f">Cinsiyet<select id="o-c"><option value="E" ${m.cins!=='K'?'selected':''}>Erkek</option><option value="K" ${m.cins==='K'?'selected':''}>Kadın</option></select></label>
-   <label class="f">Doğum yılı<input inputmode="numeric" id="o-y" value="${esc(m.dogum||'')}" placeholder="ör. ${y-28}"></label>
-   <label class="f">Boy (cm)<input inputmode="numeric" id="o-b" value="${esc(m.boy||'')}"></label>
-   <label class="f">Şu anki kilo<input inputmode="decimal" id="o-w0" value="${first?'':esc(G.w0)}"></label>
-   <label class="f">Hedef kilo<input inputmode="decimal" id="o-w1" value="${first?'':esc(G.w1)}"></label>
-   <label class="f">Hedef tarih<input type="date" id="o-wd" value="${esc(G.wd)}"></label>
-   <label class="f">Tenis oynuyor musun?<select id="o-t"><option value="0">Hayır</option><option value="1" ${m.tenis?'selected':''}>Evet</option></select></label></div>
+   <label class="f trn2">Cinsiyet<select id="o-c"><option value="E" ${m.cins!=='K'?'selected':''}>Erkek</option><option value="K" ${m.cins==='K'?'selected':''}>Kadın</option></select></label>
+   <label class="f trn2">Doğum yılı<input inputmode="numeric" id="o-y" value="${esc(m.dogum||'')}" placeholder="ör. ${y-28}"></label>
+   <label class="f trn2">Boy (cm)<input inputmode="numeric" id="o-b" value="${esc(m.boy||'')}"></label>
+   <label class="f trn2">Şu anki kilo<input inputmode="decimal" id="o-w0" value="${first?'':esc(G.w0)}"></label>
+   <label class="f trn2">Hedef kilo<input inputmode="decimal" id="o-w1" value="${first?'':esc(G.w1)}"></label>
+   <label class="f trn2">Hedef tarih<input type="date" id="o-wd" value="${esc(G.wd)}"></label>
+   <label class="f trn2">Tenis oynuyor musun?<select id="o-t"><option value="0">Hayır</option><option value="1" ${m.tenis?'selected':''}>Evet</option></select></label></div>
    ${first?`<p style="margin:14px 0 4px"><b>Takvimde takip edilecekler</b></p>${HOPT.filter(x=>x.id!=='tenis').map(o=>`<label class="chk"><input type="checkbox" data-o="${o.id}" ${(hab?hab.has(o.id):o.on)?'checked':''}>${esc(o.name)}${o.weekly?' (haftada '+o.weekly+')':''}</label>`).join('')}<p class="mu sm">Sonra Takvim sekmesinden ekleyip silebilirsin.</p>`:''}
    <div class="row" style="margin-top:12px"><button class="pri" id="o-s">Kaydet</button>${first?'<label class="btn-like">Yedekten yükle<input type="file" id="o-r" accept="application/json,.json" class="hidden"></label>':'<button id="o-x">Vazgeç</button>'}</div>${first?'<p class="mu sm" style="margin:6px 0 0">Başka telefondan geçiyorsan bu formu doldurmadan yedeğini yükle.</p>':''}`,c=>{
+    const md=()=>{const t=c.querySelector('#o-m').value==='t';c.querySelectorAll('.trn2').forEach(x=>x.classList.toggle('hidden',t));};c.querySelector('#o-m').onchange=()=>{md();if(first){const t=c.querySelector('#o-m').value==='t';c.querySelectorAll('[data-o="tarti"],[data-o="spor"]').forEach(x=>x.checked=!t)}};md();
     if(!first)c.querySelector('#o-x').onclick=close;else c.querySelector('#o-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f)};
     c.querySelector('#o-s').onclick=async()=>{const v=k=>c.querySelector(k).value;
-      const dg=num(v('#o-y'));if(!dg||dg<1930||dg>y-10){mErr(c,'Doğum yılını gir (ör. '+(y-28)+').','#o-y');return}
-      const w0=num(v('#o-w0')),w1=num(v('#o-w1'));if(!w0){mErr(c,'Şu anki kilonu gir.','#o-w0');return}
-      S.profile={...S.profile,me:{ad:v('#o-ad').trim(),cins:v('#o-c'),dogum:dg,boy:num(v('#o-b')),tenis:v('#o-t')==='1'},goals:{...G,w0,w1:w1||w0,wd:v('#o-wd')||G.wd}};
+      const T=v('#o-m')==='t';const dg=num(v('#o-y'));if(!T&&(!dg||dg<1930||dg>y-10)){mErr(c,'Doğum yılını gir (ör. '+(y-28)+').','#o-y');return}
+      const w0=num(v('#o-w0')),w1=num(v('#o-w1'));if(!T&&!w0){mErr(c,'Şu anki kilonu gir.','#o-w0');return}
+      S.profile={...S.profile,me:{ad:v('#o-ad').trim(),...(T?{}:{cins:v('#o-c')}),dogum:dg||m.dogum||'',boy:num(v('#o-b')),tenis:!T&&v('#o-t')==='1',...(T?{mod:'t'}:{})},goals:w0?{...G,w0,w1:w1||w0,wd:v('#o-wd')||G.wd}:G};
       if(first){const ids=new Set([...c.querySelectorAll('[data-o]:checked')].map(x=>x.dataset.o));if(S.profile.me.tenis)ids.add('tenis');
         S.habits={list:HOPT.filter(o=>ids.has(o.id)).map(({on,...o})=>o),start:today()};save('habits',S.habits);
-        if(!(S.weights.list||[]).length){S.weights={list:[{d:today(),kg:w0}]};save('weights',S.weights)}
+        if(w0&&!(S.weights.list||[]).length){S.weights={list:[{d:today(),kg:w0}]};save('weights',S.weights)}
         pTen=new Set(S.profile.me.tenis?[1,5]:[])}
       else if(S.habits&&S.habits.list){const has=S.habits.list.some(x=>x.id==='tenis');if(S.profile.me.tenis&&!has){S.habits={...S.habits,list:[...S.habits.list,HOPT.find(o=>o.id==='tenis')]};save('habits',S.habits)}}
       close();renderAll();if(!$('#v-profil').classList.contains('hidden'))renderProfile();await save('profile',S.profile)}});
@@ -1439,35 +1494,34 @@ async function autoUpdateCheck(){
 async function manualUpdateCheck(){const o=$('#st-u');if(o)o.textContent='Denetleniyor…';
   try{const rel=await fetchRelease();if(VER&&!newer(rel.tag,VER)){if($('#st-u'))$('#st-u').textContent=`Son sürümü kullanıyorsun (${VER}).`;return}updModal(rel);if($('#st-u'))$('#st-u').textContent=''}
   catch(e){if($('#st-u'))$('#st-u').textContent='Denetlenemedi; internet bağlantını kontrol et.'}}
-let stOpen=false;
-function renderSettings(){document.body.classList.toggle('noten',!!(S.profile&&S.profile.me)&&!me().tenis);const el=$('#st-card');if(!el)return;const m=me();
-  el.innerHTML=`${NATIVE()?`<div class="row" style="align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ln)"><span style="flex:1 1 9em"><b class="sm">Uygulama sürümü</b><br><span class="num" style="font-size:18px">${esc(VER?'v'+String(VER).replace(/^v/,''):'–')}</span></span><button id="st-ub" class="pri" style="flex:0 0 auto">Güncelleme var mı?</button></div><div class="mu sm" id="st-u" style="margin:-4px 0 8px"></div>`:''}<div class="row" style="justify-content:space-between"><div style="flex:1 1 12em"><b>${esc(m.ad||'Profil')}</b><div class="mu sm">${m.cins==='K'?'Kadın':'Erkek'} · ${age()} yaş${m.boy?' · '+m.boy+' cm':''}${m.tenis?' · tenis':''}</div></div><button id="st-e" style="flex:0 0 auto">Düzenle</button></div>
-   <details id="st-more" ${stOpen?'open':''} style="margin-top:10px;border-top:1px solid var(--ln)"><summary>Ayarlar ve yedek</summary>
+function renderSettings(){document.body.classList.toggle('noten',!!(S.profile&&S.profile.me)&&!me().tenis);document.body.classList.toggle('tonly',!!(S.profile&&S.profile.me&&S.profile.me.mod==='t'));const el=$('#st-card');if(!el)return;const m=me();
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><div style="flex:1 1 12em"><b>${esc(m.ad||'Profil')}</b><div class="mu sm">${m.mod==='t'?'Yalnız takvim':(m.cins==='K'?'Kadın':'Erkek')+' · '+age()+' yaş'+(m.boy?' · '+m.boy+' cm':'')+(m.tenis?' · tenis':'')}</div></div><button id="st-e" style="flex:0 0 auto">Düzenle</button><a class="btn-like" href="#ayarlar" style="flex:0 0 auto">Ayarlar</a></div>`;const so=$('#set-out');if(!so)return;so.innerHTML=`${NATIVE()?`<div class="row" style="align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ln)"><span style="flex:1 1 9em"><b class="sm">Uygulama sürümü</b><br><span class="num" style="font-size:18px">${esc(VER?'v'+String(VER).replace(/^v/,''):'–')}</span></span><button id="st-ub" class="pri" style="flex:0 0 auto">Güncelleme var mı?</button></div><div class="mu sm" id="st-u" style="margin:-4px 0 8px"></div>`:''}<div class="card"><h3>Kişisel bilgiler</h3><div class="row" style="justify-content:space-between;margin-top:4px"><span class="sm" style="flex:1 1 10em">${esc(m.ad||'')}${m.mod==='t'?' · yalnız takvim':' · '+(m.cins==='K'?'Kadın':'Erkek')+' · '+age()+' yaş'+(m.tenis?' · tenis':'')}</span><button id="st-e2" style="flex:0 0 auto">Düzenle</button></div><div class="trn"><h3 style="margin-top:16px">Program</h3><p class="sm" style="margin:4px 0 8px">Hedef, salon ve tenis günleri, kardiyo Program sekmesinde.</p><a class="btn-like" href="#program" id="st-pg">Programı değiştir ›</a></div><h3 style="margin-top:16px">Yedek</h3>
    <div class="tools" style="margin-top:10px"><button id="st-b">Yedek al</button><label class="btn-like"><input type="file" id="st-r" accept="application/json,.json" class="hidden">Yedekten yükle</label></div>
-   <div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-ag" ${LF().agri?'checked':''}> <span><b class="sm">Seans sonu ağrı sorusu</b><br><span class="mu sm">Salon ve tenis kaydından sonra isteğe bağlı 0–10 ağrı ve bölge (rehab açıkken her zaman sorulur); haftalık değerlendirmede hangi seanstan sonra arttığı görünür.</span></span></label></div>
+   <h3 style="margin-top:16px">Takip seçenekleri</h3><p class="mu sm" style="margin:2px 0 0">Hepsi isteğe bağlı; açtıkların Bugün ve Hayat'ta görünür.</p>
+   <div class="row trn" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-ag" ${LF().agri?'checked':''}> <span><b class="sm">Seans sonu ağrı sorusu</b><br><span class="mu sm">Salon ve tenis kaydından sonra isteğe bağlı 0–10 ağrı ve bölge (rehab açıkken her zaman sorulur); haftalık değerlendirmede hangi seanstan sonra arttığı görünür.</span></span></label></div>
    ${m.tenis?`<p style="margin:12px 0 2px"><b class="sm">Kordaj</b></p><div class="grid2"><label class="f">Takıldığı tarih<input type="date" id="st-kd" value="${esc((LF().kordaj||{}).d||'')}"></label><label class="f">Kordaj ve gerginlik (isteğe bağlı)<input id="st-kn" value="${esc((LF().kordaj||{}).n||'')}" placeholder="ör. poly, 23 kg"></label></div><p class="mu sm" style="margin:4px 0 0">90 günü geçince Bugün'de hatırlatır (uygulamanın eşiği).</p>`:''}
    <div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-lf" ${LF().focus?'checked':''}> <span><b class="sm">Günün tek önemli işi</b><br><span class="mu sm">Bugün ekranında sabah yazıp akşam işaretlediğin tek satır.</span></span></label></div>
    <div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-wk" ${LF().work?'checked':''}> <span><b class="sm">İş sayacı</b><br><span class="mu sm">Bitirdiğin işleri puanıyla say, aylık hedefe ne kadar kaldığını gör.</span></span></label></div>
    ${LF().work?`<div class="grid2" style="margin-top:6px"><label class="f">Neyi sayıyorsun<input id="st-wn" value="${esc(LF().work.name||'')}" placeholder="Rapor, satış, ders, sayfa…"></label><label class="f">Hedef dönemi<select id="st-wp"><option value="ay" ${(LF().work.per||'ay')==='ay'?'selected':''}>Aylık</option><option value="hafta" ${LF().work.per==='hafta'?'selected':''}>Haftalık</option><option value="gun" ${LF().work.per==='gun'?'selected':''}>Günlük</option></select></label>
    <label class="f">Hedef<input inputmode="numeric" id="st-wg" value="${esc(LF().work.goal||'')}"></label><label class="f">Puanlar (boş = yalnız adet)<input id="st-wpt" value="${esc((LF().work.pts||[]).join(', '))}" placeholder="ör. 1, 2, 3"></label></div><p class="mu sm" style="margin:4px 0 0">İşlerin ağırlığı farklıysa puan yaz; her biri bir sayılıyorsa boş bırak.</p>`:''}
-   <div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-ar" ${S.profile.autoRest===1?'checked':''}> <span><b class="sm">Otomatik dinlenme sayacı</b><br><span class="mu sm">Tekrarı yazınca sayaç kendiliğinden başlar. Dinlenmeyi saatinden takip ediyorsan kapalı bırak.</span></span></label></div>
+   <h3 class="trn" style="margin-top:16px">Salon</h3>
+   <div class="row trn" style="margin-top:6px;align-items:center"><label class="chk" style="flex:1 1 12em"><input type="checkbox" id="st-ar" ${S.profile.autoRest===1?'checked':''}> <span><b class="sm">Otomatik dinlenme sayacı</b><br><span class="mu sm">Tekrarı yazınca sayaç kendiliğinden başlar. Dinlenmeyi saatinden takip ediyorsan kapalı bırak.</span></span></label></div>
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><span style="flex:1 1 12em"><b class="sm">Garmin / Health Connect</b><br><span class="mu sm">${S.profile.hc&&S.profile.hc.on?('Bağlı'+(S.profile.hc.last?' · son alma '+new Date(S.profile.hc.last).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')):'Kilo, uyku, dinlenik nabız, adım, koşu ve tenis kendiliğinden gelsin'}</span></span><button id="st-hc" style="flex:0 0 auto">${S.profile.hc&&S.profile.hc.on?'Şimdi al':'Bağla'}</button></div>`:''}
    ${NATIVE()?`<div class="row" style="margin-top:10px;align-items:center"><label class="chk" style="flex:1 1 10em"><input type="checkbox" id="st-rem" ${(S.profile.rem||{}).on?'checked':''}>Akşam hatırlatması</label><input type="time" id="st-rt" value="${esc((S.profile.rem||{}).time||'21:30')}" style="flex:0 0 7.5em"></div><div class="mu sm">Yalnız o gün işaretlenmemiş alışkanlık varsa hatırlatır.</div>`:''}
 
-   <p class="mu sm" style="margin:8px 0 0">${NATIVE()?'Kayıtların yalnız bu telefonda. Ayda bir yedek al; telefon değişince yedekten yükle.':(local?'Kayıtların bu tarayıcıda. Yedeği dosya olarak indir ya da metin olarak kopyala.':'Kayıtların Claude hesabında. Yedeği dosya olarak indir ya da metin olarak kopyala.')}</p></details>`;
-  const sm=$('#st-more');if(sm)sm.ontoggle=()=>{stOpen=sm.open};
-  $('#st-e').onclick=()=>setupForm(false);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const setLF=async f=>{const C={...LF()};f(C);S.profile={...S.profile,life:C};await save('profile',S.profile);renderSettings();renderLife()};
+   <p class="mu sm" style="margin:8px 0 0">${NATIVE()?'Kayıtların yalnız bu telefonda. Ayda bir yedek al; telefon değişince yedekten yükle.':(local?'Kayıtların bu tarayıcıda. Yedeği dosya olarak indir ya da metin olarak kopyala.':'Kayıtların Claude hesabında. Yedeği dosya olarak indir ya da metin olarak kopyala.')}</p></div>`;
+  $('#st-e').onclick=()=>setupForm(false);const e2=$('#st-e2');if(e2)e2.onclick=()=>setupForm(false);const pg=$('#st-pg');if(pg)pg.onclick=()=>setTimeout(()=>{const f=$('#p-form');if(f){f.open=true;f.scrollIntoView({block:'start'})}},60);const ub=$('#st-ub');if(ub)ub.onclick=manualUpdateCheck;const setLF=async f=>{const C={...LF()};f(C);S.profile={...S.profile,life:C};await save('profile',S.profile);renderSettings();renderLife()};
   const ag=$('#st-ag');if(ag)ag.onchange=()=>setLF(C=>C.agri=ag.checked?1:0);const kd=$('#st-kd'),kn=$('#st-kn');if(kd){const sv=()=>setLF(C=>{const o=C.kordaj||{};C.kordaj={d:kd.value,n:kn.value.trim()};if(o.sn&&o.d===kd.value)C.kordaj.sn=o.sn});kd.onchange=sv;kn.onchange=sv}
   const lf=$('#st-lf');if(lf)lf.onchange=()=>setLF(C=>C.focus=lf.checked?1:0);const wk=$('#st-wk');if(wk)wk.onchange=()=>setLF(C=>C.work=wk.checked?{name:'',goal:20,per:'ay',pts:[]}:0);
   const wn=$('#st-wn'),wg=$('#st-wg');if(wn)wn.onchange=()=>setLF(C=>C.work={...C.work,name:wn.value.trim()});if(wg)wg.onchange=()=>setLF(C=>C.work={...C.work,goal:Math.max(1,num(wg.value)||1)});
   const wp=$('#st-wp'),wpt=$('#st-wpt');if(wp)wp.onchange=()=>setLF(C=>C.work={...C.work,per:wp.value});if(wpt)wpt.onchange=()=>setLF(C=>C.work={...C.work,pts:[...new Set(wpt.value.split(/[ ,;]+/).map(Number).filter(x=>x>0&&x<100))].slice(0,4)});
   const ar=$('#st-ar');if(ar)ar.onchange=async()=>{S.profile={...S.profile,autoRest:ar.checked?1:0};await save('profile',S.profile);toast(ar.checked?'Otomatik sayaç açık.':'Otomatik sayaç kapalı.')};const hb=$('#st-hc');if(hb)hb.onclick=()=>S.profile.hc&&S.profile.hc.on?hcSync(true):hcConnect();const sr=$('#st-rem'),srt=$('#st-rt');if(sr){sr.onchange=()=>setRem(sr.checked,srt.value);srt.onchange=()=>{if(sr.checked)setRem(true,srt.value)}}$('#st-b').onclick=backup;$('#st-r').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
 }
-(function(){const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.App)return;C.Plugins.App.addListener('backButton',()=>{if(!$('#modal').classList.contains('hidden')){close();return}if(location.hash&&location.hash!=='#bugun'){location.hash='#bugun';return}C.Plugins.App.minimizeApp()})})();
-function renderAll(){renderSettings();checkSetup();renderToday();renderLife();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();if(!$('#v-takvim').classList.contains('hidden'))renderHabits();renderAtlas()}
+(function(){const C=window.Capacitor;if(!C||!C.Plugins||!C.Plugins.App)return;C.Plugins.App.addListener('backButton',()=>{if(!$('#modal').classList.contains('hidden')){close();return}if(location.hash&&location.hash!=='#bugun'){if(['#atlas','#ayarlar'].includes(location.hash)&&history.length>1){history.back();return}location.hash='#bugun';return}C.Plugins.App.minimizeApp()})})();
+function renderAll(){renderSettings();checkSetup();renderToday();renderLife();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();if(!$('#v-takvim').classList.contains('hidden'))renderHabits();if(!$('#v-hayat').classList.contains('hidden'))renderHayat();if(!$('#v-ayarlar').classList.contains('hidden'))renderHabitEdit();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
-window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab,retMode,pausedOn,due,habits};
+window.__ad={weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab,retMode,pausedOn,due,habits,bkNext,addMon};
 loadDraft();route();renderAll();initStore().then(()=>{setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000);setTimeout(()=>hcSync(false),2500)});
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem();hcSync(false)})}catch(e){}
 }

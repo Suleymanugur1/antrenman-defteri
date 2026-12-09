@@ -102,17 +102,16 @@ async def run(width):
 
         await go('bugun')
         # planlı salon gününde başlatma plan kartından; ayrı düğme gizli
-        if await pg.locator('#b-start.hidden').count():
+        if await pg.locator('#t-plan [data-q="start"]').count():
             await pg.click('#t-plan [data-q="start"]')
         else:
-            await pg.click('#b-start')
+            await pg.click('#b-add'); await pg.click('#b-start')
         await pg.wait_for_timeout(200)
         await pg.select_option('#d-add', index=1)
         await pg.wait_for_timeout(150)
         inp = pg.locator('#t-active .ex').last.locator('input')
         await inp.nth(0).fill('40')
         await inp.nth(1).fill('8')
-        await inp.nth(2).fill('2')
         await pg.locator('#t-active [data-note]').last.click(); await pg.fill('#nt-v', 'koltuk 4'); await pg.click('#nt-s'); await pg.wait_for_timeout(150)
         assert 'koltuk 4' in await pg.inner_text('#t-active'), 'hareket notu görünmüyor'
         await pg.click('#d-gym'); await pg.wait_for_selector('#g-ok')
@@ -130,15 +129,15 @@ async def run(width):
         await pg.click('#se-c'); await pg.wait_for_timeout(100)
         assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'
         await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=S.program.week.map(w=>w.items.find(i=>i.ex)).find(Boolean);S.program.week.forEach(w=>{if(!w.items.some(i=>i.ex))w.items.push(d)});const e=d.ex[0];S.sessions.s_hist={type:'salon',date:'2026-01-05',t:'10:00',ex:[{name:e.name,grp:e.grp,sets:[{kg:'40',r:'8',rir:''},{kg:'40',r:'8',rir:''}]}]}})()")
-        await pg.click('#b-start'); await pg.wait_for_timeout(200)
+        await pg.click('#b-add'); await pg.click('#b-start'); await pg.wait_for_timeout(200)
         rows = await pg.evaluate("window.__ad.draft().ex.filter(e=>e.sets.length===0).length")
         assert rows == 0, 'önceki kaydı olan harekette set satırı yok'
         await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
         if await pg.locator('#m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(100)
-        await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
+        await pg.click('#b-add'); await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
         ht = await pg.inner_text('#t-hist'); assert 'Yüzme' in ht, (ht, errs, await pg.inner_text('#banner'))
         st = await pg.inner_text('#t-stats'); assert 'Diğer' in st, st
-        await pg.click('#b-tenis'); await pg.click('#q-s'); await pg.wait_for_timeout(150)
+        await pg.click('#b-add'); await pg.click('#b-tenis'); await pg.click('#q-s'); await pg.wait_for_timeout(150)
         assert await pg.locator('#modal-c .merr').count() == 1, 'boş tenis formu kaydedildi'
         await pg.select_option('#q-k', 'Maç'); await pg.fill('#q-dk', '60'); await pg.click('#q-s'); await pg.wait_for_timeout(200)
         assert await pg.locator('#modal.hidden').count() == 1
@@ -174,19 +173,20 @@ async def run(width):
             await pg.click('#hd-s'); await pg.wait_for_timeout(100)
         await shot('04-takvim')
 
-        await go('profil')
-        await pg.click('#st-more summary'); await pg.wait_for_timeout(100); await pg.check('#st-lf'); await pg.wait_for_timeout(150); await pg.check('#st-wk'); await pg.wait_for_timeout(150); await pg.fill('#st-wpt','1, 2, 3'); await pg.press('#st-wpt','Tab'); await pg.wait_for_timeout(100); await pg.fill('#st-wg','140'); await pg.press('#st-wg','Tab'); await pg.wait_for_timeout(150)
+        await go('ayarlar')
+        await shot('05b-ayarlar')
+        await pg.check('#st-lf'); await pg.wait_for_timeout(150); await pg.check('#st-wk'); await pg.wait_for_timeout(150); await pg.fill('#st-wpt','1, 2, 3'); await pg.press('#st-wpt','Tab'); await pg.wait_for_timeout(100); await pg.fill('#st-wg','140'); await pg.press('#st-wg','Tab'); await pg.wait_for_timeout(150)
         await go('bugun')
         await pg.fill('#lf-t', 'Üç rapor bitir'); await pg.click('#lf-s'); await pg.wait_for_timeout(150)
         await pg.check('#lf-ok'); await pg.click('[data-wp="2"]'); await pg.click('[data-wp="3"]'); await pg.wait_for_timeout(150)
         lt = await pg.inner_text('#t-life'); assert '5/140' in lt and 'Üç rapor' in lt, lt
-        await go('profil'); await pg.check('#st-ag'); await pg.wait_for_timeout(150)
+        await go('ayarlar'); await pg.check('#st-ag'); await pg.wait_for_timeout(150)
         await pg.fill('#st-kd', '2026-01-01'); await pg.press('#st-kd', 'Tab'); await pg.wait_for_timeout(150)
         await go('bugun')
         assert 'Kordaj' in await pg.inner_text('#t-life'), 'kordaj hatırlatması yok'
         await pg.click('#kd-later'); await pg.wait_for_timeout(100)
         assert 'Kordaj' not in await pg.inner_text('#t-life')
-        await pg.click('#b-tenis'); await pg.fill('#q-dk', '90'); await pg.click('#q-s'); await pg.wait_for_selector('#se-b')
+        await pg.click('#b-add'); await pg.click('#b-tenis'); await pg.fill('#q-dk', '90'); await pg.click('#q-s'); await pg.wait_for_selector('#se-b')
         await pg.click('[data-ag="5"]'); await pg.wait_for_timeout(150)
         ag = await pg.evaluate("(window.__ad.S().daily.list||[]).flatMap(x=>x.agri||[]).filter(a=>a.tur==='tenis').length")
         assert ag == 1, 'seans sonu ağrısı sabah kaydına eklenmedi'
@@ -236,10 +236,35 @@ async def run(width):
         await go('bugun'); await pg.click('[data-swap="guc"]'); await pg.click('#m-y'); await pg.wait_for_timeout(200)
         g = await pg.evaluate("[window.__ad.S().program.goal, window.__ad.S().program.extra]")
         assert g[0] == 'guc' and 'kas' in g[1], g
+        # Hayat: bakım ekle, 5 gün kala Bugün'de çıkar, Yapıldı sıradaki tarihi ileri alır
+        await go('hayat'); await pg.click('#bk-add'); await pg.click('[data-bp="0"]')
+        await pg.evaluate("document.querySelector('#bk-son').value=window.__ad.addMon(window.__ad.addDays(window.__ad.ymd(new Date()),5),-24)")
+        await pg.click('#bk-s'); await pg.wait_for_timeout(200)
+        ht = await pg.inner_text('#hy-out'); assert 'Araç muayenesi' in ht and '5 gün kaldı' in ht, ht
+        await shot('08-hayat')
+        await go('bugun'); assert 'Araç muayenesi' in await pg.inner_text('#t-life'), 'bakım Bugün\'de yok'
+        await go('hayat'); await pg.click('[data-bd]'); await pg.click('#m-y'); await pg.wait_for_timeout(200)
+        assert 'gün kaldı' not in await pg.inner_text('#hy-out')
+        # Program'da karar ağaçları yok, Rehber'de var
+        await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')
+        assert 'A · İlerleme durdu' in await pg.inner_text('#v-atlas'), 'karar ağaçları Rehber\'de yok'
         assert await pg.locator('#a-out .exa').count() >= 3, 'atlas boş'
         assert 'Son 72 saat' in await pg.inner_text('#a-rec'), 'toparlanma kartı yok'
         await shot('06-atlas')
+
+        # yalnız takvim kullanan: kilo ve doğum yılı istenmez, Bugün alışkanlık özeti gösterir
+        p2 = await b.new_page(viewport={'width': width, 'height': 860})
+        p2.on('pageerror', lambda e: errs.append(str(e)))
+        await p2.route('**/*fonts.g*', lambda r: r.abort()); await p2.route(BASE + '**', serve)
+        await p2.goto(BASE + 'index.html'); await p2.wait_for_selector('#o-s')
+        await p2.select_option('#o-m', 't'); await p2.fill('#o-ad', 'Ayşe'); await p2.click('#o-s'); await p2.wait_for_timeout(300)
+        assert await p2.locator('#modal.hidden').count() == 1, 'yalnız takvim kurulumu kapanmadı'
+        assert 'Bugünün alışkanlıkları' in await p2.inner_text('#t-plan')
+        assert not await p2.locator('#b-add').is_visible(), 'yalnız takvimde Kayıt ekle görünüyor'
+        assert not await p2.locator('nav a[data-v="program"]').is_visible() and 'Erkek' not in await p2.inner_text('#st-card')
+        if OUT: await p2.screenshot(path=os.path.join(OUT, f'{width}-09-yalniz-takvim.png'))
+        await p2.close()
 
         # yatay taşma denetimi
         over = await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')

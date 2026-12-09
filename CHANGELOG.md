@@ -2,6 +2,11 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Yeni düzen: sekmeler Bugün · Takvim · Program · Hayat · Profil. Atlas ve karar ağaçları Program'daki "Rehber"de; tüm ayarlar Profil → Ayarlar'da
+- 2026-12-09 — Hayat sekmesi: araç muayenesi, sigorta, kombi, diş kontrolü, pasaport gibi işleri bir kez gir; 30 gün kala Hayat'ta, 7 gün kala Bugün'de çıkar
+- 2026-12-09 — Bugün sadeleşti: bugünkü seans en üstte; tenis, koşu ve diğer aktiviteler "Kayıt ekle"de, Kısa seans / Evdeyim / Salon modu "Başka…"da
+- 2026-12-09 — Kurulumda "yalnız takvim ve alışkanlıklar" seçeneği: kilo ve doğum yılı sorulmaz, antrenman bölümleri gizlenir
+- 2026-12-09 — Setlerde RIR girdiysen seans sonu kartı açılmaz (rekor ya da ağrı sorusu yoksa); kısa bir bildirim yeter
 - 2026-12-09 — Sadeleştirme: tek "Seansı başlat" düğmesi, "Sabah kontrolü" adı, programsızken "Program kur" düğmesi; koyu modda düğmeler daha okunaklı; salon modunda kilosuz set sorulur; Takvim'de planlı olmayan gün "Bekliyor" yazmaz
 - 2026-12-09 — "Ara / hastayım" (Bugün): program durur, serilerin bozulmaz; 2 haftadan uzun aradan sonra ilk seanslarda yük artmaz ve her harekette 1 set az önerilir
 - 2026-12-09 — Rehab'a 11 yeni teknik kartı: omuzda izometrik dış rotasyon, kürek sıkıştırma, masada ve duvarda kaydırma, full can; belde kedi-deve ve kuş-köpek; diz önünde basamaktan inme, tek bacak sıçrama-iniş, eğimli tek bacak squat; Aşil'de pogo
