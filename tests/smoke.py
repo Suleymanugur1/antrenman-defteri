@@ -277,6 +277,32 @@ async def run(width):
         # otel salonu: makine/kablo hareketi kalmaz
         tv = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;const dr=a.draft();S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',[],{});const keep=localStorage.getItem('ad-draft');a.travelSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
         print('otel:', tv); assert len(tv) >= 4 and not any(n.startswith(('Machine', 'Lat pulldown', 'Seated', 'Lying', 'Leg press', 'Leg extension', 'Triceps pushdown', 'Hip adduction')) for n in tv), tv
+        # hayat modülleri: Ayarlar'dan aç, her birini bir kez kullan
+        await go('ayarlar')
+        for k in ['ogr', 'kisi', 'gunluk', 'saglik', 'odak', 'yemek']:
+            await pg.check(f'#set-out [data-mod="{k}"]'); await pg.wait_for_timeout(80)
+        await go('hayat')
+        await pg.click('#og-add'); await pg.select_option('#og-t', 'kitap'); await pg.fill('#og-a', 'Okuma'); await pg.fill('#og-b', 'Suç ve Ceza'); await pg.click('#og-s'); await pg.wait_for_timeout(150)
+        await pg.click('[data-og]'); await pg.fill('#og-n', '30'); await pg.click('#og-s'); await pg.wait_for_timeout(150)
+        assert 'bu hafta 30 sayfa' in await pg.inner_text('#hy-out')
+        tm = await pg.evaluate("(()=>{const a=window.__ad;const d=a.addDays(a.ymd(new Date()),1);return d})()")
+        await pg.click('#ks-add'); await pg.fill('#ks-a', 'Annem'); await pg.fill('#ks-d', '1960' + tm[4:]); await pg.fill('#ks-r', '7'); await pg.click('#ks-s'); await pg.wait_for_timeout(150)
+        ht = await pg.inner_text('#hy-out'); assert 'doğum günü yarın' in ht and 'Annem' in ht, ht
+        await pg.fill('#gn-t', 'Uzun bir gündü'); await pg.press('#gn-t', 'Tab'); await pg.wait_for_timeout(150)
+        await pg.click('[data-sga="randevu"]'); await pg.fill('#sg-d', tm); await pg.fill('#sg-a', 'Diş hekimi'); await pg.click('#sg-s'); await pg.wait_for_timeout(150)
+        await pg.click('[data-sga="tahlil"]'); await pg.fill('#sg-a', 'D vitamini'); await pg.fill('#sg-v', '18'); await pg.fill('#sg-b', 'ng/mL'); await pg.fill('#sg-d', '2026-06-01'); await pg.click('#sg-s'); await pg.wait_for_timeout(150)
+        await pg.click('[data-sgt="D vitamini"]'); await pg.fill('#sg-v', '32'); await pg.click('#sg-s'); await pg.wait_for_timeout(150)
+        ht = await pg.inner_text('#hy-out'); assert 'D vitamini 32 ng/mL' in ht and 'önceki 18' in ht, ht
+        await pg.click('#sg-rep'); rp = await pg.input_value('#pr-t'); assert 'D vitamini' in rp; await pg.click('#pr-x')
+        await pg.click('#v-hayat details summary >> text=Öğünlerin'); await pg.click('#ym-add'); await pg.fill('#ym-a', 'Tavuk pilav'); await pg.fill('#ym-m', 'tavuk göğsü, pirinç'); await pg.click('#ym-s'); await pg.wait_for_timeout(150)
+        await pg.click('[data-yd="2"]'); await pg.check('[data-yo]'); await pg.click('#m-y'); await pg.wait_for_timeout(150)
+        await pg.click('#ya-w'); await pg.wait_for_timeout(200)
+        ht = await pg.inner_text('#hy-out'); assert 'pirinç' in ht and 'Tavuk pilav' in ht, ht
+        await pg.click('[data-od="25"]'); await pg.wait_for_timeout(100)
+        await shot('08c-moduller')
+        await pg.evaluate("localStorage.setItem('ad-focus',JSON.stringify({end:Date.now()-1000,len:25}))"); await pg.wait_for_timeout(1300)
+        assert 'Odak bitti' in await pg.inner_text('#modal-c'); await pg.click('#modal-c [data-fw]'); await pg.wait_for_timeout(150)
+        await go('bugun'); lt = await pg.inner_text('#t-life'); assert 'Randevu yarın' in lt and 'Annem' in lt, lt
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')
