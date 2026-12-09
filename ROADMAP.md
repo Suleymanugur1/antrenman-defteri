@@ -26,6 +26,21 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 7. Denetim kalanları (seans düzenleme, program sayfası katlanır günler, hareket çeşidi seçimi, kelime birliği).
 Sonda yeniden kullanıcı testi. Her iş bitince ayrı push (derleme sürümü artar); yarım iş push edilmez.
 
+## Süleyman onayladı (2026-12-09 sabah): kolaylaştırıcılar — "hepsini yapabilirsin"
+1. "Hastayım / ara verdim": program duraklar; dönüşte ilk seans yükleri ara süresine göre düşük önerilir (kitapta eşik yoksa "uygulamanın eşiği"); seri bozulmaz.
+2. Seansta "makine dolu": hareketi o seanslık aynı gruptan alternatifle değiştir, programı değiştirme.
+3. Bildirimden işaretleme: akşam hatırlatmasında "Yaptım" eylemi (alışkanlık / tek iş).
+4. Haftalık planı .ics olarak dışa aktar (telefon takvimine eklenir; bulut yok).
+5. Fizyoterapist/hekim raporu: bölgenin 4–8 haftalık ağrı eğilimi, rehab evresi, yükler; tek sayfa.
+6. Ayda bir yedek hatırlatması (tek bildirim; otomatik yedek değil).
+7. Seyahat modu (otel salonu: dambıl + makine kısıtı).
+8. Ekran kapalıyken dinlenme bitti titreşimi (bildirimle).
+
+## Hayat modülleri (Süleyman 2026-12-09: "hayatımın uygulaması olsun; Bütçe ayrı, ikisi yetsin")
+Hepsi Profil'den açılır, varsayılan kapalı, veri yalnız telefonda, giriş en az. Bütçe deposuna dokunulmaz.
+Önerilen sıra: 1 bakım/yenileme takvimi (araç muayene, sigorta, yağ, kombi, diş/göz, kan tahlili; tarih + periyot, Bugün'de çıkar), 2 belge son kullanma (pasaport, ehliyet, garanti; numara tutulmaz, 30 gün önce uyarı), 4 yıllık hedefler + aylık "neredeyim", 3 sağlık dosyası (randevu, seçili tahlil değerleri, aşı, isteğe bağlı ilaç/takviye listesi; hekime tek sayfa özet), 5 öğrenme günlüğü (piyano, kitap, dil), 6 kişiler (doğum günü, "uzun süredir aramadın"; rehber okunmaz), 7 tek satır günlük + isteğe bağlı 1–5 ruh hali, 8 yemek planı + alışveriş listesi (kalori yok), 9 odak sayacı (iş sayacına bağlı), 10 tekrarlayan ev işleri ("her X günde").
+Yapılmayacak: ayrı görev listesi/ajanda (Todoist ve Google Takvim var), ekran süresi, sohbet botu.
+
 ## Sıradaki işler (öncelik sırasıyla)
 
 1. ~~Duman testleri~~ (yapıldı: `python3 tests/smoke.py [klasör]`; CI'da derlemeden önce çalışır, yeni özellik ekleyince teste de adım ekle)
