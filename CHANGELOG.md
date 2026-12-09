@@ -2,6 +2,8 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Programı değiştirince geçmiş haftalar eski plana göre sayılır; yoğun haftada Program sekmesi de koruma dozunu gösterir
+- 2026-12-09 — Düzeltmeler: haftalık alışkanlık oranı eklendiği haftadan başlar; "son 30 gün" 30 gün; seri kuralı Takvim'de yazıyor; aynı adla ikinci alışkanlık eklenmez; sabah kontrolünde değer sınırları; ilk açılışta yedek metinden de yüklenir; program kurarken gün seçili gelmez
 - 2026-12-09 — Öneri artık ilerliyor: aralığın üstüne ulaşmadıysan aynı yükle 1 tekrar fazla, ulaşınca yük artar (çift ilerleme); blokun son (hafif) haftasında setler yarıya iner
 - 2026-12-09 — Düzeltmeler: rekor türü doğru yazılır; gelecek tarihe ve negatif süreyle kayıt yok; 7 günlük kilo ortalaması gerçekten son 7 gün; blok haftaları pazartesiden sayılır; saçma kilo/tekrar kaydedilmez
 - 2026-12-09 — Düzeltme: boş kalmış bir seans kaydı bugünkü planı engellemiyor; "Salon modu" boş seansı planla doldurur

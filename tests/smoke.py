@@ -49,7 +49,8 @@ async def run(width):
         assert await pg.locator('#modal.hidden').count() == 1, 'ilk açılış formu kapanmadı'
 
         await go('program')
-        await pg.click('#p-salon button[data-d="0"]') if await pg.locator('#p-salon button.on[data-d="0"]').count() == 0 else None
+        for dd in ('0', '2', '4'):
+            if await pg.locator(f'#p-salon button.on[data-d="{dd}"]').count() == 0: await pg.click(f'#p-salon button[data-d="{dd}"]')
         await pg.click('#p-make')
         await pg.wait_for_timeout(300)
         assert await pg.locator('#p-out .day').count() == 7, 'haftalık program 7 gün değil'
@@ -350,6 +351,9 @@ async def run(width):
         # çift ilerleme: üst uca ulaşmayan sette +1 tekrar, ulaşınca +yük; 7 günlük ortalama yalnız son 7 gün
         dp = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=S.sessions;const d=a.addDays(a.ymd(new Date()),-2);const run=r=>{S.sessions={s_x:{type:'salon',date:d,t:'10:00',ex:[{name:'X',grp:'Göğüs',sets:[{kg:'60',r,rir:'2'},{kg:'60',r,rir:'2'}]}]}};const g=a.suggestSets({name:'X',grp:'Göğüs',range:'6–10',sets:2});return g.sets[0].kg+'x'+g.sets[0].r};const r=[run('8'),run('10')];S.sessions=keep;return r}""")
         assert dp == ['60x9', '62.5x6'], dp
+        # geçmiş plan: program değişince eski günler eski plana göre sayılır
+        hp = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const P=S.program,keep=[P.hist,P.since,P.first];const t=a.ymd(new Date());const past=a.addDays(t,-10);const w=(new Date(past).getDay()+6)%7;P.first=a.addDays(t,-40);P.since=t;P.hist=[{from:a.addDays(t,-40),to:t,k:[0,1,2,3,4,5,6].map(i=>i===w?['salon']:[]),salon:1,tenis:0,runs:0}];const h={auto:'salon',slots:['']};const r=a.due({...h,auto:'salon'},past);const wr=a.weekReview(a.ymd(a.weekStart(new Date(past)))).plan;[P.hist,P.since,P.first]=keep;return [r,wr&&wr.salon]}""")
+        assert hp == [True, 1], hp
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')
