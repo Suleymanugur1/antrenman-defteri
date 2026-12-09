@@ -101,7 +101,11 @@ async def run(width):
         assert await pg.locator('#modal.hidden').count() == 1, 'düzenleme penceresi kapanmadı'
 
         await go('bugun')
-        await pg.click('#b-start')
+        # planlı salon gününde başlatma plan kartından; ayrı düğme gizli
+        if await pg.locator('#b-start.hidden').count():
+            await pg.click('#t-plan [data-q="start"]')
+        else:
+            await pg.click('#b-start')
         await pg.wait_for_timeout(200)
         await pg.select_option('#d-add', index=1)
         await pg.wait_for_timeout(150)

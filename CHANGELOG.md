@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Sadeleştirme: tek "Seansı başlat" düğmesi, "Sabah kontrolü" adı, programsızken "Program kur" düğmesi; koyu modda düğmeler daha okunaklı; salon modunda kilosuz set sorulur; Takvim'de planlı olmayan gün "Bekliyor" yazmaz
 - 2026-12-09 — "Ara / hastayım" (Bugün): program durur, serilerin bozulmaz; 2 haftadan uzun aradan sonra ilk seanslarda yük artmaz ve her harekette 1 set az önerilir
 - 2026-12-09 — Rehab'a 11 yeni teknik kartı: omuzda izometrik dış rotasyon, kürek sıkıştırma, masada ve duvarda kaydırma, full can; belde kedi-deve ve kuş-köpek; diz önünde basamaktan inme, tek bacak sıçrama-iniş, eğimli tek bacak squat; Aşil'de pogo
 - 2026-12-09 — Düzeltme: daha önce kaydedilmiş hareketlerde yeni seansta set satırları yine çıkıyor; programsız kullanıcıda "Spor" her gün gerekli sayılmıyor; ağrı mesajı girdiğin değeri yazar
