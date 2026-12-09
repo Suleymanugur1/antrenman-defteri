@@ -15,6 +15,10 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 - Web sürümü (claude.ai artifact) aynı `www/index.html` ile çalışır; `NATIVE()` dalları bozulmamalı.
 - **Her gece oturumunda kullanıcı testi zorunlu (Süleyman istedi, 2026-12-09):** iş yapmadan önce ve sonra ayrı bir ajana (kodu görmemiş) kullanıcı testi yaptır. Ajan Playwright ile 360 ve 390 px'te, açık ve koyu modda, en az üç kullanıcı gibi davransın: (1) yeni kuran kardeş (kadın/erkek, tenis yok, salon 3 gün), (2) Süleyman (tenis 3 gün + salon 3 gün, Garmin, iş sayacı açık), (3) hiç programı olmayan, yalnız takvim kullanan. Her biri: ilk kurulum, program kurma, seans kaydı (liste ve salon modu), yarım seans, geçmiş güne dokunma, ayarlar, yedek alma/yükleme. Bulduğu hataları "kesin/muhtemel" diye sıralasın; kesin olanlar o gece düzeltilsin, smoke testine adım eklensin, kalanlar bu dosyanın "Denetim" bölümüne yazılsın.
 
+## Süleyman'ın geri bildirimleri (kullanırken; bakım gecesinde ÖNCE bunlar)
+Süleyman uygulamayı kullanırken takıldığı yerleri buraya yazar (ya da sohbette söyler, oturum buraya ekler). Yapılan satırın üstünü çiz.
+- (henüz yok)
+
 ## GECE SIRASI (2026-12-09 gecesi; bu sıra aşağıdaki bütün listelerin önüne geçer)
 0. ~~Başta kullanıcı testi (kurallardaki 3 kullanıcı); kesin hataları düzelt.~~ (yapıldı)
 1. ~~Önerilerin doğruluğunu kitaptan test et~~ (yapıldı 2026-12-09: 29 FARKLI madde düzeltildi; tests/oneriler.json + tests/oneriler.py, smoke sonunda çalışır). Kalan: kitapta olmayıp etiketsiz duran ~20 metin/sayı (güç/kemik/denge/tenis/kondisyon yardımcı dozları, yüzme notları, BMI ≥30 eşiği, uyum %60) "uygulamanın seçimi" diye etiketlenmeli; sıçrama testinde ortalama girişi.
