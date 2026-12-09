@@ -2,6 +2,9 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-09 — Takvimde geçmiş güne kilo, koşu, tenis ya da aktivite eklenebilir ("Ekle"); program kurulmadan önceki günler "planlı" sayılmaz
+- 2026-12-09 — Yedek web'de dosya olarak indirilir ya da metin olarak kopyalanır; ilk açılışta form doldurmadan yedekten yüklenebilir
+- 2026-12-09 — Düzeltmeler: Takvim yenilenince eski görünmüyor; boş tenis kaydı ve skorsuz maçın galibiyet sayılması önlendi; tenis oynamayana tenis düğmeleri gösterilmez; form hataları formun içinde yazar
 - 2026-12-09 — Yüzme, pilates, bisiklet, yürüyüş, yoga, kayak kaydı ("Diğer aktivite"); Garmin'den de gelir
 - 2026-12-09 — Programda kardiyo türü (koşu, bisiklet, yüzme, karışık) ve haftada 1–2 pilates/yoga günü
 - 2026-12-09 — Düzeltme: açık seans artık başka bir düğmeyle silinmez; yarım kalan seans ertesi gün kaybolmaz

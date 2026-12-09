@@ -16,7 +16,7 @@ Sahibi: Süleyman Uğur. Uygulama kardeşi ve tanıdıkları tarafından da kull
 - **Her gece oturumunda kullanıcı testi zorunlu (Süleyman istedi, 2026-12-09):** iş yapmadan önce ve sonra ayrı bir ajana (kodu görmemiş) kullanıcı testi yaptır. Ajan Playwright ile 360 ve 390 px'te, açık ve koyu modda, en az üç kullanıcı gibi davransın: (1) yeni kuran kardeş (kadın/erkek, tenis yok, salon 3 gün), (2) Süleyman (tenis 3 gün + salon 3 gün, Garmin, iş sayacı açık), (3) hiç programı olmayan, yalnız takvim kullanan. Her biri: ilk kurulum, program kurma, seans kaydı (liste ve salon modu), yarım seans, geçmiş güne dokunma, ayarlar, yedek alma/yükleme. Bulduğu hataları "kesin/muhtemel" diye sıralasın; kesin olanlar o gece düzeltilsin, smoke testine adım eklensin, kalanlar bu dosyanın "Denetim" bölümüne yazılsın.
 
 ## GECE SIRASI (2026-12-09 gecesi; bu sıra aşağıdaki bütün listelerin önüne geçer)
-0. Başta kullanıcı testi (kurallardaki 3 kullanıcı); kesin hataları düzelt.
+0. ~~Başta kullanıcı testi (kurallardaki 3 kullanıcı); kesin hataları düzelt.~~ (yapıldı)
 1. Önerilerin doğruluğunu kitaptan test et (aşağıdaki bölüm) — yanlışları düzelt, tests/oneriler.json ekle.
 2. Hayat takibi kalanları: dirsek/ağrı takibi, kordaj hatırlatması, piyano/kitap günlüğü, sebze-meyve alışkanlığı.
 3. Freeletics maddeleri: seans sonu Kolay/Tam/Zor, "30 dk / ekipman yok" modu, blok sonu ek hedef sorusu.
@@ -106,6 +106,7 @@ Uygulamadaki her öneri metni, doz, eşik ve kanıt düzeyi kitapla (Claude Docs
 Yöntem: ayrı bir ajan kitabı okuyup her öneriyi "uyumlu / farklı / kitapta yok" diye işaretlesin; farklı olanlar düzeltilsin, test (tests/) ile bir öneri tablosu (tests/oneriler.json) karşılaştırılsın ki sonradan bozulmasın.
 
 ## Denetim (2026-12-09) — kalanlar
+Kullanıcı testi 1 (2026-12-09 gecesi, öncesi): kesinler düzeltildi (takvim yenileme, yedek B planı, ilk açılışta yedekten yükleme, boş tenis/skorsuz maç, geçmiş gün satırları, takvim aria ayı, tartı açıklaması, form hataları, onay kutusu boyu, çift hareket, tenis=Hayır, gün seçilmeden alışkanlık, iş sayacı yeri). Kalan muhtemeller: salon modunda yarım seans yenilenince liste açılıyor; "Değerleri gir / Salon seansı başlat / Salon modu" farkı belirsiz; ilk gün tartı kendiliğinden yapıldı görünüyor; "seri: gün" etiketi; Profil'de "sabah kontrolü" adlı ekran yok; yeni başlayan programında Omuz/Kol set dengesi; Seviye varsayılanı "Antrenmanlıyım"; geçmiş tarihe salon seansı eklenemiyor.
 Düzeltilen: açık seansın ezilmesi, yarım seansın ertesi gün silinmesi, önerinin yapılmış gibi kaydedilmesi, Bitti metni, Vazgeç/kopyala onayı.
 Kalan kullanılabilirlik: kaydedilmiş seansı düzenleme ve geçmiş tarihli seans; program sayfası uzun (günler katlanır, bugün açık); hareket adlarında çeşit seçimi (Squat → back/front/goblet); kelime birliği (Yaptım/Yapıldı/Kaydedildi); karanlık modda plan kartı kontrastı; restore'un tüm anahtarları değiştirmesi; takvimde alışkanlık başına başlangıç.
 

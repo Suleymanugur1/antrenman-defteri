@@ -121,6 +121,13 @@ async def run(width):
         await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
         ht = await pg.inner_text('#t-hist'); assert 'Yüzme' in ht, (ht, errs, await pg.inner_text('#banner'))
         st = await pg.inner_text('#t-stats'); assert 'Diğer' in st, st
+        n0 = await pg.locator('#t-hist .hist').count()
+        await pg.click('#b-tenis'); await pg.click('#q-s'); await pg.wait_for_timeout(150)
+        assert await pg.locator('#modal-c .merr').count() == 1, 'boş tenis formu kaydedildi'
+        await pg.select_option('#q-k', 'Maç'); await pg.fill('#q-dk', '60'); await pg.click('#q-s'); await pg.wait_for_timeout(200)
+        assert await pg.locator('#modal.hidden').count() == 1
+        await go('profil'); tn = await pg.inner_text('#tn-card'); assert '0–0' in tn, 'skorsuz maç sonuç sayıldı: ' + tn
+        await go('bugun')
         await shot('03-bugun')
 
         assert await pg.evaluate("(()=>{const a=window.__ad;return !!a.weekReview(a.addDays(a.ymd(a.weekStart()),-7)).ch.t})()"), 'haftalık değerlendirme hesaplanmadı'
@@ -137,6 +144,18 @@ async def run(width):
             await btn.click()
             await pg.wait_for_timeout(200)
         assert await pg.locator('#h-cal .c').count() >= 28, 'takvim çizilmedi'
+        before = await pg.inner_text('#h-today')
+        await pg.reload(); await pg.wait_for_timeout(500)
+        assert await pg.inner_text('#h-today') == before, 'takvim yenilemede eski görünüyor'
+        past = pg.locator('#h-cal .c:not(.out)').first
+        pd = await past.get_attribute('data-day')
+        if pd < await pg.evaluate("window.__ad.ymd(new Date())"):
+            await past.click(); await pg.wait_for_timeout(150)
+            ek = pg.locator('#modal-c [data-auto="tarti"]')
+            if await ek.count():
+                await ek.click(); await pg.fill('#pw-k', '61,5'); await pg.click('#pw-s'); await pg.wait_for_timeout(200)
+                assert await pg.evaluate("(d=>(window.__ad.S().weights.list||[]).some(x=>x.d===d))", pd), 'geçmiş gün kilosu kaydedilmedi'
+            await pg.click('#hd-s'); await pg.wait_for_timeout(100)
         await shot('04-takvim')
 
         await go('profil')
