@@ -120,7 +120,9 @@ async def run(width):
         await pg.click('#g-x'); await pg.wait_for_timeout(150)
         filled = await pg.evaluate("JSON.parse(localStorage.getItem('ad-draft')).ex.reduce((a,e)=>a+e.sets.filter(s=>s.r).length,0)")
         print('salon modu dolu set:', filled); assert filled >= 2
-        await pg.click('#d-save')
+        await pg.click('#d-save'); await pg.wait_for_timeout(150)
+        assert 'hareket boş' in await pg.inner_text('#modal-c'), 'boş hareket onayı sorulmadı'
+        await pg.click('#modal-c #m-y')
         await pg.wait_for_timeout(300)
         await pg.wait_for_selector('#se-c')
         await pg.click('[data-fe="k"]'); await pg.wait_for_timeout(150)
@@ -181,6 +183,8 @@ async def run(width):
         await pg.check('#lf-ok'); await pg.click('[data-wp="2"]'); await pg.click('[data-wp="3"]'); await pg.wait_for_timeout(150)
         lt = await pg.inner_text('#t-life'); assert '5/140' in lt and 'Üç rapor' in lt, lt
         await go('ayarlar'); await pg.check('#st-ag'); await pg.wait_for_timeout(150)
+        await pg.uncheck('#st-ev'); await pg.wait_for_timeout(150); assert await pg.evaluate("document.body.classList.contains('noev')"); await pg.check('#st-ev'); await pg.wait_for_timeout(150)
+        await pg.click('#st-rp'); await pg.fill('#rp-t', '{"x":1}'); await pg.click('#rp-s'); await pg.wait_for_timeout(150); assert 'yedeği değil' in await pg.inner_text('#modal-c'); await pg.click('#rp-x')
         await pg.fill('#st-kd', '2026-01-01'); await pg.press('#st-kd', 'Tab'); await pg.wait_for_timeout(150)
         await go('bugun')
         assert 'Kordaj' in await pg.inner_text('#t-life'), 'kordaj hatırlatması yok'
