@@ -411,7 +411,7 @@ function synOf(name,grp){const row=EXMAP[grp+'|'+name];if(!row)return[];const t=
 function e1rm(s){const kg=num(s.kg),r=num(s.r),rir=num(s.rir)||0;if(!kg||!r||r>10)return null;return kg*(1+(r+rir)/30)}
 function modal(html,bind){$('#modal-c').innerHTML=html;$('#modal').classList.remove('hidden');bind&&bind($('#modal-c'))}
 function close(){$('#modal').classList.add('hidden')}
-function mErr(c,t,f){let e=c.querySelector('.merr');if(!e){e=document.createElement('p');e.className='merr warn';e.setAttribute('role','alert');c.appendChild(e)}e.textContent=t;c.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));const el=f&&c.querySelector(f);if(el){el.classList.add('bad');el.focus()}e.scrollIntoView({block:'nearest'})}
+function mErr(c,t,f){let e=c.querySelector('.merr');if(!e){e=document.createElement('p');e.className='merr warn';e.setAttribute('role','alert');c.appendChild(e)}e.classList.remove('hidden');e.textContent=t;c.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));const el=f&&c.querySelector(f);if(el){el.classList.add('bad');el.focus()}e.scrollIntoView({block:'nearest'})}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 
 /* ---------- BUGÜN ---------- */
@@ -1551,7 +1551,7 @@ const HOPT=[{id:'dis',name:'Diş fırçalama',color:'#2f6db0',slots:['Sabah','Ak
 function setupForm(first){
   const m=S.profile.me||{},G=S.profile.goals;const y=new Date().getFullYear();
   const hab=S.habits&&S.habits.list?new Set(S.habits.list.map(x=>x.id)):null;
-  modal(`<h3>${first?'Hoş geldin':'Kişisel ayarlar'}</h3><p class="mu sm" style="margin:4px 0 10px">${first?'Normlar, protein hedefi ve takvim bu bilgilere göre ayarlanır. Sonra Profil sekmesinden değiştirebilirsin.':''}</p>
+  modal(`<h3>${first?'Hoş geldin':'Kişisel ayarlar'}</h3><p class="merr warn hidden" role="alert"></p><p class="mu sm" style="margin:4px 0 10px">${first?'Normlar, protein hedefi ve takvim bu bilgilere göre ayarlanır. Sonra Profil sekmesinden değiştirebilirsin.':''}</p>
    <label class="f" style="margin-bottom:8px">Ne için kullanacaksın?<select id="o-m"><option value="a">Antrenman ve alışkanlıklar</option><option value="t" ${m.mod==='t'?'selected':''}>Yalnız takvim ve alışkanlıklar</option></select></label>
    <div class="grid2"><label class="f">Adın<input id="o-ad" value="${esc(m.ad||'')}"></label>
    <label class="f trn2">Cinsiyet<select id="o-c"><option value="E" ${m.cins!=='K'?'selected':''}>Erkek</option><option value="K" ${m.cins==='K'?'selected':''}>Kadın</option></select></label>
