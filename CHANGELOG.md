@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-10 — Salon modunda "Kalan setleri yaptım": hareketin kalan setleri tek dokunuşla; salon modunu kullanıyorsan "Seansı başlat" doğrudan salon modunu açar; dinlenme sayacına ilk basışta "her sette otomatik başlasın mı" diye bir kez sorulur
 - 2026-12-10 — Program'daki haftalık set tablosunda Ön kol artık 0 görünmez: tenis korumadaki bilek hareketleri (wrist curl) ön kola sayılır
 - 2026-12-10 — Kitapla uyum: kondisyon hedefinde sert seans 4 × 4 aralık (temel); güç hedefinde sıçrama dozu 40–60 temas; sağlık hedefinde 150 dakikayı tamamlamayan koşu sayısında uyarı; kitapta karşılığı olmayan yardımcı dozlar "uygulamanın seçimi" diye yazar
 - 2026-12-10 — Kardiyo (koşu) günlerini kendin seçebilirsin; salon günüyle aynı gün olabilir, plan "önce öncelikli olan, araya 3–6 saat" der

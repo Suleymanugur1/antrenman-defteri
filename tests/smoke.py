@@ -119,6 +119,15 @@ async def run(width):
         await pg.click('#d-gym'); await pg.wait_for_selector('#g-ok')
         if OUT: await pg.screenshot(path=os.path.join(OUT, f'{width}-03c-salon.png'))
         await pg.click('#g-kp'); await pg.click('#g-rp'); await pg.click('[data-rir="1"]'); await pg.click('#g-ok'); await pg.wait_for_timeout(100)
+        # dinlenme düğmesine ilk basışta otomatik sayaç bir kez sorulur
+        await pg.click('#g-rest'); await pg.wait_for_selector('#ar-n'); await pg.click('#ar-n'); await pg.wait_for_timeout(100)
+        assert await pg.evaluate("window.__ad.S().profile.autoRest") == 0
+        if await pg.locator('#tm-x').is_visible(): await pg.click('#tm-x')
+        # kalan setler tek dokunuşla
+        if await pg.locator('#g-all').count():
+            await pg.click('#g-all'); await pg.wait_for_timeout(150)
+            ex0 = await pg.evaluate("JSON.parse(localStorage.getItem('ad-draft')).ex[0].sets.map(s=>s.kg+'x'+s.r)")
+            print('kalan setler:', ex0); assert all(x != 'x' for x in ex0) and len(set(ex0)) == 1, ex0
         await pg.click('#g-x'); await pg.wait_for_timeout(150)
         filled = await pg.evaluate("JSON.parse(localStorage.getItem('ad-draft')).ex.reduce((a,e)=>a+e.sets.filter(s=>s.r).length,0)")
         print('salon modu dolu set:', filled); assert filled >= 2
@@ -130,6 +139,7 @@ async def run(width):
         card = await pg.locator('#modal:not(.hidden) #se-c').count()
         ctx = await pg.evaluate("[!!(window.__ad.S().profile.life||{}).agri, !!window.__ad.S().profile.rehab, (Object.values(window.__ad.S().sessions).find(x=>x.type==='salon')||{}).pr]")
         print('seans sonu kartı:', card, ctx)
+        assert await pg.evaluate("localStorage.getItem('ad-gympref')") == '1', 'salon modu tercihi kaydedilmedi'
         if not (ctx[0] or ctx[1] or ctx[2]): assert card == 0, 'rekor/ağrı yokken seans sonu kartı açıldı'
         if card: await pg.click('#se-c'); await pg.wait_for_timeout(100)
         await pg.click('#t-hist [data-sv] >> nth=0'); await pg.wait_for_timeout(150)
