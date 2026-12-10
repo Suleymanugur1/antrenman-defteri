@@ -394,6 +394,12 @@ async def run(width):
         st = await pg.evaluate("""()=>{const a=window.__ad;localStorage.setItem('ad-draft',JSON.stringify({type:'salon',date:'2026-01-01',title:'X',ex:[{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'',r:'',rir:''}]}]}));return 1}""")
         await pg.reload(); await pg.wait_for_timeout(400)
         assert await pg.evaluate("localStorage.getItem('ad-draft')") is None, 'eski boş taslak kaldı'
+        # u7: salon modunda değiştirilen değer ve RIR sonraki sete geçer; koşu/tenis formu son kayıttan dolu
+        gp = await pg.evaluate("""()=>{const a=window.__ad;const e={sets:[{kg:'125',r:'9',rir:'2',sk:'120',sr:'10'},{kg:'',r:'',rir:'',sk:'120',sr:'10'}]};const e2={sets:[{kg:'120',r:'10',rir:'1',sk:'120',sr:'10'},{kg:'',r:'',rir:'',sk:'122,5',sr:'10'}]};const e3={sets:[{kg:'102,5',r:'6',rir:'',sk:'100',sr:'6'},{kg:'',r:'',rir:'',sk:'80',sr:'10'}]};return[a.gymPre(e,1),a.gymPre(e2,1),a.gymPre(e3,1)]}""")
+        assert gp[0]['kg'] == 125 and gp[0]['r'] == 9 and gp[0]['rir'] == '2' and gp[1]['kg'] == 122.5 and gp[1]['rir'] == '1' and gp[2]['kg'] == 80, gp
+        qf = await pg.evaluate("""()=>{const a=window.__ad,S=a.S(),t=a.ymd(new Date());S.sessions={...S.sessions,qk1:{type:'kosu',date:a.addDays(t,-3),t:'08:00',kind:'Kolay',dk:35,hiz:9.5,egim:1}};a.quick('kosu','2026-01-01');const r=[document.querySelector('#q-dk').value,document.querySelector('#q-h').placeholder,document.querySelector('#q-k').value];document.querySelector('#q-c').click();delete S.sessions.qk1;return r}""")
+        assert qf[0] == '35' and qf[1] == 'son 9,5' and qf[2] == 'Kolay', qf
+        await pg.evaluate("document.querySelector('#modal').classList.add('hidden')")
         # gece 2026-12-10: hafif hafta, küçük yük adımı, vücut ağırlığı, rehab rekoru, koşu sıçraması, 4 gün alt/üst, ağrı eşiği
         g10 = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program,S.daily,S.profile.rehab];const t=a.ymd(new Date()),d=a.addDays(t,-2);const r={};
           S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:'Full can (scaption)',grp:'Omuz',sets:[{kg:'4',r:'15',rir:'2'},{kg:'4',r:'15',rir:'2'}]},{name:'Copenhagen adduction',grp:'Adduktorlar',sets:[{kg:'',r:'15',rir:''}]},{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'80',r:'10',rir:'2'},{kg:'80',r:'10',rir:'2'}]}]}};
