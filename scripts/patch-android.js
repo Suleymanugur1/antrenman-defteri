@@ -36,7 +36,7 @@ console.log('bildirim simgesi eklendi');
 {
   const mf = 'android/app/src/main/AndroidManifest.xml';
   let m = fs.readFileSync(mf, 'utf8');
-  const perms = ['READ_STEPS','READ_WEIGHT','READ_BODY_FAT','READ_RESTING_HEART_RATE','READ_SLEEP','READ_EXERCISE','READ_DISTANCE','READ_HEART_RATE_VARIABILITY','READ_VO2_MAX','READ_HEALTH_DATA_HISTORY']
+  const perms = ['READ_STEPS','READ_WEIGHT','READ_BODY_FAT','READ_RESTING_HEART_RATE','READ_SLEEP','READ_EXERCISE','READ_DISTANCE','READ_HEART_RATE','READ_HEART_RATE_VARIABILITY','READ_VO2_MAX','READ_HEALTH_DATA_HISTORY']
     .map(p => `    <uses-permission android:name="android.permission.health.${p}" />`).join('\n');
   m = m.replace('<application', perms + `
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />`+`

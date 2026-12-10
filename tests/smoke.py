@@ -400,6 +400,13 @@ async def run(width):
         qf = await pg.evaluate("""()=>{const a=window.__ad,S=a.S(),t=a.ymd(new Date());S.sessions={...S.sessions,qk1:{type:'kosu',date:a.addDays(t,-3),t:'08:00',kind:'Kolay',dk:35,hiz:9.5,egim:1}};a.quick('kosu','2026-01-01');const r=[document.querySelector('#q-dk').value,document.querySelector('#q-h').placeholder,document.querySelector('#q-k').value];document.querySelector('#q-c').click();delete S.sessions.qk1;return r}""")
         assert qf[0] == '35' and qf[1] == 'son 9,5' and qf[2] == 'Kolay', qf
         await pg.evaluate("document.querySelector('#modal').classList.add('hidden')")
+        # Health Connect: Garmin koşusunun ortalama nabzı seans süresindeki örneklerden gelir (eklenti taklidi)
+        hc = await pg.evaluate("""async()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.profile.hc,window.Capacitor];const st=new Date(Date.now()-3*864e5),en=new Date(st.getTime()+30*6e4);
+          const samples=Array.from({length:30},(_,i)=>({time:new Date(st.getTime()+i*6e4).toISOString(),beatsPerMinute:150+(i%3)}));
+          window.Capacitor={isNativePlatform:()=>true,Plugins:{HealthConnect:{readRecords:async q=>q.type==='ExerciseSession'?{records:[{exerciseType:56,startTime:st.toISOString(),endTime:en.toISOString(),metadata:{id:'x1'}}]}:q.type==='HeartRateSeries'?{records:[{samples:[...samples,{time:new Date(en.getTime()+36e5).toISOString(),beatsPerMinute:60}]}]}:{records:[]}}}};
+          S.sessions={};S.profile.hc={on:1,last:null,hr:1};await a.hcSync(true);const r=Object.values(S.sessions).map(x=>[x.type,x.nabiz,x.dk]);
+          [S.sessions,S.profile.hc]=keep;if(keep[2])window.Capacitor=keep[2];else delete window.Capacitor;a.renderAll();return r}""")
+        print('hc:', hc); assert hc == [['kosu', 151, 30]], hc
         # gece 2026-12-10: hafif hafta, küçük yük adımı, vücut ağırlığı, rehab rekoru, koşu sıçraması, 4 gün alt/üst, ağrı eşiği
         g10 = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program,S.daily,S.profile.rehab];const t=a.ymd(new Date()),d=a.addDays(t,-2);const r={};
           S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:'Full can (scaption)',grp:'Omuz',sets:[{kg:'4',r:'15',rir:'2'},{kg:'4',r:'15',rir:'2'}]},{name:'Copenhagen adduction',grp:'Adduktorlar',sets:[{kg:'',r:'15',rir:''}]},{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'80',r:'10',rir:'2'},{kg:'80',r:'10',rir:'2'}]}]}};
