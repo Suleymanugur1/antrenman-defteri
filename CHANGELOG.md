@@ -2,6 +2,12 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-10 — Test (hafif) haftasında öneri aynı yük, yarım set; hafif hafta seansları sonraki öneriyi ve "ilerleme durdu" uyarısını bozmaz; küçük dambılda artış 1 kg; vücut ağırlığı hareketinde aralığın üstüne çıkınca "zor çeşide geç"
+- 2026-12-10 — Ağrı uyarısı girdiğin değeri ve sınırı birlikte yazar; tenisçi dirseğinde sınır 4/10; 0/10 ağrı uyarı vermez; rehab setleri rekor ve plato hesabına girmez; Aşil rehabının ilk evresinde koşu eğimi %0
+- 2026-12-10 — Evdeyim, otel salonu ve kısa seans salon günü olmayan günde sıradaki seansla çalışır; aktivite kaydı plandaki ya da son türle dolu açılır; koşu eğimi son değerle dolu gelir
+- 2026-12-10 — Takvim'de geçmiş günün kilosu düzeltilir ya da silinir; bel tek başına girilir; günlük not pencere dışına dokununca da kaydedilir; geri tuşu açık pencereyi kapatır
+- 2026-12-10 — Saçma değerler kaydedilmez (kilo 25–350, nabız 40–220, zorluk 1–10, boy 100–250; "10.000" adım kabul); salon modunda çift dokunuş korunur; eksik yedek metni veriyi bozmaz, "metin eksik" der
+- 2026-12-10 — Haftalık değerlendirme hafta içi ağrı ve bayrakları görür, ara günlerini plandan düşer, ilerlemesi duran hareketin adını yazar; sağlık özetinde her aşının son kaydı; seans ayrıntısında koşu/tenis bilgileri
 - 2026-12-09 — Düzeltmeler: aynı anda kaydedilen seanslar birbirini ezmiyor; "Kitap bitti" o günün sayfalarını da kaydeder; konuşma zamanı gelen kişiler Bugün'de çıkar; bel ölçüsü Profil'de görünür
 - 2026-12-09 — Yoğun haftada haftalık değerlendirme ve spor serisi koruma dozuna göre sayılır; eski koşu nabız uyarısı takılı kalmaz; tendonda ertesi sabah ağrısı 5/10'u aşarsa kural bozuldu sayılır
 - 2026-12-09 — Programı değiştirince geçmiş haftalar eski plana göre sayılır; yoğun haftada Program sekmesi de koruma dozunu gösterir

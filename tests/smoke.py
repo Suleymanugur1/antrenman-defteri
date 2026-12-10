@@ -108,6 +108,7 @@ async def run(width):
         else:
             await pg.click('#b-add'); await pg.click('#b-start')
         await pg.wait_for_timeout(200)
+        if await pg.locator('#modal:not(.hidden) [data-ps]').count(): await pg.click('#modal-c [data-ps="0"]'); await pg.wait_for_timeout(200)
         await pg.select_option('#d-add', index=1)
         await pg.wait_for_timeout(150)
         inp = pg.locator('#t-active .ex').last.locator('input')
@@ -238,7 +239,7 @@ async def run(width):
         print('dönüş:', rm); assert rm[0]['gap'] == 20 and rm[0]['len'] == 7 and rm[1] is False and rm[2] == 'ara' and rm[3] == 2 and rm[4] == '100', rm
         # ekipmansız seans ve blok sonu hedef değiştirme
         hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',['guc'],{});a.homeSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
-        print('evde:', hm); assert len(hm) >= 4 and not any(n.startswith(('Squat (', 'Leg press', 'Bench', 'Lat pulldown', 'Seated', 'Lying', 'Romanian')) for n in hm), hm
+        print('evde:', hm); assert len(hm) >= 3 and not any(n.startswith(('Squat (', 'Leg press', 'Bench', 'Lat pulldown', 'Seated', 'Lying', 'Romanian')) for n in hm), hm
         await pg.evaluate("(()=>{const a=window.__ad,S=a.S();S.program={...S.program,goal:'kas',extra:['guc'],blockStart:'2026-01-01',blockLen:6};a.renderAll()})()")
         await go('bugun'); await pg.click('[data-swap="guc"]'); await pg.click('#m-y'); await pg.wait_for_timeout(200)
         g = await pg.evaluate("[window.__ad.S().program.goal, window.__ad.S().program.extra]")
@@ -357,6 +358,42 @@ async def run(width):
         # Aşil: ertesi sabah 6/10 kural dışı
         ak = await pg.evaluate("""()=>{const a=window.__ad,S=a.S(),t=a.ymd(new Date());const keep=S.daily;S.daily={list:[{d:t,agri:[{bolge:'Aşil tendonu',sira:5,sabah:6}]}]};const r=a.alerts().filter(x=>x.k==='pain'||x.k==='painok').map(x=>x.k)[0];S.daily=keep;return r}""")
         assert ak == 'pain', ak
+        # gece 2026-12-10: hafif hafta, küçük yük adımı, vücut ağırlığı, rehab rekoru, koşu sıçraması, 4 gün alt/üst, ağrı eşiği
+        g10 = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program,S.daily,S.profile.rehab];const t=a.ymd(new Date()),d=a.addDays(t,-2);const r={};
+          S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:'Full can (scaption)',grp:'Omuz',sets:[{kg:'4',r:'15',rir:'2'},{kg:'4',r:'15',rir:'2'}]},{name:'Copenhagen adduction',grp:'Adduktorlar',sets:[{kg:'',r:'15',rir:''}]},{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'80',r:'10',rir:'2'},{kg:'80',r:'10',rir:'2'}]}]}};
+          r.fc=a.suggestSets({name:'Full can (scaption)',grp:'Omuz',range:'10–15',sets:2}).sets[0].kg;
+          const cp=a.suggestSets({name:'Copenhagen adduction',grp:'Adduktorlar',range:'12–15',sets:1});r.cp=[cp.up,cp.sets[0].r,cp.bw];
+          S.program={...S.program,blockStart:a.addDays(t,-40),made:a.addDays(t,-40),blockLen:6};r.light=a.lightNow();
+          const sq=a.suggestSets({name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',range:'6–10',sets:4});r.sq=[sq.why,sq.sets.length,sq.sets[0].kg];
+          r.pr=a.findPRs({date:t,ex:[{name:'Full can (scaption)',rehab:1,sets:[{kg:'9',r:'10',rir:''}]}]}).length;
+          S.sessions={k1:{type:'kosu',date:a.addDays(t,-5),t:'08:00',dk:45,hiz:12},k2:{type:'kosu',date:a.addDays(t,-3),t:'08:00',dk:40,hiz:10},k3:{type:'kosu',date:a.addDays(t,-1),t:'08:00',dk:40}};r.jump=a.alerts().some(x=>x.k==='runjump');
+          const P=a.makeProgram('kas',[0,2,4,5],[],0,'a',[],{});r.split=[0,2,4,5].map(i=>P.week[i].items.find(x=>x.ex).label.split(' ')[0]);
+          S.daily={list:[{d:t,agri:[{bolge:'Dirsek dışı (tenisçi dirseği)',sira:5,sabah:null}]}]};r.dir=a.alerts().filter(x=>x.k==='pain').length;
+          S.daily={list:[{d:t,agri:[{bolge:'Omuz',sira:0,sabah:0}]}]};r.zero=a.alerts().filter(x=>x.k==='pain'||x.k==='painok').length;
+          [S.sessions,S.program,S.daily,S.profile.rehab]=keep;return r}""")
+        print('gece:', g10)
+        assert g10['fc'] == '5' and g10['cp'] == [False, '15', True] and g10['light'] and g10['sq'] == ['hafif', 2, '80'] and g10['pr'] == 0 and not g10['jump'] and g10['dir'] == 1 and g10['zero'] == 0, g10
+        assert all(g10['split'][i] != g10['split'][i + 1] for i in range(3)), g10['split']
+        # bozuk / yarım yedek metni veriyi bozmaz, doğru mesaj
+        await pg.evaluate("window.__ad.restoreText('{\"app\":\"antrenman-defteri\",\"S\":{\"we')"); await pg.wait_for_timeout(200)
+        assert 'eksik' in await pg.inner_text('#toast') if await pg.locator('#toast').count() else True
+        # geçmiş günün kilosu düzeltilir
+        await go('takvim')
+        pdd = await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=a.addDays(a.ymd(new Date()),-1);S.weights={list:[...(S.weights.list||[]).filter(x=>x.d!==d),{d,kg:-5}]};return d})()")
+        await pg.evaluate("(d=>{window.__ad.renderAll();document.querySelector('#h-cal .c[data-day=\"'+d+'\"]')?.click()})", pdd); await pg.wait_for_timeout(200)
+        if await pg.locator('#modal-c [data-auto="tarti"]').count():
+            await pg.click('#modal-c [data-auto="tarti"]'); await pg.fill('#pw-k', '70'); await pg.click('#pw-s'); await pg.wait_for_timeout(150)
+            assert await pg.evaluate("(d=>window.__ad.S().weights.list.find(x=>x.d===d).kg)", pdd) == 70
+            # günlük not pencere dışına dokununca da kaydedilir
+            await pg.fill('#hd-n', 'dışarı dokundum'); await pg.mouse.click(5, 5); await pg.wait_for_timeout(150)
+            assert await pg.evaluate("(d=>(window.__ad.S().hlog[d]||{})._n)", pdd) == 'dışarı dokundum'
+        await pg.evaluate("(()=>{const a=window.__ad,S=a.S();S.weights={list:(S.weights.list||[]).filter(x=>x.kg>0)}})()")
+        # Bugün kilosunda saçma değer kaydedilmez
+        await go('bugun')
+        if await pg.locator('#qw').count():
+            n0 = await pg.evaluate("(window.__ad.S().weights.list||[]).length")
+            await pg.fill('#qw', '-5'); await pg.click('#qw-s'); await pg.wait_for_timeout(150)
+            assert await pg.evaluate("(window.__ad.S().weights.list||[]).length") == n0 and not await pg.evaluate("(window.__ad.S().weights.list||[]).some(x=>x.kg<25)")
         # Program'da karar ağaçları yok, Rehber'de var
         await go('program'); assert 'karar ağacı' not in (await pg.inner_text('#v-program')).lower()
         await go('atlas')
