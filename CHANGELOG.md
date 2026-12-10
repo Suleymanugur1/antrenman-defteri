@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-10 — Program'daki haftalık set tablosunda Ön kol artık 0 görünmez: tenis korumadaki bilek hareketleri (wrist curl) ön kola sayılır
 - 2026-12-10 — Kitapla uyum: kondisyon hedefinde sert seans 4 × 4 aralık (temel); güç hedefinde sıçrama dozu 40–60 temas; sağlık hedefinde 150 dakikayı tamamlamayan koşu sayısında uyarı; kitapta karşılığı olmayan yardımcı dozlar "uygulamanın seçimi" diye yazar
 - 2026-12-10 — Kardiyo (koşu) günlerini kendin seçebilirsin; salon günüyle aynı gün olabilir, plan "önce öncelikli olan, araya 3–6 saat" der
 - 2026-12-10 — Programlar kitapla denetlendi: kas hedefinde her büyük kas haftada en az 10 sete tamamlanır; kemikte squat, deadlift ve overhead press 5 × 5 (LIFTMOR); koşu hedefinde uzun koşu ve Tablo 21.2'deki sert seans sayısı; yeni başlayan sert koşmaz, yürüme–koşu planı ve günaşırı koşu; tenis oynayana Nordic (tenisten 48 saat önce); ağır leg press günü de ağır bacak sayılır. Yeni kurallar için Program'dan programı yeniden kur
