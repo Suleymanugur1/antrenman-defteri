@@ -126,11 +126,17 @@ async def run(width):
         assert 'hareket boş' in await pg.inner_text('#modal-c'), 'boş hareket onayı sorulmadı'
         await pg.click('#modal-c #m-y')
         await pg.wait_for_timeout(300)
-        await pg.wait_for_selector('#se-c')
-        await pg.click('[data-fe="k"]'); await pg.wait_for_timeout(150)
+        # rekor ve ağrı takibi yokken seans sonu kartı açılmaz; "Nasıldı?" seansa dokununca
+        card = await pg.locator('#modal:not(.hidden) #se-c').count()
+        ctx = await pg.evaluate("[!!(window.__ad.S().profile.life||{}).agri, !!window.__ad.S().profile.rehab, (Object.values(window.__ad.S().sessions).find(x=>x.type==='salon')||{}).pr]")
+        print('seans sonu kartı:', card, ctx)
+        if not (ctx[0] or ctx[1] or ctx[2]): assert card == 0, 'rekor/ağrı yokken seans sonu kartı açıldı'
+        if card: await pg.click('#se-c'); await pg.wait_for_timeout(100)
+        await pg.click('#t-hist [data-sv] >> nth=0'); await pg.wait_for_timeout(150)
+        await pg.click('#modal-c [data-fe="k"]'); await pg.wait_for_timeout(150)
         fe = await pg.evaluate("Object.values(window.__ad.S().sessions).filter(x=>x.type==='salon').map(x=>x.feel)")
-        assert 'k' in fe, 'seans sonu hissi kaydedilmedi'
-        await pg.click('#se-c'); await pg.wait_for_timeout(100)
+        assert 'k' in fe, 'seans hissi kaydedilmedi'
+        await pg.click('#sv-x'); await pg.wait_for_timeout(100)
         assert await pg.locator('#t-hist .hist').count() >= 1, 'seans kaydedilmedi'
         await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=S.program.week.map(w=>w.items.find(i=>i.ex)).find(Boolean);S.program.week.forEach(w=>{if(!w.items.some(i=>i.ex))w.items.push(d)});const e=d.ex[0];S.sessions.s_hist={type:'salon',date:'2026-01-05',t:'10:00',ex:[{name:e.name,grp:e.grp,sets:[{kg:'40',r:'8',rir:''},{kg:'40',r:'8',rir:''}]}]}})()")
         await pg.click('#b-add'); await pg.click('#b-start'); await pg.wait_for_timeout(200)
@@ -185,6 +191,13 @@ async def run(width):
         await pg.fill('#lf-t', 'Üç rapor bitir'); await pg.click('#lf-s'); await pg.wait_for_timeout(150)
         await pg.check('#lf-ok'); await pg.click('[data-wp="2"]'); await pg.click('[data-wp="3"]'); await pg.wait_for_timeout(150)
         lt = await pg.inner_text('#t-life'); assert '5/140' in lt and 'Üç rapor' in lt, lt
+        # puansız iş sayacında +1/+2/+3 ve "Geri al" son eklemeyi bütün geri alır
+        await pg.evaluate("(()=>{const a=window.__ad,S=a.S();S.profile.life={...S.profile.life,work:{...S.profile.life.work,pts:[]}};a.renderAll()})()"); await pg.wait_for_timeout(100)
+        await pg.click('#t-life [data-wn="3"]'); await pg.wait_for_timeout(150)
+        if OUT: await pg.locator('#t-life').screenshot(path=os.path.join(OUT, f'{width}-03d-is.png'))
+        assert await pg.evaluate("(window.__ad.S().hlog[window.__ad.ymd(new Date())]._w||[]).length") == 5
+        await pg.click('#lf-un'); await pg.wait_for_timeout(150)
+        assert await pg.evaluate("(window.__ad.S().hlog[window.__ad.ymd(new Date())]._w||[]).length") == 2
         await go('ayarlar'); await pg.check('#st-ag'); await pg.wait_for_timeout(150)
         await pg.uncheck('#st-ev'); await pg.wait_for_timeout(150); assert await pg.evaluate("document.body.classList.contains('noev')"); await pg.check('#st-ev'); await pg.wait_for_timeout(150)
         await pg.click('#st-rp'); await pg.fill('#rp-t', '{"x":1}'); await pg.click('#rp-s'); await pg.wait_for_timeout(150); assert 'yedeği değil' in await pg.inner_text('#modal-c'); await pg.click('#rp-x')
@@ -358,6 +371,25 @@ async def run(width):
         # Aşil: ertesi sabah 6/10 kural dışı
         ak = await pg.evaluate("""()=>{const a=window.__ad,S=a.S(),t=a.ymd(new Date());const keep=S.daily;S.daily={list:[{d:t,agri:[{bolge:'Aşil tendonu',sira:5,sabah:6}]}]};const r=a.alerts().filter(x=>x.k==='pain'||x.k==='painok').map(x=>x.k)[0];S.daily=keep;return r}""")
         assert ak == 'pain', ak
+        # 2026-12-10 sabah: öğrenme → alışkanlık, blok karşılaştırma, adım ortalaması, yoğun hafta uzatma, koşu nabız grafiği
+        sb = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program,S.daily,S.weights,S.profile.busy,S.profile.busy2];const t=a.ymd(new Date()),r={};
+          const day={};r.hab=a.ogHabit({tur:'kitap',ad:'Okuma'},day);r.habSet=(day.kitap||[]).length;r.hab2=a.ogHabit({tur:'kitap',ad:'Okuma'},day).length;
+          const L=6,bs=a.addDays(t,-44);S.program={...S.program,blockStart:bs,made:bs,blockLen:L};const ex=(kg)=>[{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:String(kg),r:'5',rir:'2'}]}];
+          S.sessions={p1:{type:'salon',date:a.addDays(bs,-10),t:'10:00',ex:ex(80)},c1:{type:'salon',date:a.addDays(bs,10),t:'10:00',ex:ex(90)}};
+          S.weights={list:[...Array.from({length:14},(_,i)=>({d:a.addDays(bs,-14+i),kg:80})),...Array.from({length:14},(_,i)=>({d:a.addDays(bs,30+i),kg:78}))]};r.cmp=a.blockCompare();
+          const ws=a.ymd(a.weekStart());const lw=a.addDays(ws,-7);S.daily={list:[0,1,2].map(i=>({d:a.addDays(lw,i),adim:8000+i*1000}))};r.steps=a.weekReview(lw).steps;
+          S.profile.busy=lw;S.profile.busy2=ws;r.busy=[a.busyWk(ws),a.busyWk(a.addDays(ws,7))];
+          [S.sessions,S.program,S.daily,S.weights,S.profile.busy,S.profile.busy2]=keep;return r}""")
+        print('sabah:', {k: (v[:80] if isinstance(v, str) else v) for k, v in sb.items()})
+        assert sb['hab'] == ['Kitap okuma'] and sb['habSet'] == 1 and sb['hab2'] == 0, sb
+        assert 'Squat' in sb['cmp'] and '78' in sb['cmp'] and 'Salon seansı: 1 → 1' in sb['cmp'], sb['cmp']
+        assert sb['steps'] == 9000 and sb['busy'] == [True, False], sb
+        await go('profil')
+        await pg.evaluate("""()=>{const a=window.__ad,S=a.S(),t=a.ymd(new Date());S.sessions={...S.sessions,k1:{type:'kosu',date:a.addDays(t,-9),t:'08:00',dk:30,hiz:10,egim:1,nabiz:160},k2:{type:'kosu',date:a.addDays(t,-2),t:'08:00',dk:30,hiz:10,egim:1,nabiz:154}};a.renderAll()}""")
+        await pg.wait_for_timeout(200)
+        if OUT: await pg.locator('#k-tab').locator('..').screenshot(path=os.path.join(OUT, f'{width}-05c-kosu.png'))
+        assert not await pg.locator('#k-fig.hidden').count() and '6:00' in await pg.inner_text('#k-tab') and '10 km/sa' in await pg.inner_text('#k-cap')
+        await pg.evaluate("(()=>{const S=window.__ad.S();delete S.sessions.k1;delete S.sessions.k2;window.__ad.renderAll()})()")
         # gece 2026-12-10: hafif hafta, küçük yük adımı, vücut ağırlığı, rehab rekoru, koşu sıçraması, 4 gün alt/üst, ağrı eşiği
         g10 = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program,S.daily,S.profile.rehab];const t=a.ymd(new Date()),d=a.addDays(t,-2);const r={};
           S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:'Full can (scaption)',grp:'Omuz',sets:[{kg:'4',r:'15',rir:'2'},{kg:'4',r:'15',rir:'2'}]},{name:'Copenhagen adduction',grp:'Adduktorlar',sets:[{kg:'',r:'15',rir:''}]},{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'80',r:'10',rir:'2'},{kg:'80',r:'10',rir:'2'}]}]}};

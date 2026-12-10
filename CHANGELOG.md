@@ -2,6 +2,12 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-10 — İş sayacında +1, +2, +3 düğmeleri; "Geri al" son eklemeyi bütünüyle geri alır
+- 2026-12-10 — Öğrenme günlüğüne giriş yapınca eşleşen alışkanlık (ör. Kitap okuma) kendiliğinden işaretlenir
+- 2026-12-10 — Seans sonu kartı yalnız rekor varsa ya da ağrı takibi açıksa açılır; "Nasıldı?" Son kayıtlar'da seansa dokununca da var
+- 2026-12-10 — Blok bitince önceki eşit dönemle karşılaştırma: seans sayısı, hareketlerin tahmini 1RM'i, kilo, bel ve testler
+- 2026-12-10 — Haftalık değerlendirmede günlük adım ortalaması; Program'da "Gelecek hafta da yoğunum"
+- 2026-12-10 — Koşu tablosunda tempo (dk/km) ve aynı hız ve eğimdeki koşuların nabız grafiği
 - 2026-12-10 — Test (hafif) haftasında öneri aynı yük, yarım set; hafif hafta seansları sonraki öneriyi ve "ilerleme durdu" uyarısını bozmaz; küçük dambılda artış 1 kg; vücut ağırlığı hareketinde aralığın üstüne çıkınca "zor çeşide geç"
 - 2026-12-10 — Ağrı uyarısı girdiğin değeri ve sınırı birlikte yazar; tenisçi dirseğinde sınır 4/10; 0/10 ağrı uyarı vermez; rehab setleri rekor ve plato hesabına girmez; Aşil rehabının ilk evresinde koşu eğimi %0
 - 2026-12-10 — Evdeyim, otel salonu ve kısa seans salon günü olmayan günde sıradaki seansla çalışır; aktivite kaydı plandaki ya da son türle dolu açılır; koşu eğimi son değerle dolu gelir
