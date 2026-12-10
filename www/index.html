@@ -153,8 +153,10 @@ details ol,details ul{padding-left:20px;margin:0 0 12px}details li{margin:4px 0;
     <div class="days" id="p-salon"></div>
     <p class="f mu sm ten-only" style="margin:12px 0 4px">Tenis günleri (beceri sporu)</p>
     <div class="days t ten-only" id="p-tenis"></div>
+    <p class="f mu sm" style="margin:12px 0 4px">Kardiyo (koşu) günleri — isteğe bağlı; seçmezsen sayıya göre uygulama yerleştirir. Salon günüyle aynı gün olabilir.</p>
+    <div class="days" id="p-kosu"></div>
     <div class="grid2" style="margin-top:12px">
-      <label class="f">3. Haftada kardiyo<select id="p-run"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <label class="f">3. Haftada kardiyo<select id="p-run"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
       <label class="f">Kardiyo türü<select id="p-mod"><option>Koşu</option><option>Bisiklet</option><option>Yüzme</option><option>Karışık</option></select></label>
       <label class="f">Pilates / yoga günü<select id="p-pil"><option>0</option><option>1</option><option>2</option></select></label>
       <label class="f">Seviye<select id="p-lvl"><option value="b">Yeni başlayan</option><option value="a" selected>Antrenmanlı</option></select></label>
@@ -723,7 +725,7 @@ function renderToday(){dropStale();
     const itemDone=it=>it.kind==='pil'?sessionsSorted().some(s=>s.date===today()&&s.type==='akt'&&/Pilates|Yoga/.test(s.kind)):it.mod?sessionsSorted().some(s=>s.date===today()&&s.type==='akt'&&s.kind===it.mod):doneToday(it.kind);
     const btn=it=>{const ty=it.kind;if(ty==='salon'&&draft&&draft.ex.length)return`<div class="tools"><button data-q="cont" style="background:#fff;color:var(--ac);border-color:#fff">Açık seansa devam et</button><button data-q="gym" style="background:transparent;color:#fff;border-color:#ffffff88">Salon modu</button></div>`;if(itemDone(it))return`<p style="margin:6px 0 0;opacity:.9">✓ Kaydedildi</p>`;
       if(ty==='salon')return`<div class="tools"><button data-q="same" style="background:#fff;color:var(--ac);border-color:#fff">Önerilen gibi yaptım</button><button data-q="start" style="background:transparent;color:#fff;border-color:#ffffff88">Seansı başlat</button><button data-q="more" style="background:transparent;color:#fff;border-color:#ffffff88">Başka…</button></div>`;
-      return`<div class="tools"><button data-q="${ty}" style="background:#fff;color:var(--ac);border-color:#fff">Yapıldı${ty==='tenis'?' (90 dk sayılır)':ty==='pil'?' (50 dk sayılır)':it.mod?' ('+(it.hard?35:45)+' dk sayılır)':busyNow()?' (20 dk sayılır)':' (40 dk sayılır)'}</button><button data-q="${ty==='pil'||it.mod?'akt':ty}-d" style="background:transparent;color:#fff;border-color:#ffffff88">Ayrıntı gir</button></div>`};
+      return`<div class="tools"><button data-q="${ty}" style="background:#fff;color:var(--ac);border-color:#fff">Yapıldı${ty==='tenis'?' (90 dk sayılır)':ty==='pil'?' (50 dk sayılır)':it.mod?' ('+(it.hard?35:45)+' dk sayılır)':busyNow()?' (20 dk sayılır)':it.long?' (60 dk sayılır)':' (40 dk sayılır)'}</button><button data-q="${ty==='pil'||it.mod?'akt':ty}-d" style="background:transparent;color:#fff;border-color:#ffffff88">Ayrıntı gir</button></div>`};
     const RM=retMode();const FL=((todayDaily()||{}).flags||[]).length>0;$('#t-plan').innerHTML=items.length?`<div class="plan${FL?' flagged':''}"><div class="mu">Planlanan</div>${FL?'<p style="margin:4px 0 0"><b>Kırmızı bayrak işaretledin: bugün antrenman yapma.</b></p>':''}${RM&&items.some(i=>i.ex)?`<p class="sm" style="margin:4px 0 0">Aradan dönüş (${RM.gap} gün ara): ${RM.start?'':'ilk seanstan itibaren '}${RM.len===14?'2 hafta':'1 hafta'} yük artmaz, her harekette 1 set az, setler 2–3 RIR'de biter. <span style="opacity:.8;font-size:11px">M-D (B12); süre ve set uygulamanın seçimi</span></p>`:''}${items.map(it=>`<h3 style="margin-top:8px">${esc(it.label)}</h3>${it.ex?`<details style="background:transparent;border:0;padding:0;margin:2px 0"><summary style="min-height:36px;color:#fff;background:transparent">${it.ex.length} egzersiz</summary><ol>${it.ex.map(x=>`<li><button class="exn" style="color:#fff" data-info="${esc(x.grp+'|'+x.name)}">${esc(x.name)}</button> <span style="opacity:.8">· ${esc(x.dose)}${esc(sugText(x))}</span></li>`).join('')}</ol></details>`:`<p style="margin:4px 0 0">${esc(it.kind==='kosu'&&flatRun()?(it.note||'').replace(/(eğim\S*\s*)%\s?1/g,'$1%0')+' Aşil rehabı: bant eğimi %0.':(it.note||''))}</p>`}${btn(it)}`).join('')}</div>`:`<div class="card"><b>Dinlenme günü.</b> <span class="mu sm">Toparlanma da programın parçası.</span></div>`;
     $('#t-plan').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;if(q==='cont')$('#t-active').scrollIntoView({behavior:'smooth'});else if(q==='gym')gymOpen();else if(q==='same')sameAsLast();else if(q==='short')shortSession();else if(q==='home')homeSession();else if(q==='more')moreMenu();else if(q==='start')startDraft();else if(q==='akt-d')quickAkt();else if(q.endsWith('-d'))quick(q.slice(0,-2));else quickDone(q)});
   }
@@ -803,7 +805,7 @@ function blockCompare(){const P=S.program;if(!P)return'';const b0=pd(P.blockStar
 function renderBlock(){
   const b=blockWeek(),el=$('#t-block');if(!b){el.innerHTML='';return}
   if(b.k>b.L){el.innerHTML=`<div class="card"><b>Blok ${S.program.blockNo||1} bitti.</b><p class="sm" style="margin:4px 0 8px">Kapı sorularını yeniden sor: yeni bir belirti ya da tanı var mı, öncelik değişti mi, takvim değişti mi? Değişmediyse aynı programla yeni blok aç; ilerleme 3–4 hafta durduysa önce tek değişkeni değiştir (Program sekmesi). <span class="ev">UG</span></p>${blockCompare()}<div class="row"><button class="pri" id="bl-new">Aynı programla yeni blok</button><a href="#program" style="align-self:center;flex:0 0 auto">Programı değiştir</a></div>${(S.program.extra||[]).length?`<p class="sm" style="margin:12px 0 4px">Ek hedefini bu blokta ana hedef yapmak ister misin? Her blokta tek öncelik; eski ana hedef koruma dozuna iner. <span class="ev">M-B (B14)</span></p><div class="tools">${S.program.extra.map(g=>`<button data-swap="${esc(g)}">${esc(GOALT[g]||g)} ana hedef olsun</button>`).join('')}</div>`:''}</div>`;
-    el.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{const O=S.program,g=b.dataset.swap;const go=async()=>{const P=makeProgram(g,O.salonSel||O.salon,O.tenis,O.runs,O.lvl,[O.goal,...(O.extra||[]).filter(x=>x!==g)],{mod:O.mod,pil:O.pil});P.blockLen=O.blockLen||6;P.blockNo=(O.blockNo||1)+1;P.first=firstDate(O);withHist(P,O);S.program=P;close();renderAll();toast(GOALT[g]+' bu blokta ana hedef.');await save('program',P)};
+    el.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{const O=S.program,g=b.dataset.swap;const go=async()=>{const P=makeProgram(g,O.salonSel||O.salon,O.tenis,O.runs,O.lvl,[O.goal,...(O.extra||[]).filter(x=>x!==g)],{mod:O.mod,pil:O.pil,runDays:O.runDays});P.blockLen=O.blockLen||6;P.blockNo=(O.blockNo||1)+1;P.first=firstDate(O);withHist(P,O);S.program=P;close();renderAll();toast(GOALT[g]+' bu blokta ana hedef.');await save('program',P)};
       modal(`<h3>${esc(GOALT[g]||g)} ana hedef olsun mu?</h3><p class="mu sm">Yeni blok bu hedefin dozuyla kurulur; ${esc(GOALT[O.goal]||O.goal)} koruma dozunda sürer.${O.edited?' Elle yaptığın hareket değişiklikleri silinir.':''}</p><div class="row"><button class="pri" id="m-y">Evet</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=go})});
     $('#bl-new').onclick=async()=>{const P={...S.program,blockNo:(S.program.blockNo||1)+1,blockStart:today()};S.program=P;renderAll();await save('program',P)};return}
   if(b.k===b.L){const done=(S.profile.tests||[]).some(t=>t.date>=ymd(new Date(pd(S.program.blockStart||S.program.made).getTime()+(b.L-1)*6048e5)));
@@ -1006,7 +1008,7 @@ const flatRun=()=>{const r=RH();return!!(r&&r.b==='Aşil tendonu'&&!(r.e>0))};
 const lastEgim=()=>{if(flatRun())return 0;const r=sessionsSorted().find(s=>s.type==='kosu'&&s.egim!=null&&s.dkFromUser);return r?r.egim:1};
 async function quickDone(kind){
   const P=todayPlan();const it=(P&&P.items||[]).find(i=>i.kind===kind);
-  const s=kind==='pil'?{type:'akt',kind:'Pilates',dk:50,title:'Pilates / yoga'}:it&&it.mod?{type:'akt',kind:it.mod,dk:it.hard?35:45,title:it.mod+' · '+(it.hard?'aralıklı':'kolay')}:kind==='tenis'?{type:'tenis',kind:'Ders',dk:90,title:'Tenis · Ders'}:{type:'kosu',kind:it&&it.hard?'Tempo/eşik':'Kolay',dk:busyNow()?20:40,egim:lastEgim(),title:'Koşu · '+(it&&it.hard?'Tempo/eşik':'Kolay')};
+  const s=kind==='pil'?{type:'akt',kind:'Pilates',dk:50,title:'Pilates / yoga'}:it&&it.mod?{type:'akt',kind:it.mod,dk:it.hard?35:45,title:it.mod+' · '+(it.hard?'aralıklı':'kolay')}:kind==='tenis'?{type:'tenis',kind:'Ders',dk:90,title:'Tenis · Ders'}:{type:'kosu',kind:it&&it.hard?'Tempo/eşik':it&&it.long?'Uzun':'Kolay',dk:busyNow()?20:it&&it.long?60:40,egim:lastEgim(),title:'Koşu · '+(it&&it.hard?'Tempo/eşik':it&&it.long?'Uzun':'Kolay')};
   Object.assign(s,{date:today(),t:new Date().toTimeString().slice(0,5)});const id=nid();S.sessions[id]=s;renderAll();if(kind==='tenis'&&(LF().agri||RH()))sessionEnd(id,[]);await save(id,s);
 }
 function doneToday(type){return sessionsSorted().some(s=>s.type===type&&s.date===today())}
@@ -1086,7 +1088,7 @@ function gymDraw(){const el=$('#gym');
 function gymNext(){const e=draft.ex[gi];if(gj<e.sets.length-1)gj++;else{gi++;gj=0}gymDraw()}
 function quick(type,dd){
   const ten=type==='tenis';const P=!dd&&todayPlan();const it=P&&(P.items||[]).find(i=>i.kind===type);const ls=sessionsSorted().find(s=>s.type===type);
-  const dK=ten?(ls&&ls.kind||'Ders'):(it?(it.hard?'Tempo/eşik':'Kolay'):(ls&&ls.kind||'Kolay'));const lk=sessionsSorted().find(s=>s.type===type&&s.kind===dK&&s.dk);const dDk=it?(ten?90:(busyNow()?20:40)):(lk?lk.dk:'');const lh=!ten&&sessionsSorted().find(s=>s.type==='kosu'&&s.kind===dK&&s.hiz);
+  const dK=ten?(ls&&ls.kind||'Ders'):(it?(it.hard?'Tempo/eşik':it.long?'Uzun':'Kolay'):(ls&&ls.kind||'Kolay'));const lk=sessionsSorted().find(s=>s.type===type&&s.kind===dK&&s.dk);const dDk=it?(ten?90:(busyNow()?20:it.long?60:40)):(lk?lk.dk:'');const lh=!ten&&sessionsSorted().find(s=>s.type==='kosu'&&s.kind===dK&&s.hiz);
   modal(`<h3>${ten?'Tenis':'Koşu'} kaydı</h3><div class="grid2" style="margin-top:10px">
    <label class="f">Tarih<input type="date" id="q-d" value="${dd||today()}" max="${today()}"></label><label class="f">Süre (dk)<input inputmode="numeric" id="q-dk" value="${dDk}"></label>
    ${ten?`<label class="f">Tür<select id="q-k">${['Ders','Maç','Antrenman'].map(k=>`<option${k===dK?' selected':''}>${k}</option>`).join('')}</select></label>
@@ -1169,9 +1171,10 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
   opt=opt||{};const mod=opt.mod||'Koşu',pil=+opt.pil||0;
   extra=(extra||[]).filter(g=>g!==goal&&GOALT[g]).slice(0,2);const G=[goal,...extra],has=g=>G.includes(g);
   const W=Array.from({length:7},()=>({items:[]}));const warn=[],ok=[];
+  const rDays=Array.isArray(opt.runDays)&&opt.runDays.length?[...new Set(opt.runDays.map(Number))].sort():null;if(rDays)runs=rDays.length;const rset=new Set(rDays||[]);
   let sal=[...salon].sort();if(goal==='kosu'&&sal.length>2){warn.push('10K/yarı maraton önceliğinde kuvvet 2 seansla tutulur (Tablo 34.1); ilk iki salon günü kullanıldı.');sal=sal.slice(0,2)}
   const tset=new Set(tenis);const n=sal.length;
-  const gapSc=d=>tset.has(d)?-1:fwdGap(d,tset);const byGap=[...sal].sort((a,b)=>gapSc(b)-gapSc(a)); // ağır bacak tenis olmayan ve sonraki tenise en uzak güne
+  const gapSc=d=>(tset.has(d)?-1:fwdGap(d,tset))-(rset.has(d)?.5:0)-(rset.has((d+1)%7)?.25:0);const byGap=[...sal].sort((a,b)=>gapSc(b)-gapSc(a)); // ağır bacak tenis olmayan ve sonraki tenise en uzak güne
   let plan={};
   if(n===1)plan[sal[0]]='FA';
   else if(n===2){plan[byGap[0]]='FA';plan[byGap[1]]='FC'}
@@ -1180,29 +1183,55 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
   else if(n>=5){const lo=[byGap[0]];const nx=byGap.slice(1).find(d=>Math.abs(d-lo[0])>1&&Math.abs(d-lo[0])<6);if(nx!=null)lo.push(nx);const rest=sal.filter(d=>!lo.includes(d));const seq=['PU','PL','UP','PU','PL'];rest.forEach((d,i)=>plan[d]=seq[i]);lo.forEach(d=>plan[d]='LO')}
   const model=n<=3?'Tam vücut':n===4?'Üst/alt':'İtme–çekme–bacak + üst/alt';
   const KSW={'Leg press, hack squat':'Squat (back, front, goblet, Smith)','Machine chest press':'Bench press (barbell, Smith, dumbbell)'};const MAIN=/^(Squat \(|Bench press)/;
-  Object.entries(plan).forEach(([d,k])=>{const t=T[k];const kfc=goal==='kuvvet'&&k==='FC';W[d].items.push({kind:'salon',label:kfc?'Tam vücut C · ağır squat':t.label,heavy:kfc?1:t.heavy,ex:t.ex.map(([g,nm,kd],i)=>{if(kfc&&KSW[nm])nm=KSW[nm];const ds=dose(goal,kd,i===0||(goal==='kuvvet'&&MAIN.test(nm)),lvl,nm);return{grp:g,name:nm,dose:ds.txt,sets:ds.sets,range:ds.range,rest:ds.rest}})})});
+  const KEM=/^(Squat \(|Romanian deadlift, deadlift|Overhead press)/;
+  Object.entries(plan).forEach(([d,k])=>{const t=T[k];const kfc=(goal==='kuvvet'||goal==='kemik')&&k==='FC';const kem=goal==='kemik'&&(k==='FA'||k==='FC'||k==='LO');W[d].items.push({kind:'salon',label:kfc?'Tam vücut C · ağır squat':t.label,heavy:kfc?1:t.heavy,ex:(kem?[...t.ex.filter(([g,nm])=>!/^Romanian or stiff/.test(nm)),['Kalça','Romanian deadlift, deadlift','m'],...(t.ex.some(([g,nm])=>/^Overhead press/.test(nm))?[]:[['Omuz','Overhead press (dumbbell, barbell, machine)','m']])]:t.ex).map(([g,nm,kd],i)=>{if(kfc&&KSW[nm])nm=KSW[nm];const ds=dose(goal,kd,goal==='kemik'?(kem&&KEM.test(nm)):(i===0||(goal==='kuvvet'&&MAIN.test(nm))),lvl,nm);return{grp:g,name:nm,dose:ds.txt,sets:ds.sets,range:ds.range,rest:ds.rest}}).sort((a,b)=>kem?(b.range==='5')-(a.range==='5'):0)})});
+  // ağır bacak gün etiketinden değil dozdan: alt vücut ana harekette ≤6 tekrar ve ≥3 set (Tablo F.8; leg press yüksek yükte ağır sayılır)
+  W.forEach(day=>day.items.filter(i=>i.kind==='salon'&&!i.heavy).forEach(it=>{if(it.ex.some(e=>['Uyluk ön','Kalça','Hamstring'].includes(e.grp)&&e.sets>=3&&(parseInt(String(e.range).split(/[–-]/).pop())||99)<=6)){it.heavy=1;it.label=it.label.replace('orta bacak','ağır bacak')}}));
+  // kas hedefi: kas başına haftada 10–12 kesirli setle başla (M-A, Tablo F.7); seansta kas başına ~11 seti aşma (B34 §4)
+  if(goal==='kas'){const MG=['Göğüs','Sırt','Uyluk ön','Hamstring','Kalça','Omuz'];const ADD={'Kalça':['Hip thrust, glute bridge','m'],'Uyluk ön':['Leg extension','s'],'Göğüs':['Dumbbell or cable fly','s'],'Sırt':['Seated cable row','m'],'Hamstring':['Seated leg curl','s'],'Omuz':['Lateral raise (dumbbell, cable, machine)','s']};const cap=lvl==='b'?3:4;
+    const vOf=()=>{const v={};GROUPS.forEach(g=>v[g]=0);W.forEach(day=>day.items.filter(i=>i.ex).forEach(it=>it.ex.forEach(e=>{v[e.grp]+=e.sets;synOf(e.name,e.grp).forEach(g=>v[g]+=e.sets*.5)})));return v};
+    const inSes=(it,g)=>it.ex.reduce((a,e)=>a+(e.grp===g?e.sets:0)+(synOf(e.name,e.grp).includes(g)?e.sets*.5:0),0);
+    const S0=W.flatMap(day=>day.items.filter(i=>i.kind==='salon'));
+    const skip=new Set();for(let pass=0;pass<60;pass++){const v=vOf();const g=MG.find(x=>v[x]<10&&!skip.has(x));if(!g)break;
+      const e=S0.flatMap(it=>it.ex.filter(x=>x.grp===g&&x.sets<cap&&inSes(it,g)+1<=11).map(x=>({it,x}))).sort((a,b)=>a.x.sets-b.x.sets)[0];
+      if(e){e.x.sets++;e.x.dose=String(e.x.dose).replace(/^\d+ ×/,e.x.sets+' ×');continue}
+      const [nm,kd]=ADD[g];const tgt=S0.filter(it=>!it.ex.some(x=>x.name===nm)&&inSes(it,g)+2<=11).sort((a,b)=>inSes(a,g)-inSes(b,g))[0];if(!tgt){skip.add(g);continue}const ds=dose(goal,kd,false,lvl,nm);const at=kd==='m'?tgt.ex.findIndex(x=>x.rest<120):tgt.ex.length;tgt.ex.splice(at<0?tgt.ex.length:at,0,{grp:g,name:nm,dose:ds.txt,sets:ds.sets,range:ds.range,rest:ds.rest})}}
   if(tenis.length){
     const PROT=[['Omuz','Side-lying or cable external rotation'],['Omuz','Full can (scaption)'],['Ön kol ve kavrama','Wrist curl and reverse wrist curl'],['Adduktorlar','Copenhagen adduction'],['Bacak','Seated calf raise']];
     W.forEach(day=>day.items.filter(i=>i.kind==='salon').forEach(it=>{
       const has=n=>it.ex.some(e=>e.name===n)||(n==='Seated calf raise'&&it.ex.some(e=>/calf raise/i.test(e.name)));
       PROT.forEach(([g,n])=>{if(!has(n))it.ex.push({grp:g,name:n,prot:1,dose:'Tenis koruma: 2 × 12–15, kontrollü, ağrısız; süperset yapılabilir',sets:2,range:'12–15',rest:60})})}));
+    let nk=0;sal.forEach(d=>{if(nk>=2||fwdGap(d,tset)<2||tset.has(d))return;const it=W[d].items.find(i=>i.kind==='salon');if(!it||it.ex.some(e=>/^Nordic/.test(e.name)))return;it.ex.push({grp:'Hamstring',name:'Nordic hamstring curl',prot:1,dose:'Nordic: 2 × 4–6, seansın sonunda; tenisten en az 48 saat önce (ilk haftalarda 72). İlk 2 hafta haftada 1 seans. M-B (B28)',sets:2,range:'4–6',rest:90});nk++});
     ok.push('Salon günlerinin sonuna tenis koruma bloğu eklendi: omuz dış rotasyonu ve full can, bilek ekstansörleri, kasık (Copenhagen), baldır. Yaklaşık 10 dakika. Teknik kartları uzman uzlaşısına dayanır; tenisçide sakatlığı önlediği kitapta gösterilmemiştir. <span class="ev">M-D</span>');
   }
   tenis.forEach(d=>W[d].items.push({kind:'tenis',label:'Tenis',note:W[d].items.some(i=>i.kind==='salon')?'Aynı gün salon da var: hangisi öncelikliyse onu önce yap, araya en az 3 saat, mümkünse 6 saat koy. Salon hafif günse sorun yok.':'Beceri sporu: ağır bacak gününden en az 24 sa, mümkünse 48 sa uzakta.'}));
   if(sal.some(d=>tset.has(d)))ok.push('Aynı gün tenis ve salon olabilir: ağır bacak tenis olmayan güne konur; aynı gün ikisi varsa araya en az 3 saat, mümkünse 6 saat. <span class="ev">M-C</span>');
   // koşular
-  const hardN=Math.max(...G.map(g=>g==='kondisyon'?(runs>=4?2:runs>=2?1:0):g==='yag'?(runs>=2?1:0):runs>=3?1:0));const free=[0,1,2,3,4,5,6].filter(d=>!W[d].items.length);
-  const light=sal.filter(d=>!W[d].items.some(i=>i.heavy));const cand=[...free,...light,...tenis.filter(d=>!sal.includes(d))];
+  // Tablo 21.2 (koşu hedefi): 2 koşuda 1 sert, 3–4'te 1 sert + 1 uzun, 5+'da 2 sert + 1 uzun; yeni başlayan sert koşmaz (B18/B19, Tablo 21.1)
+  const hardN=lvl==='b'?0:Math.max(...G.map(g=>g==='kondisyon'?(runs>=4?2:runs>=2?1:0):g==='yag'?(runs>=2?1:0):g==='kosu'?(runs>=5?2:runs>=2?1:0):runs>=3?1:0));const free=[0,1,2,3,4,5,6].filter(d=>!W[d].items.length);
+  const light=sal.filter(d=>!W[d].items.some(i=>i.heavy));
   const isHeavy=d=>W[d].items.some(i=>i.heavy);
+  const cand=rDays?[...rDays].sort((a,b)=>(isHeavy(a)-isHeavy(b))||(W[a].items.length-W[b].items.length)):[...free,...light,...tenis.filter(d=>!sal.includes(d))];
   const hardOk=d=>!tset.has((d+6)%7)&&!tset.has((d+1)%7)&&!tset.has(d)&&!isHeavy((d+6)%7)&&!isHeavy(d);
+  const KN=goal==='kosu'&&lvl!=='b';
+  const eNote=lvl==='b'?'Kolay, konuşabildiğin hız. Koşmaya yeni başlıyorsan yürüme–koşu: 1.–2. hafta 8 × (1 dk koşu + 2 dk yürüyüş), 3.–4. hafta 6 × (2–3 dk koşu + 1–2 dk yürüyüş), 5.–6. hafta 3–4 × (5 dk koşu + 1 dk yürüyüş), 7.–8. hafta 20–30 dk kesintisiz. Koşular arasında en az bir gün; ağrı ya da aşırı yorgunlukta aynı haftayı tekrarla. Bant eğimi %1. (M-D, Tablo 21.1)':KN?'Kolay: rahat konuşabildiğin hız, 30–50 dk; sonunda 4–6 kısa hızlanma. Bant eğimi %1. (M-C, Tablo 21.2)':'Zon 1: rahat konuşabildiğin hız, 20–60 dk. Bant eğimi %1.';
+  const hNote=KN?'Haftalar arasında dönüşümlü: aralık (ör. 4–5 × 3–4 dk, zon 3) ya da eşik (toplam 15–25 dk, zon 2\'nin üst kısmı); 5K\'da aralık, 10K\'da eşik daha sık. Bant eğimi %1. (M-C, B19, Tablo 21.2)':'Örnek: 4 × 4 dk, maksimal nabzın yaklaşık %90–95\'i ya da 15–30 dk tempo. Bant eğimi %1.';
   let placed=[];
-  for(let k=0;k<hardN;k++){const sep=d=>!placed.includes(d)&&placed.every(p=>Math.abs(p-d)>1&&Math.abs(p-d)<6);const h=cand.find(d=>sep(d)&&hardOk(d))??cand.find(d=>sep(d)&&!isHeavy((d+6)%7)&&!isHeavy(d))??cand.find(sep);if(h!=null){placed.push(h);W[h].items.push({kind:'kosu',hard:1,label:'Koşu · eşik ya da aralıklı',note:lvl==='b'?'Yeni başlayan ilk 6–8 haftada yalnız kolay koşar (B18).':'Örnek: 4 × 4 dk, maksimal nabzın yaklaşık %90–95\'i ya da 15–30 dk tempo. Bant eğimi %1.'})}}
-  for(const d of cand){if(placed.length>=runs)break;if(placed.includes(d))continue;placed.push(d);W[d].items.push({kind:'kosu',label:'Koşu · kolay',note:'Zon 1: rahat konuşabildiğin hız, 20–60 dk. Bant eğimi %1.'})}
+  for(let k=0;k<hardN;k++){const sep=d=>!placed.includes(d)&&placed.every(p=>Math.abs(p-d)>1&&Math.abs(p-d)<6);const h=cand.find(d=>sep(d)&&hardOk(d))??cand.find(d=>sep(d)&&!isHeavy((d+6)%7)&&!isHeavy(d))??(rDays?cand.find(d=>!placed.includes(d)):cand.find(sep));if(h!=null){placed.push(h);W[h].items.push({kind:'kosu',hard:1,label:'Koşu · eşik ya da aralıklı',note:hNote})}}
+  const easy=[];const adj=d=>placed.concat(easy).some(p=>Math.abs(p-d)===1||Math.abs(p-d)===6);
+  if(!rDays&&lvl==='b')for(const d of cand){if(placed.length+easy.length>=runs)break;if(placed.includes(d)||easy.includes(d)||adj(d))continue;easy.push(d)}
+  for(const d of cand){if(placed.length+easy.length>=runs)break;if(placed.includes(d)||easy.includes(d))continue;easy.push(d)}
+  // uzun koşu (koşu hedefi, 3+ koşu): ağır bacak gününden ve ertesinden uzak
+  const LONG=runs>=5?'60–90':runs>=4?'50–80':'45–70';const lg=KN&&runs>=3?[...easy].sort((a,b)=>(isHeavy(a)+isHeavy((a+6)%7)+W[a].items.length*.1)-(isHeavy(b)+isHeavy((b+6)%7)+W[b].items.length*.1))[0]:null;
+  easy.sort().forEach(d=>{placed.push(d);W[d].items.push(d===lg?{kind:'kosu',long:1,label:'Koşu · uzun',note:`Uzun ve kolay: ${LONG} dk. Son 30 günün en uzun koşusunu %10\'dan fazla aşma. Bant eğimi %1. (M-C, Tablo 21.2; ilerleme P-B)`}:{kind:'kosu',label:'Koşu · kolay',note:eNote})});
   if(placed.length<runs)warn.push('Koşuların hepsine uygun gün bulunamadı; '+placed.length+' koşu yerleşti.');
   // kardiyo türü: koşu dışı seçildiyse etiket ve not değişir (tür kayıtta ayrı aktivite olarak tutulur)
   if(mod!=='Koşu'){let k=0;W.forEach(day=>day.items.filter(i=>i.kind==='kosu').forEach(it=>{const m=mod==='Karışık'?['Bisiklet','Yüzme','Koşu'][k++%3]:mod;if(m==='Koşu')return;it.mod=m;it.label=it.label.replace('Koşu',m);it.note=it.hard?`Aralıklı: ör. 4 × 4 dk zorlu (maks. nabzın %90–95'i), aralarda 3 dk kolay.${m==='Yüzme'?' Yüzmede nabız karada olduğundan düşük çıkar; zorluk hissine (RPE 8–9) bak.':''}`:`Kolay: rahat konuşabildiğin tempo, 30–60 dk.${m==='Yüzme'?' Teknik zayıfsa kısa tekrarlar (ör. 10 × 50 m) ve aralarda dinlenme.':''}`}));
     ok.push(`Kardiyo ${mod==='Karışık'?'bisiklet, yüzme ve koşu dönüşümlü':mod.toLocaleLowerCase('tr')} olarak yazıldı. Eski analizde koşu bisiklete göre kas kazancını daha çok azaltmıştı; güncel analizde tür fark yaratmadı. <span class="ev">M-C (B7)</span>`);
     if(has('kemik')&&mod!=='Karışık')warn.push('Kemik için yalnız bisiklet ya da yüzme yetmez; salondaki ağır setler ve sıçramalar şart. <span class="ev">M-B / P-C (kitap)</span>');}
+  // salonla aynı gün koşu: öncelik önce, araya 3–6 sa (B28 §3, M-C)
+  placed.forEach(d=>{if(!W[d].items.some(i=>i.kind==='salon'))return;const r=W[d].items.find(i=>i.kind==='kosu');if(!r)return;r.note=`Aynı gün salon da var: ${goal==='kosu'||goal==='kondisyon'?'önce koşu':'önce salon'}, araya en az 3 saat, mümkünse 6 saat. `+r.note;if(r.hard&&isHeavy(d))warn.push(`${DL[d]}: ağır bacak ve sert koşu aynı gün. Tercihen ayrı günler (en az 24 sa); koşu öncelikliyse önce koşu, araya en az 6 saat, ertesi gün kolay. <span class="ev">M-C (B28)</span>`)});
+  if(rDays&&placed.some(d=>W[d].items.some(i=>i.kind==='salon')))ok.push('Kolay koşu salonla aynı gün yapılabilir; en iyi eşi üst vücut günüdür. Öncelikli olan önce gelir, araya en az 3 saat, mümkünse 6 saat. <span class="ev">M-C (B28, Tablo F.8)</span>');
   // pilates / yoga günü: boş günlere, yoksa hafif günlere
   if(pil){const pd2=[...[0,1,2,3,4,5,6].filter(d=>!W[d].items.length),...[0,1,2,3,4,5,6].filter(d=>W[d].items.length&&!isHeavy(d)&&!W[d].items.some(i=>i.hard))];let c=0;for(const d of pd2){if(c>=pil)break;if(W[d].items.some(i=>i.kind==='pil'))continue;W[d].items.push({kind:'pil',label:'Pilates / yoga',note:'45–60 dk; kor, kalça ve esneklik. Ağır bacak gününden önceki güne zor bir seans koyma.'});c++}
     ok.push('Pilates kronik bel ağrısında ağrı ve işlevde en iyi sıralanan egzersizlerden; ama türler arası fark küçük, sürdürebildiğin program önemli. <span class="ev">M-A (kitap, bel ağrısı)</span>');}
@@ -1237,7 +1266,7 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
     if(both('guc','kas')||both('tenis','kas'))ok.push('Güç ve kas birlikte uyumludur: ağır setlerde kalkışı hızlı yap. <span class="ev">M-B (B13)</span>');}
   if(goal==='kosu')ok.push('Salon seansının başında, yorgunluk yokken kısa plyometri: 40–60 temasla başla, haftada %10–20\'den fazla artırma. <span class="ev">M-D (B13)</span>');
   if(goal==='saglik'&&runs<2)warn.push('Sağlık hedefinin tabanı haftada 150–300 dk orta ya da 75–150 dk yüksek şiddette aerobik ve en az 2 gün kuvvet. Koşu seçmediysen bu süreyi tenis, bisiklet ya da tempolu yürüyüşle tamamla. <span class="ev">UG (DSÖ 2020, B34)</span>');
-  return{goal,extra,mod,pil,model,week:W,vol,warn,ok,made:today(),salon:sal,salonSel:[...salon].sort(),tenis,runs,lvl,blockLen:6,blockNo:1,blockStart:today()};
+  return{goal,extra,mod,pil,model,week:W,vol,warn,ok,made:today(),salon:sal,salonSel:[...salon].sort(),tenis,runs,...(rDays?{runDays:rDays}:{}),lvl,blockLen:6,blockNo:1,blockStart:today()};
 }
 
 /* ---------- programda hareket düzenleme ---------- */
@@ -1275,15 +1304,16 @@ const GDESC={saglik:'En az zamanla en çok sağlık: her kasa haftada 2 kez az s
  kemik:'Haftada 2 kez gözetimli ağır bileşik hareketler (5 × 5, 1RM\'nin %85\'i üstü) ve az sayıda sıçrama. Düşük kemik yoğunluğunda başlarken gözetim gerekir; omurga kırığı öyküsünde ağır yükleme yapılmaz.',
  denge:'Haftada en az 3 gün kuvvet + denge birlikte; orta zorluk. 65 yaş üstü ve düşme riski olanlar için Dünya Sağlık Örgütü önerisi.',
  kosu:'Koşu önce gelir; kuvvet 2 seansla tutulur, ağır alt vücut ve kısa plyometri koşu ekonomisini destekler.'};
-let pSal=new Set(),pTen=new Set(),pExt=new Set();
+let pSal=new Set(),pTen=new Set(),pExt=new Set(),pKos=new Set();
+function kosSync(){const r=$('#p-run');if(!r)return;if(pKos.size){r.value=String(pKos.size);r.disabled=true}else r.disabled=false}
 function extraBtns(){const el=$('#p-extra');if(!el)return;const g0=$('#p-goal').value;pExt.delete(g0);
   el.innerHTML=Object.entries(GOALT).filter(([k])=>k!==g0).map(([k,v])=>`<button data-g="${k}" class="${pExt.has(k)?'pri':'ghost'}" aria-pressed="${pExt.has(k)}" style="flex:0 0 auto;padding:6px 10px;min-height:36px;font-size:14px">${esc(v)}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const k=b.dataset.g;if(pExt.has(k))pExt.delete(k);else{if(pExt.size>=2){toast('En çok 2 ek hedef; bir blokta tek öncelik en iyisidir.');return}pExt.add(k)}extraBtns()}}
-function dayBtns(el,set){el.innerHTML=DN.map((d,i)=>`<button data-d="${i}" class="${set.has(i)?'on':''}" aria-pressed="${set.has(i)}">${d}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.d;set.has(i)?set.delete(i):set.add(i);dayBtns(el,set)}}
+function dayBtns(el,set,cb){el.innerHTML=DN.map((d,i)=>`<button data-d="${i}" class="${set.has(i)?'on':''}" aria-pressed="${set.has(i)}">${d}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.d;set.has(i)?set.delete(i):set.add(i);dayBtns(el,set,cb);cb&&cb()}}
 const gdesc=()=>{const e=$('#p-gdesc');if(e)e.textContent=GDESC[$('#p-goal').value]||''};$('#p-goal').addEventListener('change',()=>{gdesc();extraBtns()});
 function renderProgramForm(){const pf=$('#p-form');if(pf&&pf.open&&pf.dataset.dirty)return;setTimeout(()=>{gdesc();extraBtns()},0);if(S.program)pExt=new Set(S.program.extra||[]);
-  if(S.program){pSal=new Set(S.program.salon);pTen=new Set(S.program.tenis);$('#p-goal').value=S.program.goal;$('#p-run').value=S.program.runs;$('#p-mod').value=S.program.mod||'Koşu';$('#p-pil').value=S.program.pil||0;$('#p-lvl').value=S.program.lvl||'a';$('#p-blk').value=S.program.blockLen||6}
-  dayBtns($('#p-salon'),pSal);dayBtns($('#p-tenis'),pTen);
+  if(S.program){pSal=new Set(S.program.salon);pTen=new Set(S.program.tenis);$('#p-goal').value=S.program.goal;$('#p-run').value=S.program.runs;$('#p-mod').value=S.program.mod||'Koşu';$('#p-pil').value=S.program.pil||0;$('#p-lvl').value=S.program.lvl||'a';$('#p-blk').value=S.program.blockLen||6;pKos=new Set(S.program.runDays||[])}
+  dayBtns($('#p-salon'),pSal);dayBtns($('#p-tenis'),pTen);dayBtns($('#p-kosu'),pKos,kosSync);kosSync();
 }
 function renderProgram(){renderRehab();
   const P=S.program,o=$('#p-out');const pf=$('#p-form'),pt=$('#p-top');
@@ -1304,7 +1334,7 @@ $('#p-form').addEventListener('toggle',e=>{e.target.dataset.touched=1});$('#p-fo
 $('#p-make').onclick=async()=>{
   if(!me().tenis)pTen=new Set();if(!pSal.size&&!pTen.size){toast('En az bir gün seç.');return}
   if(S.program&&S.program.edited&&!$('#p-make').dataset.ok){modal(`<h3>Program yeniden kurulsun mu?</h3><p class="mu sm">Elle yaptığın hareket ve set değişiklikleri silinir; yeni blok başlar.</p><div class="row"><button class="pri" id="m-y">Yeniden kur</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=()=>{close();$('#p-make').dataset.ok=1;$('#p-make').click();delete $('#p-make').dataset.ok}});return}
-  const P=makeProgram($('#p-goal').value,[...pSal],[...pTen].sort(),+$('#p-run').value,$('#p-lvl').value,[...pExt],{mod:$('#p-mod').value,pil:+$('#p-pil').value});
+  const P=makeProgram($('#p-goal').value,[...pSal],[...pTen].sort(),+$('#p-run').value,$('#p-lvl').value,[...pExt],{mod:$('#p-mod').value,pil:+$('#p-pil').value,runDays:[...pKos]});
   P.blockLen=+$('#p-blk').value;const O=S.program;P.first=O?firstDate(O):today();const same=O&&O.goal===P.goal&&(O.mod||'Koşu')===P.mod&&JSON.stringify([...(O.extra||[])].sort())===JSON.stringify([...(P.extra||[])].sort())&&(O.blockLen||6)===P.blockLen;
   if(same){P.blockNo=O.blockNo||1;P.blockStart=O.blockStart||O.made;toast('Günler güncellendi; blok ve hafta sayısı korundu.')}else P.blockNo=(O?.blockNo||0)+1;
   withHist(P,O);S.program=P;const pf=$('#p-form');pf.open=false;delete pf.dataset.touched;delete pf.dataset.dirty;renderProgram();renderToday();$('#p-top').scrollIntoView({behavior:'smooth'});await save('program',P);

@@ -7,7 +7,7 @@
     {"args": ["kuvvet", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "3–5", "txt_has": "%80–90", "kaynak": "B13 §12, Tablo F.7"},
     {"args": ["guc", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "2–5", "txt_has": "%30–70", "kaynak": "B13 §12, Tablo F.7"},
     {"args": ["kemik", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "5", "sets": 5, "txt_has": "%85", "kaynak": "B33B §3 (LIFTMOR), B6A"},
-    {"args": ["kosu", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "4–6", "kaynak": "Tablo F.7"},
+    {"args": ["kosu", "m", true, "a", "Squat (back, front, goblet, Smith)"], "range": "4–6", "kaynak": "B20, B34 §4 (4–10RM, 2–3 set); B21 Vaka 1 (3–4 × 3–6)"},
     {"args": ["kosu", "s", false, "a", "Standing calf raise (machine, Smith, single-leg dumbbell)"], "range": "6–10", "kaynak": "B20 Tablo 20.1"}
   ],
   "agri": [

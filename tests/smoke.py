@@ -407,6 +407,25 @@ async def run(width):
           S.sessions={};S.profile.hc={on:1,last:null,hr:1};await a.hcSync(true);const r=Object.values(S.sessions).map(x=>[x.type,x.nabiz,x.dk]);
           [S.sessions,S.profile.hc]=keep;if(keep[2])window.Capacitor=keep[2];else delete window.Capacitor;a.renderAll();return r}""")
         print('hc:', hc); assert hc == [['kosu', 151, 30]], hc
+        # kitap denetimi 2026-12-10: kas hacmi, kemik 5x5, yeni başlayan sert koşmaz, koşu hedefinde uzun koşu, Nordic, kardiyo günleri
+        pk = await pg.evaluate("""()=>{const a=window.__ad,r={};const v=P=>{a.S();const o={};P.week.forEach(d=>d.items.filter(i=>i.ex).forEach(it=>it.ex.filter(e=>!e.prot).forEach(e=>o[e.grp]=(o[e.grp]||0)+e.sets)));return o};
+          const K=a.makeProgram('kas',[0,2,4],[],0,'a',[],{});r.kasWarn=K.warn.some(w=>w.includes('Hipertrofi'));
+          const B=a.makeProgram('kemik',[0,3],[],0,'a',[],{});r.kem=B.week[0].items[0].ex.slice(0,3).map(e=>e.name.split(' ')[0]+':'+e.sets+'x'+e.range);
+          const Y=a.makeProgram('kosu',[1,4],[],3,'b',[],{});r.bHard=Y.week.some(d=>d.items.some(i=>i.hard));
+          const L=a.makeProgram('kosu',[0,3],[],4,'a',[],{});r.long=L.week.flatMap(d=>d.items).filter(i=>i.long).length;r.hardK=L.week.flatMap(d=>d.items).filter(i=>i.hard).length;
+          const N=a.makeProgram('tenis',[0,3],[2,5],0,'a',[],{});r.nord=N.week.flatMap(d=>d.items).flatMap(i=>i.ex||[]).filter(e=>/^Nordic/.test(e.name)).length;
+          const R=a.makeProgram('kas',[0,2,4],[],0,'a',[],{runDays:[0,2,6]});r.rd=[R.runs,R.runDays,[0,2,6].map(d=>R.week[d].items.some(i=>i.kind==='kosu')),R.week[0].items.find(i=>i.kind==='kosu').note.startsWith('Aynı gün salon')];
+          return r}""")
+        print('kitap:', pk)
+        assert not pk['kasWarn'] and pk['kem'] == ['Squat:5x5', 'Romanian:5x5', 'Overhead:5x5'] and not pk['bHard'] and pk['long'] == 1 and pk['hardK'] == 1 and pk['nord'] >= 1, pk
+        assert pk['rd'] == [3, [0, 2, 6], [True, True, True], True], pk['rd']
+        # Program formunda kardiyo günleri
+        await go('program')
+        if not await pg.locator('#p-form[open]').count(): await pg.click('#p-fsum')
+        await pg.click('#p-kosu [data-d="1"]'); await pg.click('#p-kosu [data-d="3"]')
+        assert await pg.evaluate("[document.querySelector('#p-run').value, document.querySelector('#p-run').disabled]") == ['2', True]
+        await pg.click('#p-kosu [data-d="1"]'); await pg.click('#p-kosu [data-d="3"]')
+        assert not await pg.evaluate("document.querySelector('#p-run').disabled")
         # gece 2026-12-10: hafif hafta, küçük yük adımı, vücut ağırlığı, rehab rekoru, koşu sıçraması, 4 gün alt/üst, ağrı eşiği
         g10 = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program,S.daily,S.profile.rehab];const t=a.ymd(new Date()),d=a.addDays(t,-2);const r={};
           S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:'Full can (scaption)',grp:'Omuz',sets:[{kg:'4',r:'15',rir:'2'},{kg:'4',r:'15',rir:'2'}]},{name:'Copenhagen adduction',grp:'Adduktorlar',sets:[{kg:'',r:'15',rir:''}]},{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'80',r:'10',rir:'2'},{kg:'80',r:'10',rir:'2'}]}]}};

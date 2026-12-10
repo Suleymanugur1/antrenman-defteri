@@ -2,6 +2,8 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-10 — Kardiyo (koşu) günlerini kendin seçebilirsin; salon günüyle aynı gün olabilir, plan "önce öncelikli olan, araya 3–6 saat" der
+- 2026-12-10 — Programlar kitapla denetlendi: kas hedefinde her büyük kas haftada en az 10 sete tamamlanır; kemikte squat, deadlift ve overhead press 5 × 5 (LIFTMOR); koşu hedefinde uzun koşu ve Tablo 21.2'deki sert seans sayısı; yeni başlayan sert koşmaz, yürüme–koşu planı ve günaşırı koşu; tenis oynayana Nordic (tenisten 48 saat önce); ağır leg press günü de ağır bacak sayılır. Yeni kurallar için Program'dan programı yeniden kur
 - 2026-12-10 — Garmin / Health Connect: koşu ve tenis seanslarının ortalama nabzı da gelir (yalnız seans süresindeki nabız okunur). Bağlıysan Ayarlar'da bir kez "Şimdi al"a dokunup nabız iznini ver
 - 2026-12-10 — Salon modunda bir seti öneriden farklı yaptıysan (ör. 125 kg) sonraki set o değerle ve aynı RIR'le açılır; koşu ve tenis formu süre ve türle dolu gelir (plandan ya da son kayıttan), hızda son değer görünür; kilo kutusunda son kilo yazar, Enter kaydeder
 - 2026-12-10 — Düzeltmeler: öğrenme girişinde "null" yazısı; önceki günden kalan boş seans formu ertesi güne taşınmıyor; rehab açıkken hızlı tenis kaydından sonra ağrı soruluyor; yoğun haftada uyum uyarısı 2 seansla sayılıyor; "Önerilen gibi yaptım" önceki kaydı olmayan koruma hareketleri yüzünden durmuyor; sabah kontrolü kartındaki Rehab düğmesi etkin rehaba gider
