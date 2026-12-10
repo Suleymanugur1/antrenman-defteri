@@ -415,8 +415,10 @@ async def run(width):
           const L=a.makeProgram('kosu',[0,3],[],4,'a',[],{});r.long=L.week.flatMap(d=>d.items).filter(i=>i.long).length;r.hardK=L.week.flatMap(d=>d.items).filter(i=>i.hard).length;
           const N=a.makeProgram('tenis',[0,3],[2,5],0,'a',[],{});r.nord=N.week.flatMap(d=>d.items).flatMap(i=>i.ex||[]).filter(e=>/^Nordic/.test(e.name)).length;
           const R=a.makeProgram('kas',[0,2,4],[],0,'a',[],{runDays:[0,2,6]});r.rd=[R.runs,R.runDays,[0,2,6].map(d=>R.week[d].items.some(i=>i.kind==='kosu')),R.week[0].items.find(i=>i.kind==='kosu').note.startsWith('Aynı gün salon')];
+          const C=a.makeProgram('kondisyon',[0,3],[],4,'a',[],{});r.kon=C.week.flatMap(d=>d.items).find(i=>i.hard).note.startsWith('VO2max için temel seans: 4 × 4');
           return r}""")
         print('kitap:', pk)
+        assert pk['kon'], pk
         assert not pk['kasWarn'] and pk['kem'] == ['Squat:5x5', 'Romanian:5x5', 'Overhead:5x5'] and not pk['bHard'] and pk['long'] == 1 and pk['hardK'] == 1 and pk['nord'] >= 1, pk
         assert pk['rd'] == [3, [0, 2, 6], [True, True, True], True], pk['rd']
         # Program formunda kardiyo günleri

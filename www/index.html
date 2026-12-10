@@ -1153,16 +1153,16 @@ function dose(goal,kind,first,lvl,name){
   if(goal==='kosu'&&/calf raise/i.test(name||''))return{sets:3,range:'6–10',rest:90,txt:'3–4 × 6–10 ağır (baldır ve Aşil), 1–3 RIR; haftada 2–3'};
   if(goal==='saglik')return{sets:2,range:'8–15',rest:90,txt:'2 × 8–15, 1–3 RIR, 1–2 dk'};
   if(goal==='guc'&&first)return{sets:3,range:'2–5',rest:180,txt:'3 × 2–5, orta yük (%30–70 1RM), kalkış olabildiğince hızlı, tükenmeden çok uzak; 2–3 dk'};
-  if(goal==='guc')return{sets:2,range:'6–10',rest:90,txt:'2 × 6–10, 1–3 RIR, 1,5 dk'};
+  if(goal==='guc')return{sets:2,range:'6–10',rest:90,txt:'2 × 6–10, 1–3 RIR, 1,5 dk (uygulamanın seçimi)'};
   if(goal==='kemik'&&first)return{sets:5,range:'5',rest:150,txt:'5 × 5 ağır (1RM\'nin %85\'i üstü), gözetimli, teknik bozulmadan; 2–3 dk'};
-  if(goal==='kemik')return{sets:2,range:'8–12',rest:90,txt:'2 × 8–12, 1–3 RIR, 1,5 dk'};
-  if(goal==='denge')return{sets:2,range:'8–12',rest:90,txt:'2 × 8–12, orta zorluk (2–4 RIR), 1–2 dk'};
-  if(goal==='kondisyon')return first?{sets:3,range:'6–10',rest:120,txt:'3 × 6–10, 1–3 RIR, 2 dk'}:{sets:2,range:'8–15',rest:75,txt:'2 × 8–15, 1–3 RIR, 1–1,5 dk'};
-  if(goal==='tenis'&&first)return{sets:3,range:'3–5',rest:180,txt:'3 × 3–5, ağır ama inişi kontrollü, kalkışı olabildiğince hızlı; 2–3 dk'};
-  if(goal==='tenis')return{sets:2,range:'8–12',rest:90,txt:'2 × 8–12, 1–3 RIR, 1,5 dk'};
-  if(goal==='yag'){const s=lvl==='b'?2:3;return kind==='m'?{sets:s,range:'6–10',rest:120,txt:s+' × 6–10, 1–3 RIR, 2 dk (kilo düşerken kuvveti koru)'}:{sets:2,range:'10–15',rest:75,txt:'2 × 10–15, 0–2 RIR, 1–1,5 dk'}}
+  if(goal==='kemik')return{sets:2,range:'8–12',rest:90,txt:'2 × 8–12, 1–3 RIR, 1,5 dk (uygulamanın seçimi)'};
+  if(goal==='denge')return{sets:2,range:'8–12',rest:90,txt:'2 × 8–12, orta zorluk (2–4 RIR), 1–2 dk (uygulamanın seçimi)'};
+  if(goal==='kondisyon')return first?{sets:3,range:'6–10',rest:120,txt:'3 × 6–10, 1–3 RIR, 2 dk (uygulamanın seçimi)'}:{sets:2,range:'8–15',rest:75,txt:'2 × 8–15, 1–3 RIR, 1–1,5 dk (uygulamanın seçimi)'};
+  if(goal==='tenis'&&first)return{sets:3,range:'3–5',rest:180,txt:'3 × 3–5, ağır ama inişi kontrollü, kalkışı olabildiğince hızlı; 2–3 dk (uygulamanın seçimi)'};
+  if(goal==='tenis')return{sets:2,range:'8–12',rest:90,txt:'2 × 8–12, 1–3 RIR, 1,5 dk (uygulamanın seçimi)'};
+  if(goal==='yag'){const s=lvl==='b'?2:3;return kind==='m'?{sets:s,range:'6–10',rest:120,txt:s+' × 6–10, 1–3 RIR, 2 dk (kilo düşerken kuvveti koru;uygulamanın seçimi)'}:{sets:2,range:'10–15',rest:75,txt:'2 × 10–15, 0–2 RIR, 1–1,5 dk (uygulamanın seçimi)'}}
   if(goal==='kuvvet'&&first)return{sets:3,range:'3–5',rest:180,txt:'3 × 3–5 (%80–90 1RM), 1–3 RIR, 2–5 dk'};
-  if(goal==='kosu')return kind==='m'?{sets:3,range:'4–6',rest:150,txt:'3 × 4–6 ağır, 1–3 RIR, 2–3 dk'}:{sets:2,range:'10–15',rest:90,txt:'2 × 10–15, 1–3 RIR'};
+  if(goal==='kosu')return kind==='m'?{sets:3,range:'4–6',rest:150,txt:'3 × 4–6 ağır, 1–3 RIR, 2–3 dk'}:{sets:2,range:'10–15',rest:90,txt:'2 × 10–15, 1–3 RIR (uygulamanın seçimi)'};
   const s=lvl==='b'?2:3;
   return kind==='m'?{sets:s,range:'6–10',rest:150,txt:s+' × 6–10, 1–3 RIR, 1,5–3 dk'}:{sets:s,range:'10–20',rest:90,txt:s+' × 10–20, 0–2 RIR, 1,5 dk'};
 }
@@ -1215,7 +1215,7 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
   const hardOk=d=>!tset.has((d+6)%7)&&!tset.has((d+1)%7)&&!tset.has(d)&&!isHeavy((d+6)%7)&&!isHeavy(d);
   const KN=goal==='kosu'&&lvl!=='b';
   const eNote=lvl==='b'?'Kolay, konuşabildiğin hız. Koşmaya yeni başlıyorsan yürüme–koşu: 1.–2. hafta 8 × (1 dk koşu + 2 dk yürüyüş), 3.–4. hafta 6 × (2–3 dk koşu + 1–2 dk yürüyüş), 5.–6. hafta 3–4 × (5 dk koşu + 1 dk yürüyüş), 7.–8. hafta 20–30 dk kesintisiz. Koşular arasında en az bir gün; ağrı ya da aşırı yorgunlukta aynı haftayı tekrarla. Bant eğimi %1. (M-D, Tablo 21.1)':KN?'Kolay: rahat konuşabildiğin hız, 30–50 dk; sonunda 4–6 kısa hızlanma. Bant eğimi %1. (M-C, Tablo 21.2)':'Zon 1: rahat konuşabildiğin hız, 20–60 dk. Bant eğimi %1.';
-  const hNote=KN?'Haftalar arasında dönüşümlü: aralık (ör. 4–5 × 3–4 dk, zon 3) ya da eşik (toplam 15–25 dk, zon 2\'nin üst kısmı); 5K\'da aralık, 10K\'da eşik daha sık. Bant eğimi %1. (M-C, B19, Tablo 21.2)':'Örnek: 4 × 4 dk, maksimal nabzın yaklaşık %90–95\'i ya da 15–30 dk tempo. Bant eğimi %1.';
+  const hNote=has('kondisyon')&&!KN?'VO2max için temel seans: 4 × 4 dk, maksimal nabzın %90–95\'i, aralarda 3 dk kolay (etki M-A, protokol M-B; B19). Haftada iki sert seans varsa biri 15–30 dk tempo olabilir. Bant eğimi %1.':KN?'Haftalar arasında dönüşümlü: aralık (ör. 4–5 × 3–4 dk, zon 3) ya da eşik (toplam 15–25 dk, zon 2\'nin üst kısmı); 5K\'da aralık, 10K\'da eşik daha sık. Bant eğimi %1. (M-C, B19, Tablo 21.2)':'Örnek: 4 × 4 dk, maksimal nabzın yaklaşık %90–95\'i ya da 15–30 dk tempo. Bant eğimi %1.';
   let placed=[];
   for(let k=0;k<hardN;k++){const sep=d=>!placed.includes(d)&&placed.every(p=>Math.abs(p-d)>1&&Math.abs(p-d)<6);const h=cand.find(d=>sep(d)&&hardOk(d))??cand.find(d=>sep(d)&&!isHeavy((d+6)%7)&&!isHeavy(d))??(rDays?cand.find(d=>!placed.includes(d)):cand.find(sep));if(h!=null){placed.push(h);W[h].items.push({kind:'kosu',hard:1,label:'Koşu · eşik ya da aralıklı',note:hNote})}}
   const easy=[];const adj=d=>placed.concat(easy).some(p=>Math.abs(p-d)===1||Math.abs(p-d)===6);
@@ -1226,7 +1226,7 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
   easy.sort().forEach(d=>{placed.push(d);W[d].items.push(d===lg?{kind:'kosu',long:1,label:'Koşu · uzun',note:`Uzun ve kolay: ${LONG} dk. Son 30 günün en uzun koşusunu %10\'dan fazla aşma. Bant eğimi %1. (M-C, Tablo 21.2; ilerleme P-B)`}:{kind:'kosu',label:'Koşu · kolay',note:eNote})});
   if(placed.length<runs)warn.push('Koşuların hepsine uygun gün bulunamadı; '+placed.length+' koşu yerleşti.');
   // kardiyo türü: koşu dışı seçildiyse etiket ve not değişir (tür kayıtta ayrı aktivite olarak tutulur)
-  if(mod!=='Koşu'){let k=0;W.forEach(day=>day.items.filter(i=>i.kind==='kosu').forEach(it=>{const m=mod==='Karışık'?['Bisiklet','Yüzme','Koşu'][k++%3]:mod;if(m==='Koşu')return;it.mod=m;it.label=it.label.replace('Koşu',m);it.note=it.hard?`Aralıklı: ör. 4 × 4 dk zorlu (maks. nabzın %90–95'i), aralarda 3 dk kolay.${m==='Yüzme'?' Yüzmede nabız karada olduğundan düşük çıkar; zorluk hissine (RPE 8–9) bak.':''}`:`Kolay: rahat konuşabildiğin tempo, 30–60 dk.${m==='Yüzme'?' Teknik zayıfsa kısa tekrarlar (ör. 10 × 50 m) ve aralarda dinlenme.':''}`}));
+  if(mod!=='Koşu'){let k=0;W.forEach(day=>day.items.filter(i=>i.kind==='kosu').forEach(it=>{const m=mod==='Karışık'?['Bisiklet','Yüzme','Koşu'][k++%3]:mod;if(m==='Koşu')return;it.mod=m;it.label=it.label.replace('Koşu',m);it.note=it.hard?`Aralıklı: ör. 4 × 4 dk zorlu (maks. nabzın %90–95'i), aralarda 3 dk kolay.${m==='Yüzme'?' Yüzmede nabız karada olduğundan düşük çıkar; zorluk hissine (RPE 8–9) bak.':''}`:`Kolay: rahat konuşabildiğin tempo, 30–60 dk (uygulamanın seçimi).${m==='Yüzme'?' Teknik zayıfsa kısa tekrarlar (ör. 10 × 50 m) ve aralarda dinlenme.':''}`}));
     ok.push(`Kardiyo ${mod==='Karışık'?'bisiklet, yüzme ve koşu dönüşümlü':mod.toLocaleLowerCase('tr')} olarak yazıldı. Eski analizde koşu bisiklete göre kas kazancını daha çok azaltmıştı; güncel analizde tür fark yaratmadı. <span class="ev">M-C (B7)</span>`);
     if(has('kemik')&&mod!=='Karışık')warn.push('Kemik için yalnız bisiklet ya da yüzme yetmez; salondaki ağır setler ve sıçramalar şart. <span class="ev">M-B / P-C (kitap)</span>');}
   // salonla aynı gün koşu: öncelik önce, araya 3–6 sa (B28 §3, M-C)
@@ -1251,7 +1251,7 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
   if(goal==='kas'){const lowv=GROUPS.filter(g=>['Göğüs','Sırt','Uyluk ön','Hamstring','Kalça','Omuz'].includes(g)&&vol[g]<10);if(lowv.length)warn.push('Hipertrofi başlangıcı kas başına 10–12 kesirli set; altında kalanlar: '+lowv.map(g=>g+' '+fmt(vol[g])).join(', ')+'. Zaman varsa set ekle. <span class="ev">M-A</span>')}
   if(has('yag'))ok.push('Kalori açığında direnç antrenmanı ve yeterli protein yağsız kütleyi korur; kayıp hızı haftada vücut ağırlığının %0,5–1\'ini geçmesin. <span class="ev">M-B (B8)</span>');
   if(has('tenis'))ok.push('Tenis için: ağır hareketlerde kalkış hızlı, iniş kontrollü. Salon günlerinin başına 2–3 set kısa sıçrama ya da yön değiştirme koyabilirsin (toplam 40–60 temas). <span class="ev">M-C/M-D</span>');
-  if(has('guc'))ok.push('Güç için orta yük ve olabildiğince hızlı kalkış; hız belirgin düşünce seti bitir. <span class="ev">M-B (B13)</span> Salon günlerinin başında, yorgunluk yokken 3–4 set kısa sıçrama, tam dinlenmeyle. <span class="ev">plyometri dozu M-D</span>');
+  if(has('guc'))ok.push('Güç için orta yük ve olabildiğince hızlı kalkış; hız belirgin düşünce seti bitir. <span class="ev">M-B (B13)</span> Salon günlerinin başında, yorgunluk yokken 3–4 × 5 sıçrama (CMJ ya da kutuya), seansta 40–60 temas; önce iniş tekniği, haftada %10–20\'den fazla artırma. <span class="ev">plyometri dozu M-D (B28)</span>');
   if(has('kemik')){ok.push('Haftada 2 gözetimli ağır seans (5 × 5, 1RM\'nin %85\'i üstü) ve az sayıda sıçrama: 8 ayda bel kemik yoğunluğu arttı, kalçada kayıp önlendi (LIFTMOR). <span class="ev">M-B (B33B)</span>');warn.push('Omurga (vertebra) kırığı öyküsü varsa ağır yükleme yapılmaz; birden çok vertebra kırığında darbe, hızlı yürüyüşü aşmamalı. Düşme riski yüksekse önce denge. Kemik erimesinde başlarken gözetim gerekir. <span class="ev">UG (B33B)</span>');if(n<2)warn.push('Kemik için haftada en az 2 salon günü seç.')}
   if(has('denge')){ok.push('Her salon gününe kısa bir denge bölümü ekle: tek ayakta durma, topuk-parmak yürüyüşü, basamağa çıkma, sandalyeden kalkma. Zorlaştırmak için gözleri kapat ya da yumuşak zemine geç. Denge ve kuvvet egzersizi düşmeleri yaklaşık %24 azaltır. <span class="ev">M-A</span>');if(n<3)warn.push('Denge ve kuvvet haftada en az 3 gün önerilir (DSÖ 2020); salon dışı günlerde kısa denge çalışması yeterli. <span class="ev">UG</span>')}
   if(has('kondisyon')&&runs<2)warn.push('VO2max önceliğinde haftada en az 2 koşu seç; biri aralıklı olur. <span class="ev">M-A</span>');
@@ -1265,7 +1265,7 @@ function makeProgram(goal,salon,tenis,runs,lvl,extra,opt){
     if(both('kuvvet','yag'))ok.push('Kalori açığında kuvvet kazancı anlamlı biçimde azalmaz; azalan yağsız kütle kazancıdır. Ağır setleri ve yüksek proteini sürdür. <span class="ev">M-B (B8, B12)</span>');
     if(both('guc','kas')||both('tenis','kas'))ok.push('Güç ve kas birlikte uyumludur: ağır setlerde kalkışı hızlı yap. <span class="ev">M-B (B13)</span>');}
   if(goal==='kosu')ok.push('Salon seansının başında, yorgunluk yokken kısa plyometri: 40–60 temasla başla, haftada %10–20\'den fazla artırma. <span class="ev">M-D (B13)</span>');
-  if(goal==='saglik'&&runs<2)warn.push('Sağlık hedefinin tabanı haftada 150–300 dk orta ya da 75–150 dk yüksek şiddette aerobik ve en az 2 gün kuvvet. Koşu seçmediysen bu süreyi tenis, bisiklet ya da tempolu yürüyüşle tamamla. <span class="ev">UG (DSÖ 2020, B34)</span>');
+  if(goal==='saglik'&&runs<3&&!tenis.length)warn.push('Sağlık hedefinin tabanı haftada 150–300 dk orta ya da 75–150 dk yüksek şiddette aerobik ve en az 2 gün kuvvet. '+(runs?runs+' kolay koşu bu süreyi tamamlamayabilir; kalanı':'Koşu seçmediysen bu süreyi')+' tenis, bisiklet ya da tempolu yürüyüşle tamamla. <span class="ev">UG (DSÖ 2020, B34)</span>');
   return{goal,extra,mod,pil,model,week:W,vol,warn,ok,made:today(),salon:sal,salonSel:[...salon].sort(),tenis,runs,...(rDays?{runDays:rDays}:{}),lvl,blockLen:6,blockNo:1,blockStart:today()};
 }
 
