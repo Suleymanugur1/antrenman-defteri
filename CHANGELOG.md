@@ -2,6 +2,7 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-10 — Düzeltmeler: öğrenme girişinde "null" yazısı; önceki günden kalan boş seans formu ertesi güne taşınmıyor; rehab açıkken hızlı tenis kaydından sonra ağrı soruluyor; yoğun haftada uyum uyarısı 2 seansla sayılıyor; "Önerilen gibi yaptım" önceki kaydı olmayan koruma hareketleri yüzünden durmuyor; sabah kontrolü kartındaki Rehab düğmesi etkin rehaba gider
 - 2026-12-10 — İş sayacında +1, +2, +3 düğmeleri; "Geri al" son eklemeyi bütünüyle geri alır
 - 2026-12-10 — Öğrenme günlüğüne giriş yapınca eşleşen alışkanlık (ör. Kitap okuma) kendiliğinden işaretlenir
 - 2026-12-10 — Seans sonu kartı yalnız rekor varsa ya da ağrı takibi açıksa açılır; "Nasıldı?" Son kayıtlar'da seansa dokununca da var

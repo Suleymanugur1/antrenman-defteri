@@ -390,6 +390,10 @@ async def run(width):
         if OUT: await pg.locator('#k-tab').locator('..').screenshot(path=os.path.join(OUT, f'{width}-05c-kosu.png'))
         assert not await pg.locator('#k-fig.hidden').count() and '6:00' in await pg.inner_text('#k-tab') and '10 km/sa' in await pg.inner_text('#k-cap')
         await pg.evaluate("(()=>{const S=window.__ad.S();delete S.sessions.k1;delete S.sessions.k2;window.__ad.renderAll()})()")
+        # kullanıcı testi u1b: eski boş taslak düşer, öğrenme toast'ında "null" yok
+        st = await pg.evaluate("""()=>{const a=window.__ad;localStorage.setItem('ad-draft',JSON.stringify({type:'salon',date:'2026-01-01',title:'X',ex:[{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'',r:'',rir:''}]}]}));return 1}""")
+        await pg.reload(); await pg.wait_for_timeout(400)
+        assert await pg.evaluate("localStorage.getItem('ad-draft')") is None, 'eski boş taslak kaldı'
         # gece 2026-12-10: hafif hafta, küçük yük adımı, vücut ağırlığı, rehab rekoru, koşu sıçraması, 4 gün alt/üst, ağrı eşiği
         g10 = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program,S.daily,S.profile.rehab];const t=a.ymd(new Date()),d=a.addDays(t,-2);const r={};
           S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:'Full can (scaption)',grp:'Omuz',sets:[{kg:'4',r:'15',rir:'2'},{kg:'4',r:'15',rir:'2'}]},{name:'Copenhagen adduction',grp:'Adduktorlar',sets:[{kg:'',r:'15',rir:''}]},{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'80',r:'10',rir:'2'},{kg:'80',r:'10',rir:'2'}]}]}};
