@@ -53,6 +53,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--pn);border-top:
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--mu);font-size:13px;gap:2px}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav.tabs a.on{color:var(--ac);font-weight:600}
+.hcr{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--ln);font-size:14px}.hcr>span:last-child{text-align:right}.hcx{color:var(--ac)}.hcr button{min-height:36px;font-size:13px;padding:4px 10px;margin-top:4px}
 #saveerr{position:sticky;top:0;z-index:60;font-size:14px;padding:10px 16px;background:#8f1d12;color:#fff}#saveerr .row{margin-top:8px}#saveerr button{background:#fff;color:#8f1d12;border-color:#fff}
 #banner{font-size:13px;padding:6px 16px;background:var(--sp2);color:var(--sp);text-align:center}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
@@ -1158,7 +1159,7 @@ function renderHist(){
   if(sessionsSorted().length>5)$('#t-hist').insertAdjacentHTML('beforeend',`<button class="ghost" id="h-all" style="margin-top:6px">${histAll?'Daha az göster':'Tümünü göster'}</button>`);const ha=$('#h-all');if(ha)ha.onclick=()=>{histAll=!histAll;renderHist()};
 }
 $('#t-hist').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b){const r=e.target.closest('[data-sv]');if(r)sessionView(r.dataset.sv);return}const id=b.dataset.del;
-  modal(`<h3>Kayıt silinsin mi?</h3><p class="mu">Bu işlem geri alınamaz.</p><div class="row"><button class="pri" id="m-y">Sil</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{delete S.sessions[id];close();renderAll();await del(id)}})});
+  modal(`<h3>Kayıt silinsin mi?</h3><p class="mu">Bu işlem geri alınamaz.</p><div class="row"><button class="pri" id="m-y">Sil</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=async()=>{const o=S.sessions[id],hk=o&&(o.hc?id:o.hcId);delete S.sessions[id];if(hk&&S.profile.hc)S.profile={...S.profile,hc:{...S.profile.hc,skip:{...(S.profile.hc.skip||{}),[hk]:1}}};close();renderAll();await del(id);if(hk)await save('profile',S.profile)}})});
 
 /* ---------- PROGRAM ---------- */
 const T={
@@ -1733,7 +1734,7 @@ function restoreText(txt){txt=String(txt||'').trim().replace(/^```[a-z]*\s*/i,''
 const HCP=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.HealthConnect;
 const HC_READ=['Steps','Weight','BodyFat','RestingHeartRate','SleepSession','ExerciseSession','Distance','HeartRateSeries'];
 /* seansın ortalama nabzı: yalnız seans süresindeki nabız örnekleri okunur (bütün günün nabzı değil) */
-async function hcAvgHR(a,b){try{const P=HCP();const r=await P.readRecords({type:'HeartRateSeries',timeRangeFilter:{type:'between',startTime:a,endTime:b},pageSize:200});const v=(r.records||[]).flatMap(x=>x.samples||[]).filter(x=>{const t=new Date(x.time);return t>=a&&t<=b&&x.beatsPerMinute>=40&&x.beatsPerMinute<=220}).map(x=>x.beatsPerMinute);return v.length>=5?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null}catch(e){return null}}
+async function hcAvgHR(a,b){try{const P=HCP();const r=await P.readRecords({type:'HeartRateSeries',timeRangeFilter:{type:'between',startTime:a,endTime:b},pageSize:200,failSafe:{mode:'inProcess'}});const v=(r.records||[]).flatMap(x=>x.samples||[]).filter(x=>{const t=new Date(x.time);return t>=a&&t<=b&&x.beatsPerMinute>=40&&x.beatsPerMinute<=220}).map(x=>x.beatsPerMinute);return v.length>=5?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null}catch(e){return undefined}}
 const HC_EX={56:'kosu',57:'kosu',76:'tenis',73:'akt:Yüzme',74:'akt:Yüzme',48:'akt:Pilates',8:'akt:Bisiklet',9:'akt:Bisiklet',79:'akt:Yürüyüş',83:'akt:Yoga',61:'akt:Kayak'}; // androidx ExerciseSessionRecord tipleri
 const dloc=t=>ymd(new Date(t));
 async function hcReadAll(type,from){const P=HCP();let out=[],tok;for(let i=0;i<20;i++){const r=await P.readRecords({type,timeRangeFilter:{type:'between',startTime:from,endTime:new Date()},pageSize:500,pageToken:tok,failSafe:{mode:'inProcess'}});out=out.concat(r.records||[]);tok=r.pageToken;if(!tok)break}return out}
@@ -1742,16 +1743,41 @@ async function hcConnect(){
   try{const a=await P.checkAvailability();if(a.availability!=='Available'){modal(`<h3>Health Connect gerekli</h3><p class="sm">Telefonunda Health Connect kurulu değil ya da güncel değil. Play Store'dan "Health Connect"i kur, sonra Garmin Connect uygulamasında: Diğer → Ayarlar → Bağlı Uygulamalar → Health Connect'i aç.</p><div class="row"><button class="pri" id="m-n">Tamam</button></div>`,c=>{c.querySelector('#m-n').onclick=close});return}
     const r=await P.requestHealthPermissions({read:HC_READ,write:[],history:true});
     if(!r.hasAllPermissions&&!(r.grantedPermissions||[]).length){toast('İzin verilmedi.');return}
-    S.profile={...S.profile,hc:{on:1,last:null,hr:1}};await save('profile',S.profile);await hcSync(true);
+    S.profile={...S.profile,hc:{...(S.profile.hc||{}),on:1,last:null,hr:1}};await save('profile',S.profile);await hcSync(true);
   }catch(e){toast('Health Connect bağlanamadı: '+String(e&&e.message||e).slice(0,80))}
+}
+/* elle almadan sonra durum: hangi izin eksik, hangi veri boş, hangi seans neden alınmadı */
+const HC_GYM=[70,81]; // STRENGTH_TRAINING, WEIGHTLIFTING: salon seansı uygulamada tutulur
+const HC_AD={ExerciseSession:'Seanslar',SleepSession:'Uyku',Steps:'Adım',Weight:'Kilo',RestingHeartRate:'Dinlenik nabız',Distance:'Mesafe'};
+const HC_PERM={ExerciseSession:'READ_EXERCISE',SleepSession:'READ_SLEEP',Steps:'READ_STEPS',Weight:'READ_WEIGHT',RestingHeartRate:'READ_RESTING_HEART_RATE',Distance:'READ_DISTANCE'};
+async function hcReport(n,err,log,R,org){
+  let G=null;try{const r=await HCP().checkHealthPermissions({read:HC_READ,write:[]});G=(r.grantedPermissions||[]).map(String)}catch(e){}
+  const no=k=>G&&!G.some(g=>g.endsWith('.'+HC_PERM[k]));const hrNo=G&&!G.some(g=>g.endsWith('.READ_HEART_RATE'));
+  const dt=t=>new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const row=k=>{const l=R[k]||[];const lt=l.map(r=>r.endTime||r.time).filter(Boolean).sort((a,b)=>new Date(b)-new Date(a))[0];return`<div class="hcr"><span>${HC_AD[k]}</span><span class="${no(k)||err[k]?'hcx':'mu'}">${no(k)?'izin yok':err[k]?'okunamadı: '+esc(err[k]):l.length?'son kayıt '+dt(lt):'kayıt yok'}</span></div>`};
+  const ST={yeni:'yeni alındı',var:'kayıtlı',bir:'elle girdiğin kayıtla birleşti',salon:'salon: saatten alınmaz',sil:'sen silmiştin',tur:'türü tanınmadı'};
+  const L=[...log].sort((a,b)=>new Date(b.a)-new Date(a.a)).slice(0,12);
+  const miss=Object.keys(HC_AD).some(no)||hrNo;
+  modal(`<h3>Saat verisi</h3><p class="sm">${n.s} yeni seans, ${n.w} tartı, ${n.d} günlük değer alındı.</p>
+   ${miss?'<div class="warn sm">Bazı izinler kapalı. "İzinleri aç"a dokun; pencere açılmazsa telefon ayarlarında Health Connect → Antrenman Defteri\'nden aç.</div>':''}
+   <p class="sm" style="margin:10px 0 2px"><b>Health Connect'teki son seanslar</b> <span class="mu">30 gün</span></p>
+   ${L.length?L.map(x=>`<div class="hcr"><span>${dt(x.a)} · ${Math.round((new Date(x.b)-new Date(x.a))/6e4)} dk<br><span class="mu">${esc(x.t?({kosu:'Koşu',tenis:'Tenis'}[x.t]||x.t):x.title||(HC_GYM.includes(x.x)?'Ağırlık':'Tür '+x.x))}</span></span><span class="${x.st==='tur'?'hcx':'mu'}">${ST[x.st]||''}${x.st==='tur'?`<br>${me().tenis?`<button data-hm="tenis" data-id="${esc(x.id)}">Tenis olarak al</button> `:''}<button data-hm="kosu" data-id="${esc(x.id)}">Koşu olarak al</button>`:x.st==='sil'?`<br><button data-hu="${esc(x.id)}">Geri getir</button>`:''}</span></div>`).join(''):'<p class="mu sm">Hiç seans yok.</p>'}
+   <p class="mu sm">Seans burada yoksa Garmin Connect onu Health Connect'e yazmamıştır: Garmin Connect'i açıp eşitle, Health Connect paylaşımının açık olduğuna bak, sonra yeniden al.</p>
+   <p class="sm" style="margin:10px 0 2px"><b>Veri türleri</b></p>${Object.keys(HC_AD).map(row).join('')}${hrNo?'<div class="hcr"><span>Seans nabzı</span><span class="hcx">izin yok</span></div>':''}
+   <div class="row" style="margin-top:12px"><button class="pri" id="hr-x">Tamam</button>${miss?'<button id="hr-p">İzinleri aç</button>':''}</div>`,c=>{
+    c.scrollTop=0;c.querySelector('#hr-x').onclick=close;const p=c.querySelector('#hr-p');if(p)p.onclick=()=>{close();hcConnect()};
+    const again=async o=>{S.profile={...S.profile,hc:{...S.profile.hc,...o}};close();await save('profile',S.profile);await hcSync(true)};
+    c.querySelectorAll('[data-hm]').forEach(b=>b.onclick=()=>again({map:{...(S.profile.hc.map||{}),[b.dataset.id]:b.dataset.hm}}));
+    c.querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>{const k={...(S.profile.hc.skip||{})};delete k[b.dataset.hu];again({skip:k})})});
 }
 async function hcSync(manual){
   const P=HCP();if(!NATIVE()||!P||!(S.profile.hc&&S.profile.hc.on))return;
   const last=S.profile.hc.last;if(!manual&&last&&Date.now()-new Date(last).getTime()<3600e3)return;
   if(hcSync.busy)return;hcSync.busy=1;
   try{
-  const days=last?Math.min(30,Math.ceil((Date.now()-new Date(last).getTime())/864e5)+2):30;const from=new Date(Date.now()-days*864e5);
-  const safe=async t=>{try{return await hcReadAll(t,from)}catch(e){return[]}};
+  // saat ya da Garmin geç yazabilir: kendiliğinden almada en az 10, elle almada 30 gün geriye bakılır
+  const days=manual||!last?30:Math.min(30,Math.max(10,Math.ceil((Date.now()-new Date(last).getTime())/864e5)+2));const err={},log=[];const from=new Date(Date.now()-days*864e5);
+  const safe=async t=>{try{return await hcReadAll(t,from)}catch(e){err[t]=String(e&&e.message||e).slice(0,160);return[]}};
   // önce hepsini oku; birleştirme en sonda, o anki güncel veri üzerine yapılır (bekleme sırasında girilen veri ezilmesin)
   const W=await safe('Weight'),RHR=await safe('RestingHeartRate'),SL=await safe('SleepSession'),STP=await safe('Steps'),dist=await safe('Distance'),ses=await safe('ExerciseSession');
   const org=r=>(r.metadata&&(r.metadata.dataOrigin&&(r.metadata.dataOrigin.packageName||r.metadata.dataOrigin)||r.metadata.dataOriginPackageName))||'?';
@@ -1765,18 +1791,21 @@ async function hcSync(manual){
   RHR.forEach(r=>{const x=day(dloc(r.time));if(x.nabiz==null||x.nabizSrc==='hc'){x.nabiz=r.beatsPerMinute;x.nabizSrc='hc';n.d++}});
   Object.entries(sl).forEach(([d,hrs])=>{const x=day(d);if(x.uyku==null||x.uykuSrc==='hc'){x.uyku=Math.round(hrs*10)/10;x.uykuSrc='hc';n.d++}});
   Object.entries(st).forEach(([d,c])=>{const x=day(addDays(d,1));if(x.adim==null||x.adimSrc==='hc'){x.adim=c;x.adimSrc='hc'}});
-  for(const r of ses){const tk=HC_EX[r.exerciseType];if(!tk)continue;const[t,ak]=tk.split(':');const id='s_hc_'+String(r.metadata&&r.metadata.id||r.startTime).replace(/[^A-Za-z0-9_-]/g,'').slice(0,60);
+  const HM=(S.profile.hc&&S.profile.hc.map)||{},HS=(S.profile.hc&&S.profile.hc.skip)||{};
+  for(const r of ses){const id='s_hc_'+String(r.metadata&&r.metadata.id||r.startTime).replace(/[^A-Za-z0-9_-]/g,'').slice(0,60);const tk=HM[id]||HC_EX[r.exerciseType];const L={id,a:r.startTime,b:r.endTime,x:r.exerciseType,title:r.title||'',st:''};log.push(L);
+    if(HS[id]){L.st='sil';continue}if(!tk){L.st=HC_GYM.includes(r.exerciseType)?'salon':'tur';continue}const[t,ak]=tk.split(':');L.t=ak||t;
     const a=new Date(r.startTime),b=new Date(r.endTime);const hrOk=S.profile.hc&&S.profile.hc.hr&&(t==='kosu'||t==='tenis');
-    if(S.sessions[id]){const o=S.sessions[id];if(hrOk&&o.nabiz==null&&!o.nabizTried){const h=await hcAvgHR(a,b);o.nabizTried=1;if(h)o.nabiz=h;await save(id,o)}continue}const dk=Math.round((b-a)/6e4);const d=ymd(a);
+    if(S.sessions[id]){L.st='var';const o=S.sessions[id];if(hrOk&&o.nabiz==null&&!o.nabizTried){const h=await hcAvgHR(a,b);if(h!==undefined){o.nabizTried=1;if(h)o.nabiz=h;await save(id,o)}}continue}const dk=Math.round((b-a)/6e4);const d=ymd(a);
     const km=dist.filter(x=>new Date(x.startTime)>=a&&new Date(x.endTime)<=b).reduce((s,x)=>s+(x.distance.unit==='kilometer'?x.distance.value:x.distance.unit==='mile'?x.distance.value*1.609:x.distance.value/1000),0);
-    const manual=sessionsSorted().find(s=>s.type===t&&s.date===d&&!s.hc&&(!ak||s.kind===ak));
-    if(manual){if(!manual.dkFromUser){manual.dk=dk;if(t==='kosu'&&km)manual.hiz=Math.round(km/(dk/60)*10)/10}if(hrOk&&manual.nabiz==null&&!manual.nabizTried){const h=await hcAvgHR(a,b);manual.nabizTried=1;if(h)manual.nabiz=h}const{id:mid,...mv}=manual;if(mid&&S.sessions[mid]){S.sessions[mid]=mv;await save(mid,mv)}continue}
+    if(Object.values(S.sessions).some(s=>s.hcId===id)){L.st='bir';continue}
+    const manual=sessionsSorted().find(s=>s.type===t&&s.date===d&&!s.hc&&!s.hcId&&(!ak||s.kind===ak));
+    if(manual){L.st='bir';manual.hcId=id;if(!manual.dkFromUser){manual.dk=dk;if(t==='kosu'&&km)manual.hiz=Math.round(km/(dk/60)*10)/10}if(hrOk&&manual.nabiz==null&&!manual.nabizTried){const h=await hcAvgHR(a,b);if(h!==undefined){manual.nabizTried=1;if(h)manual.nabiz=h}}const{id:mid,...mv}=manual;if(mid&&S.sessions[mid]){S.sessions[mid]=mv;await save(mid,mv)}continue}
     const s=ak?{type:'akt',kind:ak,date:d,t:a.toTimeString().slice(0,5),hc:1,dk,title:ak+' · Garmin',mesafe:km?(ak==='Yüzme'?Math.round(km*1000):Math.round(km*10)/10):null,birim:ak==='Yüzme'?'m':'km'}:{type:t,date:d,t:a.toTimeString().slice(0,5),hc:1,dk,title:t==='tenis'?'Tenis · Garmin':'Koşu · Garmin',kind:t==='tenis'?'Ders':(r.exerciseType===57?'Koşu bandı':'Kolay'),egim:r.exerciseType===57?1:null,hiz:t==='kosu'&&km&&dk?Math.round(km/(dk/60)*10)/10:null};
-    if(hrOk){const h=await hcAvgHR(a,b);if(h)s.nabiz=h}S.sessions[id]=s;n.s++;await save(id,s)}
+    if(hrOk){const h=await hcAvgHR(a,b);if(h)s.nabiz=h}S.sessions[id]=s;n.s++;L.st='yeni';await save(id,s)}
   S.daily={list:Object.values(D).sort((x,y)=>x.d.localeCompare(y.d)).slice(-400)};S.weights={list:wl};
-  S.profile={...S.profile,hc:{...S.profile.hc,last:new Date().toISOString()}};
+  S.profile={...S.profile,hc:{...S.profile.hc,...(Object.keys(err).length?{}:{last:new Date().toISOString()})}};
   await save('daily',S.daily);await save('weights',S.weights);await save('profile',S.profile);renderAll();
-  if(manual)toast(`Health Connect: ${n.s} seans, ${n.w} tartı, ${n.d} günlük değer alındı.`);
+  if(manual)await hcReport(n,err,log,{ExerciseSession:ses,HeartRate:null,SleepSession:SL,Steps:STP,Weight:W,RestingHeartRate:RHR,Distance:dist},org);
   }finally{hcSync.busy=0}
 }
 /* ---------- akşam hatırlatması (yalnız APK, varsayılan kapalı) ---------- */

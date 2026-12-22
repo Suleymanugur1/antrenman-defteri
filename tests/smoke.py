@@ -420,6 +420,22 @@ async def run(width):
           S.sessions={};S.profile.hc={on:1,last:null,hr:1};await a.hcSync(true);const r=Object.values(S.sessions).map(x=>[x.type,x.nabiz,x.dk]);
           [S.sessions,S.profile.hc]=keep;if(keep[2])window.Capacitor=keep[2];else delete window.Capacitor;a.renderAll();return r}""")
         print('hc:', hc); assert hc == [['kosu', 151, 30]], hc
+        # saat: 2 gün önceki tenis geç yazılsa da gelir; aynı gün iki tenis; tanınmayan tür; silinen geri gelmez; hata gizlenmez
+        await pg.evaluate("document.querySelector('#modal').classList.add('hidden')")
+        h2 = await pg.evaluate("""async()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.profile.hc,S.profile.me,window.Capacitor];const r={};const at=(n,h)=>{const d=new Date();d.setDate(d.getDate()-n);d.setHours(h,0,0,0);return d};
+          const ex=(id,x,n,h)=>({exerciseType:x,startTime:at(n,h).toISOString(),endTime:new Date(at(n,h).getTime()+60*6e4).toISOString(),metadata:{id}});
+          let L=[ex('t1',76,5,7),ex('t2',76,5,9),ex('o1',0,2,8),ex('g1',70,3,8)],bad=false,perm=['android.permission.health.READ_EXERCISE'];
+          window.Capacitor={isNativePlatform:()=>true,Plugins:{HealthConnect:{checkHealthPermissions:async()=>({grantedPermissions:perm}),readRecords:async q=>{if(bad)throw new Error('SecurityException');return{records:q.type==='ExerciseSession'?L:[]}}}}};
+          const d5=a.ymd(at(5,9));S.profile.me={...S.profile.me,tenis:1};S.sessions={s_m:{type:'tenis',date:d5,t:'09:00',dk:50,dkFromUser:1}};S.profile.hc={on:1,last:new Date(Date.now()-2*36e5).toISOString(),hr:1};
+          const cnt=()=>Object.values(S.sessions).filter(x=>x.type==='tenis').length;
+          await a.hcSync(false);r.oto=cnt();await a.hcSync(true);r.elle=cnt();const m=document.querySelector('#modal-c');r.metin=['türü tanınmadı','salon: saatten alınmaz','izin yok','İzinleri aç'].map(x=>m.textContent.includes(x));
+          m.querySelector('[data-hm="tenis"]').click();await new Promise(z=>setTimeout(z,300));r.tur=cnt();
+          S.profile.hc.skip={s_hc_o1:1};delete S.sessions.s_hc_o1;await a.hcSync(true);r.sil=[cnt(),!!m.querySelector('[data-hu]')];
+          const l0=S.profile.hc.last;bad=true;await new Promise(z=>setTimeout(z,20));await a.hcSync(true);perm=null;r.hata=[S.profile.hc.last===l0,m.textContent.includes('0 yeni seans')];
+          [S.sessions,S.profile.hc,S.profile.me]=keep;if(keep[3])window.Capacitor=keep[3];else delete window.Capacitor;return r}""")
+        await shot('98-saat'); await pg.evaluate("document.querySelector('#modal').classList.add('hidden')")
+        await pg.evaluate("window.__ad.renderAll()")
+        print('saat:', h2); assert h2 == {'oto': 2, 'elle': 2, 'metin': [True] * 4, 'tur': 3, 'sil': [2, True], 'hata': [True, True]}, h2
         # kitap denetimi 2026-12-10: kas hacmi, kemik 5x5, yeni başlayan sert koşmaz, koşu hedefinde uzun koşu, Nordic, kardiyo günleri
         pk = await pg.evaluate("""()=>{const a=window.__ad,r={};const v=P=>{a.S();const o={};P.week.forEach(d=>d.items.filter(i=>i.ex).forEach(it=>it.ex.filter(e=>!e.prot).forEach(e=>o[e.grp]=(o[e.grp]||0)+e.sets)));return o};
           const K=a.makeProgram('kas',[0,2,4],[],0,'a',[],{});r.kasWarn=K.warn.some(w=>w.includes('Hipertrofi'));

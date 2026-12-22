@@ -2,6 +2,8 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-22 — Saat verisi: "Şimdi al" artık son 30 güne bakar ve durumu gösterir: hangi seans alındı, hangisi neden alınmadı, hangi izin kapalı. Türü tanınmayan seansı "Tenis olarak al" ile ekleyebilirsin
+- 2026-12-22 — Saat verisi: geç gelen seanslar için kendiliğinden almada en az 10 gün geriye bakılır; aynı gün ikinci tenis ya da koşu kaybolmaz; sildiğin saat kaydı kendiliğinden geri gelmez; nabız izni kapalıyken uygulama kapanmaz
 - 2026-12-22 — "Önerilen gibi yaptım" artık yükü kendi başına artırmaz: tekrar aralığının üstüne gelince, yük artışı için setleri bir kez kendin girmen (ya da kaydı açıp düzenlemen) istenir
 - 2026-12-22 — RIR öneriyi değiştirir: her sette 4 ve üstü RIR kaldıysa yük artar; her set tükenişe gittiyse yük ve tekrar aynı kalır (uygulamanın kuralı)
 - 2026-12-22 — Tekrar aralığının belirgin altında kalırsan öneri yükü %5–20 düşürür (uygulamanın kuralı)
