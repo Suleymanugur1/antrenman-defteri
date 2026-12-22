@@ -2,6 +2,12 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-22 — Veri: saat verisi alınırken elle girdiğin kilo ve sabah kontrolü artık silinmez; sabah kontrolü geçmişi 400 günde kesilmez
+- 2026-12-22 — Yedek: bozuk yedek kayıtlarına dokunmadan reddedilir; yüklenen yedek eskisiyle karışmaz; Ayarlar'da "Son yüklemeyi geri al"; okunamayan kayıt varsa uygulama söyler
+- 2026-12-22 — Ağrı: tenis sonrası ya da sabah girilen ağrı o bölgenin yük artışını 3 gün durdurur; aynı seansta birden çok bölge girilir; sabah ağrısı doğru karşılaştırılır; kırmızı bayrak "değerlendirildi" diyene kadar kalır
+- 2026-12-22 — Tenis ve koşu kaydı düzenlenebilir: Son kayıtlar'da kayda dokun. Saatten gelen maça skor eklemek ikinci kayıt açmaz
+- 2026-12-22 — Program: hedef değişince yük yeni tekrar aralığına göre hesaplanır; "Ara"da blok haftası durur; Copenhagen tenis varken haftada 1 güne indi, plank saniyeyle; otel salonu hafif haftayı bilir
+- 2026-12-22 — "İlerleme durdu" uyarısı tekrar artarken çıkmaz; yeni alışkanlık geçmiş günlerin yüzdesini düşürmez; "Hepsini yaptım" yatma saatini işaretlemez
 - 2026-12-22 — Saat verisi: "Şimdi al" artık son 30 güne bakar ve durumu gösterir: hangi seans alındı, hangisi neden alınmadı, hangi izin kapalı. Türü tanınmayan seansı "Tenis olarak al" ile ekleyebilirsin
 - 2026-12-22 — Saat verisi: geç gelen seanslar için kendiliğinden almada en az 10 gün geriye bakılır; aynı gün ikinci tenis ya da koşu kaybolmaz; sildiğin saat kaydı kendiliğinden geri gelmez; nabız izni kapalıyken uygulama kapanmaz
 - 2026-12-22 — "Önerilen gibi yaptım" artık yükü kendi başına artırmaz: tekrar aralığının üstüne gelince, yük artışı için setleri bir kez kendin girmen (ya da kaydı açıp düzenlemen) istenir

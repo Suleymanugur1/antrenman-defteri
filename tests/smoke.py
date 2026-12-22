@@ -54,6 +54,9 @@ async def run(width):
         await go('program')
         for dd in ('0', '2', '4'):
             if await pg.locator(f'#p-salon button.on[data-d="{dd}"]').count() == 0: await pg.click(f'#p-salon button[data-d="{dd}"]')
+        # tenis oynuyor ama gün seçilmedi: hazır gün gelmez, sorulur
+        await pg.click('#p-make'); assert 'Tenis günü seçmedin' in await pg.inner_text('#modal-c'); await pg.click('#m-n')
+        for dd in ('1', '5'): await pg.click(f'#p-tenis button[data-d="{dd}"]')
         await pg.click('#p-make')
         await pg.wait_for_timeout(300)
         assert await pg.locator('#p-out .day').count() == 7, 'haftalık program 7 gün değil'
@@ -291,7 +294,7 @@ async def run(width):
         # .ics, bildirimden işaretleme, makine dolu
         ics = await pg.evaluate("window.__ad.icsText()")
         assert ics.startswith('BEGIN:VCALENDAR') and 'RRULE:FREQ=WEEKLY' in ics and all(len(l.encode()) <= 75 for l in ics.split('\r\n')), ics[:300]
-        left = await pg.evaluate("""async()=>{const a=window.__ad;await a.notifAct('all');const d=a.ymd(new Date());return a.habits().filter(h=>!h.auto&&!h.weekly&&a.due(h,d)).every(h=>(a.S().hlog[d]||{})[h.id]&&a.S().hlog[d][h.id].length===h.slots.length)}""")
+        left = await pg.evaluate("""async()=>{const a=window.__ad;await a.notifAct('all');const d=a.ymd(new Date());const y=(a.S().hlog[d]||{}).uyku;/* yatma saati gelmeden yapıldı sayılmaz */return !(y&&y.length)&&a.habits().filter(h=>h.id!=='uyku'&&!h.auto&&!h.weekly&&a.due(h,d)).every(h=>(a.S().hlog[d]||{})[h.id]&&a.S().hlog[d][h.id].length===h.slots.length)}""")
         assert left, 'bildirimden Hepsini yaptım işaretlemedi'
         await go('bugun')
         if not await pg.evaluate("!!window.__ad.draft()"):
@@ -376,7 +379,7 @@ async def run(width):
             await pg.click('#d-cancel'); await pg.wait_for_timeout(100)
             if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y')
         # çift ilerleme: üst uca ulaşmayan sette +1 tekrar, ulaşınca +yük; 7 günlük ortalama yalnız son 7 gün
-        dp = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=S.sessions;const d=a.addDays(a.ymd(new Date()),-2);const run=r=>{S.sessions={s_x:{type:'salon',date:d,t:'10:00',ex:[{name:'X',grp:'Göğüs',sets:[{kg:'60',r,rir:'2'},{kg:'60',r,rir:'2'}]}]}};const g=a.suggestSets({name:'X',grp:'Göğüs',range:'6–10',sets:2});return g.sets[0].kg+'x'+g.sets[0].r};const r=[run('8'),run('10')];S.sessions=keep;return r}""")
+        dp = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=S.sessions,kd=S.daily;S.daily={list:[]};const d=a.addDays(a.ymd(new Date()),-2);const run=r=>{S.sessions={s_x:{type:'salon',date:d,t:'10:00',ex:[{name:'X',grp:'Göğüs',sets:[{kg:'60',r,rir:'2'},{kg:'60',r,rir:'2'}]}]}};const g=a.suggestSets({name:'X',grp:'Göğüs',range:'6–10',sets:2});return g.sets[0].kg+'x'+g.sets[0].r};const r=[run('8'),run('10')];S.sessions=keep;S.daily=kd;return r}""")
         assert dp == ['60x9', '62.5x6'], dp
         # geçmiş plan: program değişince eski günler eski plana göre sayılır
         hp = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const P=S.program,keep=[P.hist,P.since,P.first];const t=a.ymd(new Date());const past=a.addDays(t,-10);const w=(new Date(past).getDay()+6)%7;P.first=a.addDays(t,-40);P.since=t;P.hist=[{from:a.addDays(t,-40),to:t,k:[0,1,2,3,4,5,6].map(i=>i===w?['salon']:[]),salon:1,tenis:0,runs:0}];const h={auto:'salon',slots:['']};const r=a.due({...h,auto:'salon'},past);const wr=a.weekReview(a.ymd(a.weekStart(new Date(past)))).plan;[P.hist,P.since,P.first]=keep;return [r,wr&&wr.salon]}""")
@@ -459,6 +462,7 @@ async def run(width):
         assert not await pg.evaluate("document.querySelector('#p-run').disabled")
         # gece 2026-12-10: hafif hafta, küçük yük adımı, vücut ağırlığı, rehab rekoru, koşu sıçraması, 4 gün alt/üst, ağrı eşiği
         g10 = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program,S.daily,S.profile.rehab];const t=a.ymd(new Date()),d=a.addDays(t,-2);const r={};
+          S.daily={list:[]};
           S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:'Full can (scaption)',grp:'Omuz',sets:[{kg:'4',r:'15',rir:'2'},{kg:'4',r:'15',rir:'2'}]},{name:'Copenhagen adduction',grp:'Adduktorlar',sets:[{kg:'',r:'15',rir:''}]},{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'80',r:'10',rir:'2'},{kg:'80',r:'10',rir:'2'}]}]}};
           r.fc=a.suggestSets({name:'Full can (scaption)',grp:'Omuz',range:'10–15',sets:2}).sets[0].kg;
           const cp=a.suggestSets({name:'Copenhagen adduction',grp:'Adduktorlar',range:'12–15',sets:1});r.cp=[cp.up,cp.sets[0].r,cp.bw];
@@ -475,7 +479,7 @@ async def run(width):
         assert all(g10['split'][i] != g10['split'][i + 1] for i in range(3)), g10['split']
         # bozuk / yarım yedek metni veriyi bozmaz, doğru mesaj
         await pg.evaluate("window.__ad.restoreText('{\"app\":\"antrenman-defteri\",\"S\":{\"we')"); await pg.wait_for_timeout(200)
-        assert 'eksik' in await pg.inner_text('#toast') if await pg.locator('#toast').count() else True
+        assert 'eksik' in await pg.inner_text('#banner')
         # geçmiş günün kilosu düzeltilir
         await go('takvim')
         pdd = await pg.evaluate("(()=>{const a=window.__ad,S=a.S();const d=a.addDays(a.ymd(new Date()),-1);S.weights={list:[...(S.weights.list||[]).filter(x=>x.d!==d),{d,kg:-5}]};return d})()")
@@ -517,13 +521,55 @@ async def run(width):
         # yatay taşma denetimi
         over = await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
         # 2026-12-22: tek dokunuş yükü kendi başına artırmaz, RIR ve aralık altı öneriyi değiştirir, yazma hatası görünür
-        on = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program];const d=a.addDays(a.ymd(new Date()),-2);S.program=null;
+        on = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program],kd=S.daily;S.daily={list:[]};const d=a.addDays(a.ymd(new Date()),-2);S.program=null;
           const x={name:'Leg extension',grp:'Uyluk ön',range:'6–10',sets:3};const run=(kg,r,rir,o={},y={})=>{S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:x.name,grp:x.grp,sets:[1,2,3].map(()=>({kg,r,rir}))}],...o}};const g=a.suggestSets({...x,...y});return g.why+' '+g.sets[0].kg+'x'+g.sets[0].r};
           const R={kolay:run('80','8','5'),orta:run('80','8','2'),tuk:run('80','8','0'),dus:run('80','3','0'),birAlt:run('80','5','1'),ust:run('80','10','1'),zor:run('80','10','0',{feel:'z'}),tek:run('80','10','',{oneTap:1}),tekAra:run('80','8','5',{oneTap:1}),kucuk:run('4','3','0'),vucut:run('','3','0')};
-          let c=[1,2,3].map(()=>({kg:'60',r:'8',rir:''}));for(let i=0;i<30;i++){S.sessions={s1:{type:'salon',date:d,t:'10:00',oneTap:1,ex:[{name:x.name,grp:x.grp,sets:c}]}};c=a.suggestSets(x).sets}R.otuz=c[0].kg+'x'+c[0].r;
+          let c=[1,2,3].map(()=>({kg:'60',r:'8',rir:''}));for(let i=0;i<30;i++){S.sessions={s1:{type:'salon',date:d,t:'10:00',oneTap:1,ex:[{name:x.name,grp:x.grp,sets:c}]}};c=a.suggestSets(x).sets}R.otuz=c[0].kg+'x'+c[0].r;S.daily=kd;
           [S.sessions,S.program]=keep;return R}""")
         print('öneri:', on)
         assert on == {'kolay': 'rirk 85x8', 'orta': ' 80x9', 'tuk': 'rir0 80x8', 'dus': 'dus 67.5x6', 'birAlt': ' 80x6', 'ust': 'top 85x6', 'zor': 'zor 80x10', 'tek': 'dogrula 80x10', 'tekAra': ' 80x9', 'kucuk': 'dus 3x6', 'vucut': ' x4', 'otuz': '60x10'}, on
+        # 2026-12-22 uzman paneli: her bulgu bir test
+        u = await pg.evaluate("""async()=>{const a=window.__ad,S=a.S(),o={},T=a.ymd(new Date()),D=n=>a.addDays(T,n),W=ms=>new Promise(z=>setTimeout(z,ms));
+          const keep=JSON.stringify(S);const why=g=>g.why+' '+g.sets.length+'x '+g.sets[0].kg+'x'+g.sets[0].r;
+          const ses=(d,name,grp,sets,x={})=>({type:'salon',date:d,t:'10:00',ex:[{name,grp,sets:sets.map(([kg,r,rir])=>({kg:String(kg),r:String(r),rir:rir==null?'':String(rir)}))}],...x});
+          const OH={name:'Overhead press',grp:'Omuz',range:'8–12',sets:3},SQ={name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',range:'3–5',sets:4};S.program=null;S.profile.pauses=[];
+          S.sessions={s1:ses(D(-3),OH.name,'Omuz',[[20,12],[20,12],[20,12]])};S.daily={list:[]};o.ust=why(a.suggestSets(OH));
+          S.daily={list:[{d:D(-1),agri:[{bolge:'Omuz',sira:8}]}]};o.agri=why(a.suggestSets(OH));o.bacak=why(a.suggestSets({...OH,grp:'Uyluk ön'}));
+          const al=()=>a.alerts().map(x=>x.k).filter(k=>/pain/.test(k)).join();
+          S.daily={list:[{d:D(-2),agri:[{bolge:'Omuz',sabah:1}]},{d:D(-1),agri:[{bolge:'Omuz',sira:3}]},{d:T,agri:[{bolge:'Omuz',sabah:5}]}]};o.sabah=al();
+          S.daily={list:[{d:D(-30),agri:[{bolge:'Omuz',sabah:0}]},{d:T,agri:[{bolge:'Omuz',sabah:1}]}]};o.eski=al();
+          S.daily={list:[{d:D(-3),agri:[],flags:[0]}]};o.bayrak=a.alerts().some(x=>x.k==='flagp');S.profile.flagOk=D(-3);o.bayrakOk=a.alerts().some(x=>x.k==='flagp');S.daily={list:[]};
+          S.sessions={s1:ses(D(-3),SQ.name,'Uyluk ön',[[82.5,9,2],[82.5,9,1],[82.5,8,1]])};o.hedef=why(a.suggestSets(SQ));
+          const B='Bench press (barbell, Smith, dumbbell)';const pl=R=>{S.sessions={};R.forEach((r,k)=>{S.sessions['w'+k]=ses(D(-28+7*k),B,'Göğüs',r.map(q=>[70,q]))});return a.alerts().filter(x=>x.k==='plateau').length};
+          o.plato=[pl([[9,8,7],[9,8,7],[9,8,8],[9,9,8]]),pl([[9,8,7],[9,8,7],[9,8,7],[9,8,7]])];
+          const P=a.makeProgram('tenis',[0,2,4],[1,3,5],0,'a',[],{});const cop=Q=>Q.week.flatMap(d=>d.items.flatMap(x=>x.ex||[]).filter(e=>/^Copenh/.test(e.name))).map(e=>e.sets+'x'+e.range);o.cop=cop(P);
+          o.plank=a.makeProgram('kas',[0,1,3,4],[],0,'a',[],{}).week.flatMap(d=>d.items).flatMap(i=>i.ex||[]).filter(e=>/^Plank/.test(e.name)).map(e=>e.range)[0];
+          S.program=P;P.blockStart=P.made=D(-35);P.blockLen=6;const bw=()=>a.blockWeek().k;const k0=bw();S.profile.pauses=[{a:D(-20),b:null,k:'ara'}];const k1=bw();S.profile.pauses=[{a:D(-20),b:D(-18),k:'ara'}];o.blok=[k0-k1,k0-bw()];S.profile.pauses=[];
+          const K=a.makeProgram('kas',[0,1,2,3,4,5,6].slice(0,3),[],0,'a',[],{});K.blockLen=6;K.blockStart=K.made=a.addDays(a.ymd(a.weekStart(new Date())),-35);const f=K.week.find(d=>d.items.some(i=>i.ex)).items;K.week.forEach(d=>d.items=f);S.program=K;S.sessions={};a.travelSession();await W(100);const dr=a.draft();o.otel=[!!dr.light,dr.ex[0].sets.length,f[0].ex[0].sets];document.querySelector('#d-cancel').click();await W(50);
+          const h0=JSON.parse(JSON.stringify(S.habits));S.hlog={...S.hlog,[D(-2)]:Object.fromEntries(S.habits.list.filter(h=>!h.auto).map(h=>[h.id,h.slots.map((_,i)=>i)]))};const d0=a.dayScore(D(-2));S.habits.list.push({id:'yeni',name:'Yeni',color:'#112233',slots:[''],added:T});o.puan=d0===a.dayScore(D(-2));S.habits=h0;
+          return[o,keep]}""")
+        print('panel:', u[0])
+        assert u[0] == {'ust': 'top 3x 22.5x8', 'agri': 'agri 3x 20x12', 'bacak': 'top 3x 22.5x8', 'sabah': 'pain', 'eski': 'painok', 'bayrak': True, 'bayrakOk': False, 'hedef': 'yeni 4x 95x3', 'plato': [0, 1], 'cop': ['2x4–8'], 'plank': '20–40', 'blok': [3, 0], 'otel': [True, 2, 4], 'puan': True}, u[0]
+        # eşitleme sürerken elle girilen silinmez; saatten gelen maç tek kayıt kalır ve düzenlenir
+        v = await pg.evaluate("""async()=>{const a=window.__ad,S=a.S(),o={},W=ms=>new Promise(z=>setTimeout(z,ms));const T=a.ymd(new Date()),C0=window.Capacitor;const st=new Date();st.setHours(0,30,0,0);const en=new Date(st.getTime()+110*6e4);let go;const g=new Promise(z=>go=z);
+          S.program=null;S.sessions={};S.daily={list:[]};S.weights={list:[]};S.profile.me={...S.profile.me,tenis:1};S.profile.hc={on:1,last:null,hr:1};
+          window.Capacitor={isNativePlatform:()=>true,Plugins:{HealthConnect:{checkHealthPermissions:async()=>({grantedPermissions:[]}),readRecords:async q=>{if(q.type==='HeartRateSeries'){await g;return{records:[]}}return{records:q.type==='ExerciseSession'?[{exerciseType:76,startTime:st.toISOString(),endTime:en.toISOString(),metadata:{id:'g'}}]:[]}}}}};
+          const p=a.hcSync(false);await W(60);S.daily={list:[{d:T,agri:[],iyi:4}]};S.weights={list:[{d:T,kg:99.4}]};go();await p;o.yaris=[S.daily.list[0].iyi,S.weights.list[0].kg];if(C0)window.Capacitor=C0;else delete window.Capacitor;a.renderAll();
+          const m=document.querySelector('#modal-c'),q=s=>m.querySelector(s);a.quick('tenis');q('#q-k').value='Maç';q('#q-k').onchange();q('#q-dk').value='90';q('#q-sk').value='6-4 6-3';q('#q-so').value='G';q('#q-s').click();await W(60);o.sor=m.textContent.includes('saatten gelmiş');q('#m-y').click();await W(60);
+          document.querySelector('#modal').classList.add('hidden');const L=()=>Object.values(S.sessions).map(x=>[x.kind,x.dk,x.skor,x.hc]);o.birles=L();
+          const id=Object.keys(S.sessions)[0];a.sessionView(id);q('#sv-e').click();o.dolu=q('#q-sk').value;q('#q-sk').value='6-4 7-5';q('#q-s').click();await W(60);o.duz=L();document.querySelector('#modal').classList.add('hidden');
+          S.profile.life={...S.profile.life,agri:1};S.sessions={s9:{type:'tenis',kind:'Ders',date:T,t:'09:00',dk:60}};a.sessionEnd('s9',[]);const sel=b=>{q('#se-b').value=b;q('#se-b').onchange()};sel('Omuz');q('[data-ag="6"]').click();await W(40);sel('Bel');q('[data-ag="5"]').click();await W(40);o.iki=S.daily.list.find(x=>x.d===T).agri.map(x=>x.bolge+x.sira);document.querySelector('#modal').classList.add('hidden');return o}""")
+        print('panel2:', v)
+        assert v == {'yaris': [4, 99.4], 'sor': True, 'birles': [['Maç', 110, '6-4 6-3', 1]], 'dolu': '6-4 6-3', 'duz': [['Maç', 110, '6-4 7-5', 1]], 'iki': ['Omuz6', 'Bel5']}, v
+        # yedek: gidiş-dönüş aynı; bozuk yedek hiçbir şeyi değiştirmez; eksik bölüm eskisiyle karışmaz; etiket çalışmaz; geri alınır
+        y = await pg.evaluate("""async K=>{const a=window.__ad,o={},W=ms=>new Promise(z=>setTimeout(z,ms)),LK='antrenman-defteri-v1',disk=()=>JSON.parse(localStorage.getItem(LK));const m=document.querySelector('#modal-c');const yuk=async S=>{a.restoreText(JSON.stringify({app:'antrenman-defteri',v:1,date:'x',S}));await W(60);m.querySelector('#m-y').click();await W(120)};
+          const say=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).filter(([,q])=>q!=null).sort()):v);const A=JSON.parse(K);A.profile.flagOk=undefined;
+          await yuk(JSON.parse(JSON.stringify(A)));const B=disk();if(B.profile.hc)B.profile.hc.last=A.profile.hc&&A.profile.hc.last;o.ayni=say(B)===say(JSON.parse(JSON.stringify(A)));
+          const once=say(disk());await yuk({...JSON.parse(K),program:{goal:'kas'}});const bz=document.querySelector('#banner').textContent;o.bozuk=say(disk())===once&&bz.includes('bozuk')?true:[bz,say(disk())===once,m.textContent.slice(0,80)];
+          window.__xss=0;const X=JSON.parse(K);X.program.warn=['<img src=x onerror="window.__xss=1"><b>kalin</b>'];X.habits.list[0].color='red" onmouseover="window.__xss=1';X.sessions={z:{type:'akt',kind:'Yüzme',date:a.ymd(new Date()),t:'10:00',dk:30,mesafe:5,birim:'<img src=x onerror=window.__xss=1>'}};delete X.hlog;await yuk(X);await W(150);o.xss=window.__xss;o.kalin=a.S().program.warn[0].includes('<b>kalin</b>');o.karisma=!disk().hlog;
+          location.hash='#ayarlar';a.renderAll();await W(80);document.querySelector('#st-un').click();await W(40);m.querySelector('#m-y').click();await W(120);o.geri=!!disk().hlog;return o}""", u[1])
+        print('yedek:', y); assert y == {'ayni': True, 'bozuk': True, 'xss': 0, 'kalin': True, 'karisma': True, 'geri': True}, y
+        await go('bugun')
         await pg.evaluate("void(window.__si=Storage.prototype.setItem,Storage.prototype.setItem=()=>{throw new DOMException('dolu','QuotaExceededError')})")
         await pg.evaluate("window.__ad.quick('kosu')"); await pg.fill('#q-dk', '30'); await pg.click('#q-s'); await pg.wait_for_timeout(200)
         assert await pg.locator('#saveerr:not(.hidden)').count() == 1, 'yazma hatası gösterilmedi'
