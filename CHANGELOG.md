@@ -2,6 +2,9 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-22 — Saat verisi: telefon ve saat aynı günü yazdıysa saatteki adım alınır; koşu hızı iki kaynaktan gelince ikiye katlanmaz; uykudan uyanık geçen süre düşülür ve çift kayıt bir kez sayılır
+- 2026-12-22 — Kilo hızı son 28 günün eğiminden hesaplanır (eskisi hızı olduğundan düşük gösteriyordu); haftalık sette koruma hareketleri plandaki gibi sayılmaz; 7 günlük protein tam 7 gün
+- 2026-12-22 — Adım: Bugün ekranında bugünkü ve dünkü sayı ayrı yazılır; eski günlerin adımı yarım toplamla ezilmez. Profil → Ayarlar → "Şimdi al" son 30 günü düzeltir
 - 2026-12-22 — Alışkanlıklar ve günü gelen ev işleri Bugün ekranında tek dokunuşla işaretlenir; "23:30'dan önce yat" ertesi sabah "dün gece" diye sorulur
 - 2026-12-22 — Uygulamayı 5 gün ve üstü açmadıysan "Ara mıydı?" kartı karşılar; ara geriye dönük yazılır. 4 haftadan uzun arada yük %10, 8 haftadan uzun arada %20 düşük önerilir (uygulamanın eşiği)
 - 2026-12-22 — Salon modu: Makine dolu, Sonra yap, Isınma ve Not düğmeleri; bitişte yapılmayan hareketler görünür; geri tuşu listeye döner. İlk seansta doğrudan açılır

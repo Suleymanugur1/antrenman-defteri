@@ -789,9 +789,10 @@ function pauseStart(){if(pauseNow()){toast('Ara zaten açık.');return}modal(`<h
   c.querySelector('#pz-h').onclick=go('hasta');c.querySelector('#pz-a').onclick=go('ara')})}
 async function pauseEnd(){const P=PAUSES().map(p=>!p.b?{...p,b:today()}:p);S.profile={...S.profile,pauses:P};renderAll();const RM=retMode();toast(RM?`Hoş geldin. ${RM.gap} gün ara: ${RM.len===14?'2 hafta':'1 hafta'} yük artmaz, 1 set az.`:'Hoş geldin; program kaldığı yerden sürüyor.');await save('profile',S.profile)}
 function addDays(d,n){const x=pd(d);x.setDate(x.getDate()+n);return ymd(x)}
-function weightRateAsOf(end){const l=(S.weights.list||[]).filter(x=>x.d<=end).sort((a,b)=>a.d.localeCompare(b.d));if(l.length<10)return null;
-  const pts=l.map((x,i)=>{const win=l.slice(Math.max(0,i-6),i+1);return{x:pd(x.d).getTime(),y:win.reduce((a,v)=>a+v.kg,0)/win.length}});const a=pts[pts.length-1],b=pts.find(p=>p.x>=a.x-28*864e5);
-  return b&&a.x-b.x>=13*864e5?-(a.y-b.y)/((a.x-b.x)/6048e5)/a.y*100:null}
+/* kilo eğilimi: son 28 gündeki tartılardan en küçük kareler doğrusu (kg/hafta); en az 10 tartı ve 13 gün. Hareketli ortalamaların farkı hızı düşük gösteriyordu */
+function weightTrend(end){const all=(S.weights.list||[]).filter(x=>x.kg&&(!end||x.d<=end)).sort((a,b)=>a.d.localeCompare(b.d));if(all.length<10)return null;const e=all[all.length-1].d,l=all.filter(x=>x.d>=addDays(e,-28));if(l.length<5||dBetween(l[0].d,e)<13)return null;
+  const X=l.map(x=>dBetween(l[0].d,x.d)/7),Y=l.map(x=>x.kg),n=l.length,mx=X.reduce((a,v)=>a+v,0)/n,my=Y.reduce((a,v)=>a+v,0)/n;const k=X.reduce((a,v,i)=>a+(v-mx)*(Y[i]-my),0)/X.reduce((a,v)=>a+(v-mx)**2,0);return{k,pct:-k/my*100}}
+function weightRateAsOf(end){const t=weightTrend(end);return t?t.pct:null}
 function weekReview(ws){
   const we=addDays(ws,6);const ss=sessionsSorted().filter(s=>s.date>=ws&&s.date<=we);const P=S.program;
   const cnt=t=>ss.filter(s=>s.type===t).length;
@@ -892,17 +893,19 @@ async function quickDaily(patch){const t={...(todayDaily()||{d:today(),agri:[]})
 async function quickWeight(kg){const list=(S.weights.list||[]).filter(x=>x.d!==today());{const old=(S.weights.list||[]).find(x=>x.d===today());list.push({d:today(),kg,...(old&&old.bel?{bel:old.bel}:{})})};S.weights={list};renderToday();if(!$('#v-profil').classList.contains('hidden'))renderProfile();await save('weights',S.weights)}
 const lastKgPh=()=>{const l=[...(S.weights.list||[])].sort((a,b)=>b.d.localeCompare(a.d))[0];return l?'Sabah kilo (son '+fmt(l.kg)+')':'Sabah kilo (kg)'};
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='qw'){e.preventDefault();const b=$('#qw-s');if(b)b.click()}});
+/* adım kaydı ertesi günün satırında durur ("Dün adım"); bugünkü sayı son alma anına kadardır */
+function stepLine(){const L=S.daily.list||[],g=d=>(L.find(x=>x.d===d)||{}),b=g(addDays(today(),1)),y=g(today()).adim,lt=S.profile.hc&&S.profile.hc.last;const T=lt&&ymd(new Date(lt))===today()?new Date(lt).toTimeString().slice(0,5):'';const A=[b.adim!=null&&b.adimSrc==='hc'?`Bugün ${fmt(b.adim,0)} adım${T?' (saat '+T+' itibarıyla)':''}`:'',y!=null?`dün ${fmt(y,0)}${b.adim!=null?'':' adım'}`:''].filter(Boolean).join(' · ');return A?`<div class="mu sm" style="margin-top:6px">${A[0].toLocaleUpperCase('tr')+A.slice(1)}</div>`:''}
 function renderDaily(){
   const t=todayDaily();const el=$('#t-daily');const wT=(S.weights.list||[]).find(x=>x.d===today());
   if(!t||!t.iyi){el.innerHTML=`<div class="card"><b>Bugün nasılsın?</b> <span class="mu sm">tek dokunuş</span>
     <div class="grid3" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px">${[1,2,3,4,5].map(i=>`<button data-iyi="${i}" aria-label="İyilik ${i}">${i}</button>`).join('')}</div>
     <div class="row mu sm" style="justify-content:space-between;margin-top:2px"><span style="flex:0 0 auto">kötü</span><span style="flex:0 0 auto;white-space:nowrap">çok iyi</span></div>
     ${wT?'':`<div class="row trn" style="margin-top:10px"><input inputmode="decimal" id="qw" placeholder="${lastKgPh()}" enterkeyhint="done" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`}
-    <div class="tools"><button class="ghost" id="dl-open">Sabah kontrolü</button><button class="ghost trn" id="rh-open">Rehab</button></div></div>`;
+    ${stepLine()}<div class="tools"><button class="ghost" id="dl-open">Sabah kontrolü</button><button class="ghost trn" id="rh-open">Rehab</button></div></div>`;
     el.querySelectorAll('[data-iyi]').forEach(b=>b.onclick=()=>quickDaily({iyi:+b.dataset.iyi}));
     const qs=el.querySelector('#qw-s');if(qs)qs.onclick=()=>{const kg=num(el.querySelector('#qw').value);if(okKg(kg))quickWeight(kg);else toast('Kiloyu 25–350 kg arasında yaz (ör. 72,5).')};
     $('#dl-open').onclick=dailyForm;$('#rh-open').onclick=()=>{if(RH()){location.hash='#program';setTimeout(()=>{const x=$('#p-rehab');if(x)x.scrollIntoView({block:'start'})},80)}else rehabFlow()};return}
-  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b style="flex:1">Sabah kontrolü</b><button class="ghost trn" id="rh-open2" style="flex:0 0 auto">Rehab</button><button class="ghost" id="dl-open" style="flex:0 0 auto">Düzenle</button></div><div class="mu sm">${[t.uyku!=null?'Uyku '+fmt(t.uyku)+' sa':'',t.iyi?'İyilik '+t.iyi+'/5':'',t.yorg?'Yorgunluk '+t.yorg+'/5':'',t.nabiz?'Sabah nabzı '+t.nabiz:'',t.protein?'Protein '+t.protein+' g':'',t.adim?fmt(t.adim,0)+' adım':'',wT?'Kilo '+fmt(wT.kg)+' kg':''].filter(Boolean).join(' · ')}${(t.agri||[]).length?'<br>Ağrı: '+t.agri.map(a=>esc(a.bolge)+' '+(a.sira??'–')+'/'+(a.sabah??'–')).join(', '):''}</div></div>`;
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><b style="flex:1">Sabah kontrolü</b><button class="ghost trn" id="rh-open2" style="flex:0 0 auto">Rehab</button><button class="ghost" id="dl-open" style="flex:0 0 auto">Düzenle</button></div><div class="mu sm">${[t.uyku!=null?'Uyku '+fmt(t.uyku)+' sa':'',t.iyi?'İyilik '+t.iyi+'/5':'',t.yorg?'Yorgunluk '+t.yorg+'/5':'',t.nabiz?'Sabah nabzı '+t.nabiz:'',t.protein?'Protein '+t.protein+' g':'',wT?'Kilo '+fmt(wT.kg)+' kg':''].filter(Boolean).join(' · ')}${(t.agri||[]).length?'<br>Ağrı: '+t.agri.map(a=>esc(a.bolge)+' '+(a.sira??'–')+'/'+(a.sabah??'–')).join(', '):''}</div>${stepLine()}</div>`;
   $('#dl-open').onclick=dailyForm;$('#rh-open2').onclick=()=>{if(RH()){location.hash='#program';setTimeout(()=>{const x=$('#p-rehab');if(x)x.scrollIntoView({block:'start'})},80)}else rehabFlow()};
   if(!wT){el.querySelector('.card').insertAdjacentHTML('beforeend',`<div class="row trn" style="margin-top:8px"><input inputmode="decimal" id="qw" placeholder="${lastKgPh()}" enterkeyhint="done" style="flex:1 1 8em"><button id="qw-s" style="flex:0 0 auto">Kaydet</button></div>`);el.querySelector('#qw-s').onclick=()=>{const kg=num(el.querySelector('#qw').value);if(okKg(kg))quickWeight(kg);else toast('Kiloyu 25–350 kg arasında yaz (ör. 72,5).')}}
 }
@@ -944,7 +947,7 @@ function alerts(asOf){
       A.push({k:bad?'pain':'painok',r:0,h:bad?`<b>${esc(a.bolge)}: ağrı kuralı bozuldu</b> (${a.sira!=null?'yük sırasında '+a.sira+'/10':''}${a.sira!=null&&a.sabah!=null?', ':''}${a.sabah!=null?'bu sabah '+a.sabah+'/10'+(ps!=null?' (önceki '+ps+')':''):''}; sınır: ${R.ge?'yük sırasında ya da ertesi gün '+R.lim+'/10 ve üstü':R.ten?'yük sırasında '+R.lim+'/10 üstü ya da sabah ağrısı arttı':R.lim+'/10 üstü'}). Ağaç B: yükü azalt, açıklığı sınırla, eşdeğer hareketle değiştir, sıklığı azalt; ağrısız bölgeleri çalışmaya devam et. ${R.ten&&!R.gen?'Tendinopatide ağır–yavaş direnç temel alınır.':''}${R.ge?'Aynı fazda kal, koşu süresini kısalt.':''} <span class="ev">${R.ev}</span>`:`${esc(a.bolge)}: ağrı ${a.sira??'–'}/10${a.sabah!=null?', bu sabah '+a.sabah+'/10':''}, kural sınırı içinde (${R.ge?R.lim+'/10\'un altı':'en çok '+R.lim+'/10'}${R.ten?(a.sabah!=null&&ps==null?'; sabah ağrısını yarın da gir, artarsa kural bozulur':a.sabah!=null?', sabah artmadı':''):''}). Yükü artırmadan sürdür, yarın yeniden gir. <span class="ev">${R.ev}</span>`})}
     else if((a.sira??0)>0||(a.sabah??0)>0)A.push({k:'pain',r:0,h:`${esc(a.bolge)}: bu bölge için kitapta koşu kadar ayrıntılı ağrı kuralı yok. Ağaç B'yi uygula: son 4–6 haftada ne arttı, yükü sırayla ayarla. Yavaş başlangıçlı ağrıda antrenmanı bırakma. <span class="ev">M-A</span>`})});
   if(D.some(x=>x.ea&&x.d>=dAgo(6)))A.push({k:'flag',r:1,h:`<b>Düşük enerji erişilebilirliği belirteci işaretledin.</b> Bu bir program değil klinik değerlendirme konusu: enerji açığını sonlandır, belirti sürerse değerlendirme yaptır. <span class="ev">P-B; güçlü</span>`});
-  const st=D.filter(x=>x.adim);const s7=st.filter(x=>x.d>=dAgo(7)),s21=st.filter(x=>x.d<dAgo(7)&&x.d>=dAgo(28));if(s7.length>=4&&s21.length>=7){const m=a=>a.reduce((s,x)=>s+x.adim,0)/a.length;if(m(s7)<m(s21)*.85)A.push({k:'steps',r:0,h:`<b>Günlük adım ortalaman %${fmt((1-m(s7)/m(s21))*100,0)} düştü.</b> Diyet sırasında kendiliğinden azalan hareket, kilo kaybının durmasının önemli bir nedeni; açığı büyütmeden önce adımı geri getir. (%15 eşiği uygulamaya ait.) <span class="ev">M-D</span>`})}
+  const st=D.filter(x=>x.adim);const s7=st.filter(x=>x.d>=dAgo(6)),s21=st.filter(x=>x.d<dAgo(6)&&x.d>=dAgo(27));if(s7.length>=4&&s21.length>=7){const m=a=>a.reduce((s,x)=>s+x.adim,0)/a.length;if(m(s7)<m(s21)*.85)A.push({k:'steps',r:0,h:`<b>Günlük adım ortalaman %${fmt((1-m(s7)/m(s21))*100,0)} düştü.</b> Diyet sırasında kendiliğinden azalan hareket, kilo kaybının durmasının önemli bir nedeni; açığı büyütmeden önce adımı geri getir. (%15 eşiği uygulamaya ait.) <span class="ev">M-D</span>`})}
   const last3=D.filter(x=>x.d>=dAgo(2)&&x.iyi);if(last3.length>=3&&last3.every(x=>x.iyi<=2))A.push({k:'well',r:0,h:`<b>Üç gündür iyilik hali düşük.</b> Kişinin kendi bildirdiği iyilik hali yük izlemede biyobelirteçlerden daha duyarlıdır <span class="ev">P-B</span>. Uyku, enerji ve hastalığı sorgula; sürerse hafifletme haftası. (3 gün eşiği uygulamaya ait.)`});
   const hr=D.filter(x=>x.nabiz);if(hr.length>=14){const r7=hr.filter(x=>x.d>=dAgo(6)),b=hr.filter(x=>x.d<dAgo(6)&&x.d>=dAgo(34));if(r7.length>=4&&b.length>=7){const m=a=>a.reduce((s,x)=>s+x.nabiz,0)/a.length;const df=m(r7)-m(b);if(df>=5)A.push({k:'rhr',r:0,h:`<b>Sabah nabzının 7 günlük ortalaması önceki 4 haftadan ${fmt(df)} atım yüksek.</b> Tek değere değil eğilime bak; yorgunluk, uyku, hastalık ve sıcağı sorgula. (5 atım eşiği uygulamaya ait.) <span class="ev">UG</span>`})}}
   const ss=sessionsSorted().filter(s=>s.date<=NOW).reverse();const byEx={};ss.filter(s=>s.type==='salon'&&!s.oneTap&&!s.busy&&!s.short&&!s.home&&!s.light).forEach(s=>(s.ex||[]).forEach(e=>{if(e.rehab||e.swapFrom)return;if(e.prot)return;const b=Math.max(0,...e.sets.map(x=>e1rm({...x,rir:''})||0));const kg=Math.max(0,...e.sets.filter(x=>num(x.r)).map(x=>num(x.kg)||0));const tk=e.sets.filter(x=>num(x.r)&&(num(x.kg)||0)===kg);const ort=tk.reduce((a,x)=>a+num(x.r),0)/(tk.length||1);if(b)(byEx[e.name]=byEx[e.name]||[]).push({d:s.date,b,kg,ort})}));
@@ -1214,7 +1217,7 @@ function renderWeek(){
   const c=t=>wk.filter(s=>s.type===t).length;const dk=wk.reduce((a,s)=>a+(s.dk||0),0);
   $('#t-stats').innerHTML=[['Salon',c('salon')],...(me().tenis||c('tenis')?[['Tenis',c('tenis')]]:[]),['Koşu',c('kosu')],...(c('akt')?[['Diğer',c('akt')]]:[])].map(([l,v])=>`<div class="stat"><div class="mu sm">${l}</div><div class="num">${v}</div></div>`).join('')+(dk?`<p class="mu sm" style="grid-column:1/-1;margin:0">${me().tenis?'Tenis, koşu ve aktiviteler':'Koşu ve aktiviteler'} toplamı ${dk} dk.</p>`:'');
   const vol={};GROUPS.forEach(g=>vol[g]=0);
-  wk.filter(s=>s.type==='salon').forEach(s=>(s.ex||[]).forEach(e=>{const n=e.sets.length;vol[e.grp]=(vol[e.grp]||0)+n;synOf(e.name,e.grp).forEach(g=>vol[g]+=n*.5)}));
+  wk.filter(s=>s.type==='salon').forEach(s=>(s.ex||[]).forEach(e=>{if(e.rehab||(e.prot&&e.grp!=='Ön kol ve kavrama'))return;const n=e.sets.length;vol[e.grp]=(vol[e.grp]||0)+n;if(!e.prot)synOf(e.name,e.grp).forEach(g=>vol[g]+=n*.5)}));/* koruma ve rehab, plandaki gibi sayılmaz */
   $('#t-vol').innerHTML=GROUPS.map(g=>`<div class="bar"><span>${esc(g.replace(' ve skapula','').replace(' ve kavrama',''))}</span><span class="tr"><span class="fl" style="width:${Math.min(100,vol[g]/20*100)}%"></span><span class="mk" style="left:50%"></span></span><span class="v">${fmt(vol[g])}</span></div>`).join('');
 }
 let histAll=false;
@@ -1519,11 +1522,11 @@ function lineChart(svg,pts,opts={}){
 }
 function drawWeight(){
   const l=[...(S.weights.list||[])].sort((a,b)=>a.d.localeCompare(b.d));const G=S.profile.goals;
-  const pts=l.map((x,i)=>{const win=l.slice(Math.max(0,i-6),i+1);return{x:pd(x.d).getTime(),y:x.kg,y2:win.reduce((a,v)=>a+v.kg,0)/win.length}});
+  const pts=l.map(x=>{const f=addDays(x.d,-7),win=l.filter(q=>q.d>f&&q.d<=x.d);return{x:pd(x.d).getTime(),y:x.kg,y2:win.reduce((a,v)=>a+v.kg,0)/win.length}});
   lineChart($('#w-svg'),pts,{hl:G.w1});
   const w=curW();if(w==null){$('#w-sum').textContent='';return}
   const weeks=(pd(G.wd)-new Date())/6048e5;const need=weeks>0?Math.abs(w-G.w1)/weeks:null;const up=G.w1>w;
-  let rate='';if(l.length>=14){const a=pts[pts.length-1],b=pts.find(p=>p.x>=a.x-28*864e5);if(b&&a.x>b.x){const r=(a.y2-b.y2)/((a.x-b.x)/6048e5);rate=` Son 4 haftada ${r>0?'+':''}${fmt(r,2)} kg/hafta.`}}
+  let rate='';const tr=weightTrend();if(tr)rate=` Son 4 haftada ${tr.k>0?'+':''}${fmt(tr.k,2)} kg/hafta.`;
   const bl=[...(S.weights.list||[])].filter(x=>num(x.bel)).sort((a,b)=>a.d.localeCompare(b.d));const blt=bl.length?` Bel ${fmt(num(bl[bl.length-1].bel))} cm (${dTR(bl[bl.length-1].d)})${bl.length>1?', önceki '+fmt(num(bl[bl.length-2].bel))+' cm':''}.`:'';
   $('#w-sum').innerHTML=`7 günlük ortalama <b>${fmt(w)} kg</b>.${blt} Hedefe ${fmt(Math.abs(w-G.w1))} kg${Math.abs(w-G.w1)<.05?'':up?' alınacak':' verilecek'}; ${need!=null?`${esc(G.wd.split('-').reverse().join('.'))} tarihine kadar haftada yaklaşık ${fmt(need,2)} kg ${up?'artış':'kayıp'}.`:'hedef tarih geçti.'}${rate}`;
 }
@@ -1552,9 +1555,8 @@ function nutri(){
   else if(w&&fat!=null&&!(bmi>=30)){const lbm=w*(1-fat/100);base=lbm;lo=2.3;hi=3.1;why=`enerji açığında yağsız kütle ${fmt(lbm)} kg × 2,3–3,1`;ev='M-B'}
   else if(w&&fat!=null){const lbm=w*(1-fat/100);base=lbm;lo=1.6;hi=2.2;why=`yağsız kütle ${fmt(lbm)} kg × 1,6–2,2 (fazla kiloda toplam kiloyla çarpılmaz)`;ev='UG'}
   else{base=G.w1;lo=1.6;hi=2.2;why=`yağ ölçümü yok; hedef kilo ${fmt(G.w1)} kg × 1,6–2,2`;ev='UG'}
-  const r7=D.filter(x=>x.protein&&x.d>=ymd(new Date(Date.now()-7*864e5)));const avg=r7.length?r7.reduce((s,x)=>s+x.protein,0)/r7.length:null;
-  const l=[...(S.weights.list||[])].sort((a,b)=>a.d.localeCompare(b.d));let rate=null;
-  if(l.length>=10){const pts=l.map((x,i)=>{const win=l.slice(Math.max(0,i-6),i+1);return{x:pd(x.d).getTime(),y:win.reduce((a,v)=>a+v.kg,0)/win.length}});const a=pts[pts.length-1],b=pts.find(p=>p.x>=a.x-28*864e5);if(b&&a.x-b.x>=13*864e5)rate=-(a.y-b.y)/((a.x-b.x)/6048e5)/a.y*100}
+  const r7=D.filter(x=>x.protein&&x.d>addDays(today(),-7)&&x.d<=today());const avg=r7.length?r7.reduce((s,x)=>s+x.protein,0)/r7.length:null;
+  const rate=weightRateAsOf();
   return{lo:base*lo,hi:base*hi,meal:(w||S.profile.goals.w0||base)*.4,why,ev,avg,n:r7.length,rate,w}
 }
 function renderNutri(){
@@ -1870,28 +1872,35 @@ async function hcReport(n,err,log,R,org){
     c.querySelectorAll('[data-hu]').forEach(b=>b.onclick=()=>{const k={...(S.profile.hc.skip||{})};delete k[b.dataset.hu];again({skip:k})})});
 }
 let hcErr=false; // son almada okunamayan veri var mı (Bugün'de tek satır)
+/* kaynak başına toplamdan birini seç: saat (Garmin); öbürünün yarısından azsa eksik yazılmış sayılır, büyük olan alınır (uygulamanın kuralı) */
+function hcPick(o){const v=Object.values(o),mx=Math.max(...v),g=Object.keys(o).find(k=>/garmin/i.test(k));return g&&o[g]>=mx*.5?o[g]:mx}
+/* uyku: uyanık geçen evreler (1 uyanık, 3 yatak dışı, 7 yatakta uyanık) düşülür; aynı kaynağın çakışan kayıtları bir kez sayılır */
+function sleepDays(SL,org){const m={};[...SL].sort((a,b)=>new Date(a.startTime)-new Date(b.startTime)).forEach(r=>{const d=dloc(r.endTime),o=String(org(r)),s=+new Date(r.startTime),e=+new Date(r.endTime);const K=((m[d]=m[d]||{})[o]=m[d][o]||{h:0,end:0});const s0=Math.max(s,K.end);if(e<=s0)return;const aw=(r.stages||[]).filter(x=>[1,3,7].includes(+x.stage)).reduce((a,x)=>a+Math.max(0,Math.min(e,+new Date(x.endTime))-Math.max(s0,+new Date(x.startTime))),0);K.h+=(e-s0-aw)/36e5;K.end=e});return Object.fromEntries(Object.entries(m).map(([d,o])=>[d,hcPick(Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.h])))]))}
+/* seans mesafesi: kaynak başına, sınıra taşan parça süresi oranında */
+function hcKm(dist,a,b,org){const o={};dist.forEach(x=>{const s=+new Date(x.startTime),e=+new Date(x.endTime),ov=Math.min(e,+b)-Math.max(s,+a);if(e<=s||ov<=0)return;const k=x.distance.unit==='kilometer'?x.distance.value:x.distance.unit==='mile'?x.distance.value*1.609344:x.distance.value/1000;const q=String(org(x));o[q]=(o[q]||0)+k*ov/(e-s)});return Object.keys(o).length?hcPick(o):0}
 async function hcSync(manual){
   const P=HCP();if(!NATIVE()||!P||!(S.profile.hc&&S.profile.hc.on))return;
   const last=S.profile.hc.last;if(!manual&&last&&Date.now()-new Date(last).getTime()<3600e3)return;
   if(hcSync.busy)return;hcSync.busy=1;
   try{
   // saat ya da Garmin geç yazabilir: kendiliğinden almada en az 10, elle almada 30 gün geriye bakılır
-  const days=manual||!last?30:Math.min(30,Math.max(10,Math.ceil((Date.now()-new Date(last).getTime())/864e5)+2));const err={},log=[];const from=new Date(Date.now()-days*864e5);
+  const days=manual||!last?30:Math.min(30,Math.max(10,Math.ceil((Date.now()-new Date(last).getTime())/864e5)+2));const err={},log=[];// gün başından okunur ve sınır günü yazılmaz: yarım gün toplamı eski tam değerin üstüne yazılmasın
+  const from=pd(addDays(today(),-days)),D0=ymd(from);
   const safe=async t=>{try{return await hcReadAll(t,from)}catch(e){err[t]=String(e&&e.message||e).slice(0,160);return[]}};
   // önce hepsini oku; birleştirme en sonda, o anki güncel veri üzerine yapılır (bekleme sırasında girilen veri ezilmesin)
   const W=await safe('Weight'),RHR=await safe('RestingHeartRate'),SL=await safe('SleepSession'),STP=await safe('Steps'),dist=await safe('Distance'),ses=await safe('ExerciseSession');
   const org=r=>(r.metadata&&(r.metadata.dataOrigin&&(r.metadata.dataOrigin.packageName||r.metadata.dataOrigin)||r.metadata.dataOriginPackageName))||'?';
-  // aynı günü birden çok kaynak yazıyorsa (telefon + saat) toplamayıp en büyük kaynağı al
-  const perDay=(list,dayOf,val)=>{const m={};list.forEach(r=>{const d=dayOf(r),o=String(org(r));(m[d]=m[d]||{})[o]=((m[d]||{})[o]||0)+val(r)});const out={};Object.entries(m).forEach(([d,o])=>out[d]=Math.max(...Object.values(o)));return out};
-  const sl=perDay(SL,r=>dloc(r.endTime),r=>(new Date(r.endTime)-new Date(r.startTime))/36e5);
+  // aynı günü birden çok kaynak yazıyorsa (telefon + saat) toplanmaz: Garmin varsa saatteki sayı alınır
+  const perDay=(list,dayOf,val)=>{const m={};list.forEach(r=>{const d=dayOf(r),o=String(org(r));(m[d]=m[d]||{})[o]=((m[d]||{})[o]||0)+val(r)});const out={};Object.entries(m).forEach(([d,o])=>out[d]=hcPick(o));return out};
+  const sl=sleepDays(SL,org);
   const st=perDay(STP,r=>dloc(r.startTime),r=>r.count||0);
   let n={w:0,d:0,s:0};
   const HM=(S.profile.hc&&S.profile.hc.map)||{},HS=(S.profile.hc&&S.profile.hc.skip)||{};
   for(const r of ses){const id='s_hc_'+String(r.metadata&&r.metadata.id||r.startTime).replace(/[^A-Za-z0-9_-]/g,'').slice(0,60);const tk=HM[id]||HC_EX[r.exerciseType];const L={id,a:r.startTime,b:r.endTime,x:r.exerciseType,title:r.title||'',st:''};log.push(L);
     if(HS[id]){L.st='sil';continue}if(!tk){L.st=HC_GYM.includes(r.exerciseType)?'salon':'tur';continue}const[t,ak]=tk.split(':');L.t=ak||t;
     const a=new Date(r.startTime),b=new Date(r.endTime);const hrOk=S.profile.hc&&S.profile.hc.hr&&(t==='kosu'||t==='tenis');
-    if(S.sessions[id]){L.st='var';const o=S.sessions[id];if(hrOk&&o.nabiz==null&&!o.nabizTried){const h=await hcAvgHR(a,b);const c=S.sessions[id];if(h!==undefined&&c){c.nabizTried=1;if(h&&c.nabiz==null)c.nabiz=h;await save(id,c)}}continue}const dk=Math.round((b-a)/6e4);const d=ymd(a);
-    const km=dist.filter(x=>new Date(x.startTime)>=a&&new Date(x.endTime)<=b).reduce((s,x)=>s+(x.distance.unit==='kilometer'?x.distance.value:x.distance.unit==='mile'?x.distance.value*1.609:x.distance.value/1000),0);
+    if(S.sessions[id]){L.st='var';const o=S.sessions[id];if(o.hc&&!o.elle){const km=hcKm(dist,a,b,org),dk=Math.round((b-a)/6e4);const q=t==='kosu'&&km&&dk?Math.round(km/(dk/60)*10)/10:null,z=ak&&km?(ak==='Yüzme'?Math.round(km*1000):Math.round(km*10)/10):null;if((q&&q!==o.hiz)||(z&&z!==o.mesafe)){if(q)o.hiz=q;if(z)o.mesafe=z;await save(id,o)}}if(hrOk&&o.nabiz==null&&!o.nabizTried){const h=await hcAvgHR(a,b);const c=S.sessions[id];if(h!==undefined&&c){c.nabizTried=1;if(h&&c.nabiz==null)c.nabiz=h;await save(id,c)}}continue}const dk=Math.round((b-a)/6e4);const d=ymd(a);
+    const km=hcKm(dist,a,b,org);
     if(Object.values(S.sessions).some(s=>s.hcId===id)){L.st='bir';continue}
     const manual=sessionsSorted().find(s=>s.type===t&&s.date===d&&!s.hc&&!s.hcId&&(!ak||s.kind===ak));
     if(manual){L.st='bir';const h=hrOk&&manual.nabiz==null&&!manual.nabizTried?await hcAvgHR(a,b):undefined;const c=S.sessions[manual.id];if(c){c.hcId=id;if(!c.dkFromUser){c.dk=dk;if(t==='kosu'&&km)c.hiz=Math.round(km/(dk/60)*10)/10}if(h!==undefined){c.nabizTried=1;if(h&&c.nabiz==null)c.nabiz=h}await save(manual.id,c)}continue}
@@ -1902,8 +1911,8 @@ async function hcSync(manual){
   const wl=[...(S.weights.list||[])].map(x=>({...x}));
   W.forEach(r=>{const d=dloc(r.time);const kg=r.weight&&(r.weight.unit==='pound'?r.weight.value*.4536:r.weight.unit==='gram'?r.weight.value/1000:r.weight.value);if(!kg)return;const ex=wl.find(x=>x.d===d);if(!ex){wl.push({d,kg:Math.round(kg*10)/10,src:'hc'});n.w++}else if(ex.src==='hc'){ex.kg=Math.round(kg*10)/10}});
   RHR.forEach(r=>{const x=day(dloc(r.time));if(x.nabiz==null||x.nabizSrc==='hc'){x.nabiz=r.beatsPerMinute;x.nabizSrc='hc';n.d++}});
-  Object.entries(sl).forEach(([d,hrs])=>{const x=day(d);if(x.uyku==null||x.uykuSrc==='hc'){x.uyku=Math.round(hrs*10)/10;x.uykuSrc='hc';n.d++}});
-  Object.entries(st).forEach(([d,c])=>{const x=day(addDays(d,1));if(x.adim==null||x.adimSrc==='hc'){x.adim=c;x.adimSrc='hc'}});
+  Object.entries(sl).forEach(([d,hrs])=>{if(d<=D0)return;const x=day(d);if(x.uyku==null||x.uykuSrc==='hc'){x.uyku=Math.round(hrs*10)/10;x.uykuSrc='hc';n.d++}});
+  Object.entries(st).forEach(([d,c])=>{if(d<D0)return;const x=day(addDays(d,1));if(x.adim==null||x.adimSrc==='hc'){x.adim=c;x.adimSrc='hc'}});
   S.daily={...S.daily,list:Object.values(D).sort((x,y)=>x.d.localeCompare(y.d)).slice(-DMAX)};S.weights={list:wl};
   S.profile={...S.profile,hc:{...S.profile.hc,...(Object.keys(err).length?{}:{last:new Date().toISOString()})}};hcErr=!!Object.keys(err).length;
   await save('daily',S.daily);await save('weights',S.weights);await save('profile',S.profile);renderAll();
@@ -2003,7 +2012,7 @@ function renderSettings(){document.body.classList.toggle('noten',!!(S.profile&&S
 function renderAll(){renderSettings();checkSetup();renderToday();renderLife();renderProgramForm();renderProgram();fillGoals();if(!$('#v-profil').classList.contains('hidden'))renderProfile();if(!$('#v-takvim').classList.contains('hidden'))renderHabits();if(!$('#v-hayat').classList.contains('hidden'))renderHayat();if(!$('#v-ayarlar').classList.contains('hidden'))renderHabitEdit();renderAtlas()}
 
 fetch('data.json').then(r=>r.json()).then(d=>{DATA=d;d.ekA.forEach(g=>g.egz.forEach(e=>EXMAP[g.grup+'|'+e.ad]=e));renderAll()}).catch(()=>{$('#a-out').innerHTML='<p class="mu">Atlas verisi yüklenemedi.</p>'});
-window.__ad={hcSync,todayPlan,backGap,tourOn,exMin,blockWeek,dayScore,sessionEnd,gymPre,quick,blockCompare,ogHabit,busyWk,drawRuns,lightNow,lastFor,restoreText,quickAkt,sessionView,weightRows:()=>S.weights,weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab,retMode,pausedOn,due,habits,bkNext,addMon,hdVal,hdPace,hdMonth,icsText,notifAct,swapOnce,travelSession,painReportText,ksNextBd,ogSum,sgText,fDone,fGet,editSession,pastSalon,pickSession,progSessions};
+window.__ad={stepLine,rate30,weekCount,pct,buildNorms,e1rm,pace,dBetween,plateCalc,bestBefore,weightTrend,hcSync,todayPlan,backGap,tourOn,exMin,blockWeek,dayScore,sessionEnd,gymPre,quick,blockCompare,ogHabit,busyWk,drawRuns,lightNow,lastFor,restoreText,quickAkt,sessionView,weightRows:()=>S.weights,weekReview,addDays,ymd,weekStart,alerts,findPRs,progressBox,warmup,streak,S:()=>S,dose,nutri,TIS,makeProgram,busyDay,suggestSets,homeSession,draft:()=>draft,renderAll,rhEx,withRehab,retMode,pausedOn,due,habits,bkNext,addMon,hdVal,hdPace,hdMonth,icsText,notifAct,swapOnce,travelSession,painReportText,ksNextBd,ogSum,sgText,fDone,fGet,editSession,pastSalon,pickSession,progSessions};
 loadDraft();route();renderAll();initStore().then(()=>{if(pendAct){const[a,d]=pendAct;pendAct=null;notifAct(a,d)}setTimeout(autoUpdateCheck,1500);setTimeout(scheduleRem,2000);setTimeout(()=>hcSync(false),2500)});
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A&&NATIVE())A.addListener('resume',()=>{renderAll();scheduleRem();hcSync(false)})}catch(e){}
 }
