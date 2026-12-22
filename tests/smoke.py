@@ -91,11 +91,12 @@ async def run(width):
         await pg.click('#p-extra [data-g="kas"]'); await pg.click('#p-extra [data-g="tenis"]')
         await pg.select_option('#p-goal', 'saglik'); await pg.select_option('#p-run', '0'); await pg.click('#p-make'); await pg.wait_for_timeout(300)
         if await pg.locator('#modal:not(.hidden) #m-y').count(): await pg.click('#m-y'); await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelectorAll('#p-out details.day').forEach(d=>d.open=true)")
         await pg.locator('#p-out .exn').first.click()
         await pg.wait_for_timeout(200)
         assert 'Hedef' in await pg.locator('#modal-c').inner_text(), 'hareket bilgisi açılmadı'
         await pg.click('#xi-c')
-        await pg.locator('#p-out .ped').first.click()
+        await pg.evaluate("document.querySelectorAll('#p-out details.day').forEach(d=>d.open=true)"); await pg.locator('#p-out .ped').first.click()
         await pg.wait_for_timeout(150)
         await pg.click('#pe-p')
         await pg.wait_for_timeout(150)
@@ -109,6 +110,7 @@ async def run(width):
 
         await go('bugun')
         # planlı salon gününde başlatma plan kartından; ayrı düğme gizli
+        await pg.evaluate("localStorage.setItem('ad-gympref','0')")  # ilk seans varsayılanı salon modu; burada liste denenir
         if await pg.locator('#t-plan [data-q="start"]').count():
             await pg.click('#t-plan [data-q="start"]')
         else:
@@ -569,6 +571,26 @@ async def run(width):
           window.__xss=0;const X=JSON.parse(K);X.program.warn=['<img src=x onerror="window.__xss=1"><b>kalin</b>'];X.habits.list[0].color='red" onmouseover="window.__xss=1';X.sessions={z:{type:'akt',kind:'Yüzme',date:a.ymd(new Date()),t:'10:00',dk:30,mesafe:5,birim:'<img src=x onerror=window.__xss=1>'}};delete X.hlog;await yuk(X);await W(150);o.xss=window.__xss;o.kalin=a.S().program.warn[0].includes('<b>kalin</b>');o.karisma=!disk().hlog;
           location.hash='#ayarlar';a.renderAll();await W(80);document.querySelector('#st-un').click();await W(40);m.querySelector('#m-y').click();await W(120);o.geri=!!disk().hlog;return o}""", u[1])
         print('yedek:', y); assert y == {'ayni': True, 'bozuk': True, 'xss': 0, 'kalin': True, 'karisma': True, 'geri': True}, y
+        # v1.73: Bugün'den işaretleme, dönüş kartı, uzun arada yük, turnuva, salon modu, süre
+        z = await pg.evaluate("""async()=>{const a=window.__ad,S=a.S(),o={},W=ms=>new Promise(z=>setTimeout(z,ms)),T=a.ymd(new Date()),D=n=>a.addDays(T,n),$=s=>document.querySelector(s);location.hash='#bugun';
+          const ses=(d,name,grp,sets)=>({type:'salon',date:d,t:'10:00',ex:[{name,grp,sets:sets.map(([kg,r])=>({kg:String(kg),r:String(r),rir:''}))}]});
+          S.program=null;S.profile.pauses=[];S.profile.backSeen=null;S.daily={list:[]};S.weights={list:[]};S.sessions={};S.profile.rehab=null;S.profile.life={};
+          S.habits={start:D(-40),list:[{id:'su',name:'Su',color:'#3a9bd1',slots:['']},{id:'dis',name:'Diş',color:'#2f6db0',slots:['Sabah','Akşam']},{id:'uyku',name:"23:30'dan önce yat",color:'#5b3a8c',slots:['']}]};S.hlog={[D(-12)]:{su:[0]}};a.renderAll();
+          o.kart=[a.backGap().n,$('#t-back').textContent.includes('Tekrar hoş geldin'),document.querySelectorAll('#t-hab [data-hc]').length];
+          $('#hu-y').click();await W(40);$('#t-hab [data-hc="su"]').click();await W(40);o.isaret=[S.hlog[D(-1)].uyku,S.hlog[T].su,!!$('#hu-y')];
+          delete S.hlog[D(-1)];S.hlog[T]={};a.renderAll();$('#t-back [data-bk="ara"]').click();await W(40);const h=S.habits.list[0];o.ara=[!!a.backGap(),a.due(h,D(-5)),a.due(h,D(-12)),a.due(h,T)];
+          S.profile.pauses=[];S.profile.life={bakim:[{id:'b1',ad:'Bitki',t:'per',br:'gun',ay:3,son:D(-9)}]};a.renderAll();o.is=$('#t-life').textContent.includes('sırası geldi');$('#t-life [data-bq]').click();await W(40);o.is2=S.profile.life.bakim[0].son===T;$('#bq-u').click();await W(40);o.is3=S.profile.life.bakim[0].son===D(-9);
+          const SQ={name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',range:'6–10',sets:3};const ar=n=>{S.sessions={s1:ses(D(-n),SQ.name,'Uyluk ön',[[80,8],[80,8],[80,8]])};const g=a.suggestSets(SQ);return g.why+g.sets.length+'x'+g.sets[0].kg};o.uzun=[ar(17),ar(30),ar(66)];
+          S.sessions={s0:ses(D(-66),SQ.name,'Uyluk ön',[[80,8],[80,8]]),s1:ses(D(-2),SQ.name,'Uyluk ön',[[62.5,8],[62.5,8]])};o.donus=a.suggestSets(SQ).sets[0].kg;
+          const P=a.makeProgram('tenis',[0,1,2,3,4,5,6].slice(0,3),[],0,'a',[],{});const f=P.week.find(d=>d.items.some(i=>i.ex)).items;P.week.forEach(d=>d.items=f);S.program=P;S.sessions={};const bac=()=>a.todayPlan().items.flatMap(i=>i.ex||[]).filter(e=>/^(Uyluk|Hamstring|Kalça|Adduktor|Bacak)/.test(e.grp)).length;o.tur=[bac()>0];
+          S.profile.turn={a:D(1),n:2};o.tur.push(a.tourOn(T),bac(),Math.max(...a.todayPlan().items.flatMap(i=>i.ex||[]).map(e=>e.sets)));S.profile.turn={a:D(-1),n:2};o.tur.push(a.tourOn(T),a.todayPlan().items[0].label);S.profile.turn={a:D(-5),n:2};o.tur.push(a.tourOn(T));S.profile.turn=null;
+          a.renderAll();o.sure=/yaklaşık \\d+ dk/.test($('#t-plan').textContent);o.ilk=[!!$('#t-plan [data-q="same"]'),!!$('#t-plan [data-q="start"]')];
+          try{localStorage.removeItem('ad-gympref')}catch(e){}$('#t-plan [data-q="start"]').click();await W(80);const G=()=>$('#gym');o.gym=!G().classList.contains('hidden');const n0=a.draft().ex[0].name;$('#g-lt').click();await W(40);o.sonra=a.draft().ex[a.draft().ex.length-1].name===n0&&a.draft().ex[0].name!==n0;
+          const L=a.draft().ex.length*4+5;for(let i=0;i<L&&!$('#g-now');i++){$('#g-skip').click()}o.bitti=G().textContent.includes('Yapılmayan');$('#g-now').click();o.simdi=!!$('#g-ok');$('#g-x').click();await W(30);
+          const s=a.draft().ex[0].sets[0];s.kg='60';s.r='8';const k=a.draft().ex[0].sets.length;document.querySelector('#t-active [data-rms="0"]').click();await W(20);const k1=a.draft().ex[0].sets.length;$('#d-un').click();await W(20);o.geri=[k-k1,a.draft().ex[0].sets.length===k,a.draft().ex[0].sets[0].r];
+          $('#d-cancel').click();await W(20);const y=$('#m-y');if(y&&!$('#modal').classList.contains('hidden'))y.click();return o}""")
+        print('v173:', z)
+        assert z == {'kart': [11, True, 3], 'isaret': [[0], [0], False], 'ara': [False, False, True, True], 'is': True, 'is2': True, 'is3': True, 'uzun': ['ara2x80', 'ara2x70', 'ara2x62.5'], 'donus': '62.5', 'tur': [True, 'pre', 0, 2, 'in', 'Turnuva günü', None], 'sure': True, 'ilk': [False, True], 'gym': True, 'sonra': True, 'bitti': True, 'simdi': True, 'geri': [1, True, '8']}, z
         await go('bugun')
         await pg.evaluate("void(window.__si=Storage.prototype.setItem,Storage.prototype.setItem=()=>{throw new DOMException('dolu','QuotaExceededError')})")
         await pg.evaluate("window.__ad.quick('kosu')"); await pg.fill('#q-dk', '30'); await pg.click('#q-s'); await pg.wait_for_timeout(200)

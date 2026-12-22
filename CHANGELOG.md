@@ -2,6 +2,12 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-22 — Alışkanlıklar ve günü gelen ev işleri Bugün ekranında tek dokunuşla işaretlenir; "23:30'dan önce yat" ertesi sabah "dün gece" diye sorulur
+- 2026-12-22 — Uygulamayı 5 gün ve üstü açmadıysan "Ara mıydı?" kartı karşılar; ara geriye dönük yazılır. 4 haftadan uzun arada yük %10, 8 haftadan uzun arada %20 düşük önerilir (uygulamanın eşiği)
+- 2026-12-22 — Salon modu: Makine dolu, Sonra yap, Isınma ve Not düğmeleri; bitişte yapılmayan hareketler görünür; geri tuşu listeye döner. İlk seansta doğrudan açılır
+- 2026-12-22 — Turnuva: Program sekmesinden tarihi gir; 2 gün önceden ve turnuva günlerinde bacak ve sert koşu düşer, üst vücut 2 sete iner
+- 2026-12-22 — Programda tahmini seans süresi; günler katlanır, yalnız bugün açık gelir
+- 2026-12-22 — Seans listesinde silinen set ya da hareket "Geri al" ile döner
 - 2026-12-22 — Veri: saat verisi alınırken elle girdiğin kilo ve sabah kontrolü artık silinmez; sabah kontrolü geçmişi 400 günde kesilmez
 - 2026-12-22 — Yedek: bozuk yedek kayıtlarına dokunmadan reddedilir; yüklenen yedek eskisiyle karışmaz; Ayarlar'da "Son yüklemeyi geri al"; okunamayan kayıt varsa uygulama söyler
 - 2026-12-22 — Ağrı: tenis sonrası ya da sabah girilen ağrı o bölgenin yük artışını 3 gün durdurur; aynı seansta birden çok bölge girilir; sabah ağrısı doğru karşılaştırılır; kırmızı bayrak "değerlendirildi" diyene kadar kalır
