@@ -2,6 +2,11 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-22 — "Önerilen gibi yaptım" artık yükü kendi başına artırmaz: tekrar aralığının üstüne gelince, yük artışı için setleri bir kez kendin girmen (ya da kaydı açıp düzenlemen) istenir
+- 2026-12-22 — RIR öneriyi değiştirir: her sette 4 ve üstü RIR kaldıysa yük artar; her set tükenişe gittiyse yük ve tekrar aynı kalır (uygulamanın kuralı)
+- 2026-12-22 — Tekrar aralığının belirgin altında kalırsan öneri yükü %5–20 düşürür (uygulamanın kuralı)
+- 2026-12-22 — Seans sonunda "Zor" dersen, RIR girmiş olsan da bir sonraki seansta yük artmaz
+- 2026-12-22 — Kayıt telefona yazılamazsa kırmızı uyarı çıkar ve düzelene kadar kalır: "Yeniden dene" ve "Şimdi yedekle"; okunamayan kayıt silinmez, ayrı saklanır
 - 2026-12-10 — Salon modunda "Kalan setleri yaptım": hareketin kalan setleri tek dokunuşla; salon modunu kullanıyorsan "Seansı başlat" doğrudan salon modunu açar; dinlenme sayacına ilk basışta "her sette otomatik başlasın mı" diye bir kez sorulur
 - 2026-12-10 — Program'daki haftalık set tablosunda Ön kol artık 0 görünmez: tenis korumadaki bilek hareketleri (wrist curl) ön kola sayılır
 - 2026-12-10 — Kitapla uyum: kondisyon hedefinde sert seans 4 × 4 aralık (temel); güç hedefinde sıçrama dozu 40–60 temas; sağlık hedefinde 150 dakikayı tamamlamayan koşu sayısında uyarı; kitapta karşılığı olmayan yardımcı dozlar "uygulamanın seçimi" diye yazar

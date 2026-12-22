@@ -53,6 +53,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--pn);border-top:
 nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;text-decoration:none;color:var(--mu);font-size:13px;gap:2px}
 nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 nav.tabs a.on{color:var(--ac);font-weight:600}
+#saveerr{position:sticky;top:0;z-index:60;font-size:14px;padding:10px 16px;background:#8f1d12;color:#fff}#saveerr .row{margin-top:8px}#saveerr button{background:#fff;color:#8f1d12;border-color:#fff}
 #banner{font-size:13px;padding:6px 16px;background:var(--sp2);color:var(--sp);text-align:center}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal .card{max-width:420px;width:100%;max-height:88vh;overflow-y:auto}
@@ -61,6 +62,7 @@ nav.tabs a.on{color:var(--ac);font-weight:600}
 </head>
 <body>
 <div id="banner" class="hidden"></div>
+<div id="saveerr" class="hidden" role="alert"><b>Son değişiklik telefona kaydedilemedi.</b> Uygulamayı kapatma: önce yedek al, telefonda yer aç, sonra yeniden dene.<div class="row"><button id="sv-r">Yeniden dene</button><button id="sv-b">Şimdi yedekle</button></div></div>
 
 <!-- BUGÜN -->
 <style>
@@ -377,8 +379,11 @@ let draft=null, db=null, col=null, local=false, loaded=false;
 
 /* ---------- depolama ---------- */
 const LKEY='antrenman-defteri-v1';
-function lsGet(){try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){return null}}
-function lsSet(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
+// okunamayan kayıt silinmez: ayrı anahtara kopyalanır ki sonraki kayıt üstüne yazmasın
+function lsGet(){let raw=null;try{raw=localStorage.getItem(LKEY);return JSON.parse(raw||'null')}catch(e){try{if(raw)localStorage.setItem(LKEY+'-bozuk',raw)}catch(_){}return null}}
+function lsSet(){let ok=true;try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){ok=false}saveWarn(!ok);return ok}
+// yazma başarısızsa uyarı, kayıt tutana kadar ekranda kalır
+function saveWarn(on){const b=$('#saveerr');if(b)b.classList.toggle('hidden',!on)}
 const wq={};
 async function save(id,obj){
   if(!col){lsSet();return}
@@ -386,6 +391,7 @@ async function save(id,obj){
   const p=prev.then(()=>col.doc(id).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{toast('Kaydedilemedi: '+(e&&e.code||'hata'))});
   wq[id]=p;return p;
 }
+$('#sv-r').onclick=()=>{if(lsSet())toast('Kaydedildi.')};$('#sv-b').onclick=()=>backup();
 async function del(id){if(!col){lsSet();return}try{await col.doc(id).delete()}catch(e){toast('Silinemedi')}}
 function apply(docs){
   const ses={};
@@ -923,6 +929,10 @@ function hint(ex){
   else if(g.why==='top'&&g.bw)h+=`<br><span class="tag ac">Aralığın üstündesin: zor çeşide geç ya da ağırlık ekle</span> <span class="ev">çift ilerleme, M-B</span>`;
   else if(g.why==='top'){h+=`<br><span class="tag ac">Yükü artır: +${fmt(g.inc)} kg</span> <span class="ev">çift ilerleme, M-B${g.inc===1?'; küçük yükte 1 kg uygulamanın seçimi':''}</span>`}
   else if(g.why==='kolay')h+=`<br><span class="tag ac">Geçen sefer Kolay → +${fmt(g.inc)} kg</span> <span class="ev">uygulamanın kuralı</span>`;
+  else if(g.why==='rirk')h+=`<br><span class="tag ac">Geçen sefer çok tekrar payı kaldı → +${fmt(g.inc)} kg</span> <span class="ev">uygulamanın kuralı</span>`;
+  else if(g.why==='rir0')h+=`<br><span class="tag">Geçen sefer her set tükenişe gitti → aynı yük ve tekrar, 1–3 RIR bırak</span> <span class="ev">uygulamanın kuralı</span>`;
+  else if(g.why==='dus')h+=`<br><span class="tag ac">Aralığın altında kaldın → ${fmt(g.to)} kg'a in</span> <span class="ev">uygulamanın kuralı</span>`;
+  else if(g.why==='dogrula')h+=`<br><span class="tag">Aralığın üstündesin: yük artışı için setleri bu kez kendin gir</span> <span class="ev">uygulamanın kuralı</span>`;
   else if(g.why==='agri')h+=`<br><span class="tag">Geçen seans ağrı kuralı aşıldı → aynı yük</span> <span class="ev">M-A (Ağaç B)</span>`;
   else if(g.why==='ara')h+=`<br><span class="tag">Aradan dönüş → aynı yük, 1 set az, 2–3 RIR</span> <span class="ev">M-D (B12)</span>`;
   else if(g.rep)h+=`<br><span class="tag">Aynı yük, 1 tekrar fazla dene</span> <span class="ev">çift ilerleme, M-B</span>`;
@@ -975,19 +985,29 @@ function suggestSets(x){const L=lastFor(x.name);if(!L)return null;const XS=typeo
   if(lightNow()&&!x.prot){const n=typeof x.sets==='number'?Math.max(1,Math.round(x.sets/2)):Math.max(1,XS||1);return{up:false,why:'hafif',inc:0,sets:Array.from({length:n},(_,i)=>{const z=L.e.sets[i]||L.e.sets[L.e.sets.length-1];return{kg:z.kg,r:z.r,rir:z.rir}})}}
   const RM=retMode();if(RM){const n=Math.max(1,(XS||L.e.sets.length)-1);return{up:false,why:'ara',inc:0,ret:RM,sets:Array.from({length:n},(_,i)=>{const z=L.e.sets[i]||L.e.sets[L.e.sets.length-1];return{kg:z.kg,r:z.r,rir:z.rir}})}}
   const reached=L.e.sets.length&&hi&&L.e.sets.every(s=>num(s.r)>=hi);const noRir=L.e.sets.every(s=>s.rir===''||s.rir==null);const inRange=lo&&L.e.sets.every(s=>num(s.r)>=lo);
+  // RIR ve aralık altı (uygulamanın kuralı): kayıt gerçekten girildiyse geçerli; tek dokunuş kaydı kanıt sayılmaz
+  const rirs=L.e.sets.map(s=>num(s.rir)),allRir=rirs.length>0&&rirs.every(v=>v!=null),real=!L.oneTap;const G0=(S.program||{}).goal;const farOk=(G0==='guc'||G0==='tenis')&&hi<=5;
+  const topKg=Math.max(0,...L.e.sets.map(s=>num(s.kg)||0)),bestR=Math.max(0,...L.e.sets.map(s=>num(s.r)||0));
+  const rirEasy=real&&allRir&&inRange&&topKg&&!x.prot&&!farOk&&Math.min(...rirs)>=(G0==='denge'?5:4);
+  const rirFail=real&&allRir&&!reached&&inRange&&hi<15&&rirs.every(v=>v<=0);
+  const under=real&&topKg&&lo&&bestR>0&&bestR<lo-1;
   // seans sonu hissi (uygulamanın kuralı; kitap: setler 1–3 RIR'de biter): RIR girilmediyse Kolay bir basamak artırır, Zor artışı durdurur
-  const why=L.pain?'agri':reached?(L.feel==='z'&&noRir?'zor':'top'):(L.feel==='k'&&noRir&&!L.oneTap&&!L.pain&&inRange&&L.e.sets.length>1&&num(L.e.sets[0].kg)?'kolay':'');const all=why==='top'||why==='kolay';const top=Math.max(0,...L.e.sets.map(s=>num(s.kg)||0));const inc=LOWER.includes(x.grp)?(top>=60?5:2.5):(top<=12?1:2.5); // Ek F: alt vücut 2,5–5, üst 1–2,5 kg; küçük dambılda 1 kg (uygulamanın seçimi)
+  const why=L.pain?'agri':under?'dus':reached?(L.oneTap&&topKg?'dogrula':L.feel==='z'?'zor':'top'):rirEasy?'rirk':rirFail?'rir0':(L.feel==='k'&&noRir&&!L.oneTap&&!L.pain&&inRange&&L.e.sets.length>1&&num(L.e.sets[0].kg)?'kolay':'');const all=why==='top'||why==='kolay'||why==='rirk';const top=Math.max(0,...L.e.sets.map(s=>num(s.kg)||0));const inc=LOWER.includes(x.grp)?(top>=60?5:2.5):(top<=12?1:2.5); // Ek F: alt vücut 2,5–5, üst 1–2,5 kg; küçük dambılda 1 kg (uygulamanın seçimi)
   const bw=!top;
+  // aralığın belirgin altında kalındıysa yük düşer: en iyi setten, alt sınır + 2 tekrar payıyla; en az %5, en çok %20
+  if(why==='dus'){const st=top<=12?1:2.5;const est=Math.max(...L.e.sets.map(s=>(num(s.kg)||0)*(1+((num(s.r)||0)+(num(s.rir)||0))/30)))/(1+(lo+2)/30);const nk=Math.max(st,Math.min(top-st,Math.floor(Math.min(top*.95,Math.max(top*.8,est))/st+1e-9)*st));
+    if(nk<top)return{up:false,down:true,bw:false,why,inc:0,to:nk,sets:Array.from({length:Math.max(1,XS||L.e.sets.length)},()=>({kg:String(nk),r:String(lo),rir:''}))}}
   const n=Math.max(1,XS||L.e.sets.length);const src=Array.from({length:n},(_,i)=>L.e.sets[i]||L.e.sets[L.e.sets.length-1]);
-  return{up:!!all&&!bw,bw,why,inc,sets:src.map(s=>all?(num(s.kg)?{kg:String(num(s.kg)+inc),r:String(why==='kolay'?s.r:(lo||s.r)),rir:s.rir}:{kg:s.kg,r:String(bw&&why==='top'?(num(s.r)||0):(num(s.r)||0)+1),rir:s.rir}):{kg:s.kg,r:!why&&hi&&num(s.r)&&num(s.r)<hi&&!L.pain?String(num(s.r)+1):s.r,rir:s.rir}),rep:!why&&hi&&L.e.sets.some(z=>num(z.r)&&num(z.r)<hi)}}
-function sugText(x){const g=suggestSets(x);if(!g)return'';const s=g.sets[0];return` · ${g.up?'↑ ':''}${fmt(num(s.kg))} kg × ${s.r||'–'}`}
+  return{up:!!all&&!bw,bw,why,inc,sets:src.map(s=>all?(num(s.kg)?{kg:String(num(s.kg)+inc),r:String(why==='kolay'||why==='rirk'?s.r:(lo||s.r)),rir:why==='rirk'?'':s.rir}:{kg:s.kg,r:String(bw&&why==='top'?(num(s.r)||0):(num(s.r)||0)+1),rir:s.rir}):{kg:s.kg,r:!why&&hi&&num(s.r)&&num(s.r)<hi&&!L.pain?String(num(s.r)+1):s.r,rir:s.rir}),rep:!why&&hi&&L.e.sets.some(z=>num(z.r)&&num(z.r)<hi)}}
+function sugText(x){const g=suggestSets(x);if(!g)return'';const s=g.sets[0];return` · ${g.up?'↑ ':g.down?'↓ ':''}${fmt(num(s.kg))} kg × ${s.r||'–'}`}
 async function sameAsLast(){
   const p=todayPlan();const g=p&&(p.items||[]).find(i=>i.ex);if(!g)return;
   const skip=g.ex.filter(x=>(x.rehab||x.prot)&&!lastFor(x.name));const ex=g.ex.filter(x=>!skip.includes(x)).map(x=>{const sg=suggestSets(x);return sg?{name:x.name,grp:x.grp,range:x.range,rest:x.rest,...(x.rehab?{rehab:1}:{}),...(x.prot?{prot:1}:{}),sets:sg.sets}:null});
   if(ex.some(e=>!e)){toast('Bazı hareketlerin önceki kaydı yok; seansı başlatıp değerleri gir.');startDraft();return}
   const ups=g.ex.filter(x=>(suggestSets(x)||{}).up).length;
+  const chk=g.ex.filter(x=>(suggestSets(x)||{}).why==='dogrula').length;
   const id=nid();const s={type:'salon',date:today(),t:new Date().toTimeString().slice(0,5),title:g.label,ex,oneTap:1,...(lightNow()?{light:1}:{})};S.sessions[id]=s;renderAll();
-  toast((ups?`Kaydedildi. ${ups} harekette yük artırılmış öneriyle (alt vücutta 2,5–5, üstte 1–2,5 kg).`:'Önerilen değerlerle kaydedildi.')+(skip.length?` Önceki kaydı olmayan ${skip.length} koruma/rehab hareketi kayda girmedi.`:''));await save(id,s);
+  toast((ups?`Kaydedildi. ${ups} harekette yük artırılmış öneriyle (alt vücutta 2,5–5, üstte 1–2,5 kg).`:'Önerilen değerlerle kaydedildi.')+(chk?` ${chk} harekette yükün artması için setleri bir kez kendin gir.`:'')+(skip.length?` Önceki kaydı olmayan ${skip.length} koruma/rehab hareketi kayda girmedi.`:''));await save(id,s);
 }
 
 /* zaman yokken: ana (çok eklemli) hareketlerde 2 zor set, önerilen yükle; koruma dozu (B14, M-B) */
@@ -1049,7 +1069,7 @@ $('#t-active').addEventListener('click',async e=>{
     {const emp=draft.ex.filter(x=>!x.sets.some(s=>num(s.r)));if(emp.length&&!t.dataset.ok){modal(`<h3>${emp.length} hareket boş</h3><p class="mu sm">${emp.map(x=>esc(x.name)).join(', ')} için set girilmedi; bunlar kaydedilmez. Öneri değerlerini yazmak için "Öneriyi yaz"ı kullanabilirsin.</p><div class="row"><button class="pri" id="m-y">Yine de kaydet</button><button id="m-n">Geri dön</button></div>`,c=>{c.querySelector('#m-n').onclick=close;c.querySelector('#m-y').onclick=()=>{close();t.dataset.ok=1;t.click();delete t.dataset.ok}});return}}
     draft.ex.forEach(x=>{x.sets=x.sets.filter(s=>num(s.r)).map(s=>({kg:s.kg,r:s.r,rir:s.rir}));delete x.swapFrom});draft.ex=draft.ex.filter(x=>x.sets.length);
     const pr=findPRs(draft);if(pr.length)draft.pr=pr.map(x=>x.name);
-    try{if(!draft.editId&&!draft.past)localStorage.setItem('ad-gympref',draft.viaGym?'1':'0')}catch(_){}delete draft.viaGym;const ed=draft.editId;const id=ed||(nid());if(!ed||!draft.t)draft.t=new Date().toTimeString().slice(0,5);delete draft.editId;delete draft.past;if(ed){delete draft.pr}S.sessions[id]=draft;const d=draft;draft=null;saveDraft();renderAll();await save(id,d);if(ed)toast('Seans güncellendi.');else sessionEnd(id,pr)}
+    try{if(!draft.editId&&!draft.past)localStorage.setItem('ad-gympref',draft.viaGym?'1':'0')}catch(_){}delete draft.viaGym;const ed=draft.editId;const id=ed||(nid());if(!ed||!draft.t)draft.t=new Date().toTimeString().slice(0,5);delete draft.editId;delete draft.past;if(ed){delete draft.pr;delete draft.oneTap}S.sessions[id]=draft;const d=draft;draft=null;saveDraft();renderAll();await save(id,d);if(ed)toast('Seans güncellendi.');else sessionEnd(id,pr)}
 });
 
 /* ---------- salon modu: tek set, büyük düğmeler ---------- */
@@ -1705,7 +1725,7 @@ function restoreText(txt){txt=String(txt||'').trim().replace(/^```[a-z]*\s*/i,''
   Object.keys(o.S).forEach(k=>{if(o.S[k]==null)delete o.S[k]});['weights','daily'].forEach(k=>{if(o.S[k]&&!Array.isArray(o.S[k].list))o.S[k]={list:[]}});if(o.S.sessions&&typeof o.S.sessions!=='object')delete o.S.sessions;
   modal(`<h3>Yedek yüklensin mi?</h3><p class="mu">${esc(o.date||'')} tarihli yedek, bu cihazdaki tüm kayıtların yerine geçecek.</p><div class="row"><button class="pri" id="m-y">Yükle</button><button id="m-n">Vazgeç</button></div>`,c=>{c.querySelector('#m-n').onclick=()=>{close();checkSetup()};
     c.querySelector('#m-y').onclick=async()=>{S={...S,...o.S};mig(S.program);Object.values(S.sessions||{}).forEach(mig);close();renderAll();
-      if(col){for(const k of['program','daily','weights','profile','habits','hlog'])if(S[k])await save(k,S[k]);for(const [id,s] of Object.entries(S.sessions||{}))await save(id,s)}else lsSet();toast('Yedek yüklendi.')}})}catch(e){toast('Bu dosya bir Antrenman Defteri yedeği değil.');const m=$('#modal-c');if(!$('#modal').classList.contains('hidden'))mErr(m,'Bu bir Antrenman Defteri yedeği değil.')}})()}
+      if(col){for(const k of['program','daily','weights','profile','habits','hlog'])if(S[k])await save(k,S[k]);for(const [id,s] of Object.entries(S.sessions||{}))await save(id,s)}else if(!lsSet())return;toast('Yedek yüklendi.')}})}catch(e){toast('Bu dosya bir Antrenman Defteri yedeği değil.');const m=$('#modal-c');if(!$('#modal').classList.contains('hidden'))mErr(m,'Bu bir Antrenman Defteri yedeği değil.')}})()}
 
 
 

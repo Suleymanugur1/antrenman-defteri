@@ -1,6 +1,7 @@
 """Duman testi: uygulamanın ana akışlarını tarayıcıda çalıştırır; sayfa hatası ya da beklenen öğe yoksa başarısız olur.
-Kullanım: python3 tests/smoke.py [ekran_görüntüsü_klasörü]"""
-import asyncio, os, sys
+Kullanım: [AD_TARIH=2026-12-22] python3 tests/smoke.py [ekran_görüntüsü_klasörü]
+AD_TARIH verilirse uygulama o günde çalışır (sonuç haftanın gününe bağlı olmamalı)"""
+import asyncio, datetime, os, sys
 from playwright.async_api import async_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'www')
@@ -15,6 +16,8 @@ async def run(width):
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await pg.route('**/*fonts.g*', lambda r: r.abort())
+        if os.environ.get('AD_TARIH'):
+            await pg.clock.install(time=datetime.datetime.fromisoformat(os.environ['AD_TARIH'] + 'T10:00:00'))
 
         async def serve(r):
             name = r.request.url.split(BASE)[1].split('#')[0].split('?')[0] or 'index.html'
@@ -158,7 +161,7 @@ async def run(width):
         await pg.click('#b-add'); await pg.click('#b-akt'); await pg.select_option('#a-k','Yüzme'); await pg.fill('#a-dk','40'); await pg.fill('#a-m','1500'); await pg.click('#a-s'); await pg.wait_for_timeout(200)
         ht = await pg.inner_text('#t-hist'); assert 'Yüzme' in ht, (ht, errs, await pg.inner_text('#banner'))
         st = await pg.inner_text('#t-stats'); assert 'Diğer' in st, st
-        await pg.click('#b-add'); await pg.click('#b-tenis'); await pg.click('#q-s'); await pg.wait_for_timeout(150)
+        await pg.click('#b-add'); await pg.click('#b-tenis'); await pg.fill('#q-dk', ''); await pg.click('#q-s'); await pg.wait_for_timeout(150)  # planlı günde süre dolu gelir
         assert await pg.locator('#modal-c .merr').count() == 1, 'boş tenis formu kaydedildi'
         await pg.select_option('#q-k', 'Maç'); await pg.fill('#q-dk', '60'); await pg.click('#q-s'); await pg.wait_for_timeout(200)
         assert await pg.locator('#modal.hidden').count() == 1
@@ -261,7 +264,7 @@ async def run(width):
         rm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=S.sessions;const d=a.addDays(a.ymd(new Date()),-20);S.sessions={s_old:{type:'salon',date:d,t:'10:00',ex:[{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'100',r:'10',rir:''},{kg:'100',r:'10',rir:''},{kg:'100',r:'10',rir:''}]}]}};const r=a.retMode();const g=a.suggestSets({name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',range:'6–10',sets:3});S.sessions=keep;return [r,g.up,g.why,g.sets.length,g.sets[0].kg]}""")
         print('dönüş:', rm); assert rm[0]['gap'] == 20 and rm[0]['len'] == 7 and rm[1] is False and rm[2] == 'ara' and rm[3] == 2 and rm[4] == '100', rm
         # ekipmansız seans ve blok sonu hedef değiştirme
-        hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;S.program=a.makeProgram('kas',[0,1,2,3,4,5,6],[],0,'a',['guc'],{});a.homeSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
+        hm = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const old=S.program;S.program=a.makeProgram('kas',[0,2,4],[],0,'a',['guc'],{});const fa=S.program.week[0].items;S.program.week.forEach(d=>d.items=fa);a.homeSession();const d=a.draft();const r=d?d.ex.map(e=>e.name):[];S.program=old;return r}""")
         print('evde:', hm); assert len(hm) >= 3 and not any(n.startswith(('Squat (', 'Leg press', 'Bench', 'Lat pulldown', 'Seated', 'Lying', 'Romanian')) for n in hm), hm
         await pg.evaluate("(()=>{const a=window.__ad,S=a.S();S.program={...S.program,goal:'kas',extra:['guc'],blockStart:'2026-01-01',blockLen:6};a.renderAll()})()")
         await go('bugun'); await pg.click('[data-swap="guc"]'); await pg.click('#m-y'); await pg.wait_for_timeout(200)
@@ -443,7 +446,7 @@ async def run(width):
           S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:'Full can (scaption)',grp:'Omuz',sets:[{kg:'4',r:'15',rir:'2'},{kg:'4',r:'15',rir:'2'}]},{name:'Copenhagen adduction',grp:'Adduktorlar',sets:[{kg:'',r:'15',rir:''}]},{name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',sets:[{kg:'80',r:'10',rir:'2'},{kg:'80',r:'10',rir:'2'}]}]}};
           r.fc=a.suggestSets({name:'Full can (scaption)',grp:'Omuz',range:'10–15',sets:2}).sets[0].kg;
           const cp=a.suggestSets({name:'Copenhagen adduction',grp:'Adduktorlar',range:'12–15',sets:1});r.cp=[cp.up,cp.sets[0].r,cp.bw];
-          S.program={...S.program,blockStart:a.addDays(t,-40),made:a.addDays(t,-40),blockLen:6};r.light=a.lightNow();
+          const b0=a.addDays(a.ymd(a.weekStart(new Date())),-35);S.program={...S.program,blockStart:b0,made:b0,blockLen:6};r.light=a.lightNow();
           const sq=a.suggestSets({name:'Squat (back, front, goblet, Smith)',grp:'Uyluk ön',range:'6–10',sets:4});r.sq=[sq.why,sq.sets.length,sq.sets[0].kg];
           r.pr=a.findPRs({date:t,ex:[{name:'Full can (scaption)',rehab:1,sets:[{kg:'9',r:'10',rir:''}]}]}).length;
           S.sessions={k1:{type:'kosu',date:a.addDays(t,-5),t:'08:00',dk:45,hiz:12},k2:{type:'kosu',date:a.addDays(t,-3),t:'08:00',dk:40,hiz:10},k3:{type:'kosu',date:a.addDays(t,-1),t:'08:00',dk:40}};r.jump=a.alerts().some(x=>x.k==='runjump');
@@ -497,6 +500,22 @@ async def run(width):
 
         # yatay taşma denetimi
         over = await pg.evaluate('document.documentElement.scrollWidth > window.innerWidth + 1')
+        # 2026-12-22: tek dokunuş yükü kendi başına artırmaz, RIR ve aralık altı öneriyi değiştirir, yazma hatası görünür
+        on = await pg.evaluate("""()=>{const a=window.__ad,S=a.S();const keep=[S.sessions,S.program];const d=a.addDays(a.ymd(new Date()),-2);S.program=null;
+          const x={name:'Leg extension',grp:'Uyluk ön',range:'6–10',sets:3};const run=(kg,r,rir,o={},y={})=>{S.sessions={s1:{type:'salon',date:d,t:'10:00',ex:[{name:x.name,grp:x.grp,sets:[1,2,3].map(()=>({kg,r,rir}))}],...o}};const g=a.suggestSets({...x,...y});return g.why+' '+g.sets[0].kg+'x'+g.sets[0].r};
+          const R={kolay:run('80','8','5'),orta:run('80','8','2'),tuk:run('80','8','0'),dus:run('80','3','0'),birAlt:run('80','5','1'),ust:run('80','10','1'),zor:run('80','10','0',{feel:'z'}),tek:run('80','10','',{oneTap:1}),tekAra:run('80','8','5',{oneTap:1}),kucuk:run('4','3','0'),vucut:run('','3','0')};
+          let c=[1,2,3].map(()=>({kg:'60',r:'8',rir:''}));for(let i=0;i<30;i++){S.sessions={s1:{type:'salon',date:d,t:'10:00',oneTap:1,ex:[{name:x.name,grp:x.grp,sets:c}]}};c=a.suggestSets(x).sets}R.otuz=c[0].kg+'x'+c[0].r;
+          [S.sessions,S.program]=keep;return R}""")
+        print('öneri:', on)
+        assert on == {'kolay': 'rirk 85x8', 'orta': ' 80x9', 'tuk': 'rir0 80x8', 'dus': 'dus 67.5x6', 'birAlt': ' 80x6', 'ust': 'top 85x6', 'zor': 'zor 80x10', 'tek': 'dogrula 80x10', 'tekAra': ' 80x9', 'kucuk': 'dus 3x6', 'vucut': ' x4', 'otuz': '60x10'}, on
+        await pg.evaluate("void(window.__si=Storage.prototype.setItem,Storage.prototype.setItem=()=>{throw new DOMException('dolu','QuotaExceededError')})")
+        await pg.evaluate("window.__ad.quick('kosu')"); await pg.fill('#q-dk', '30'); await pg.click('#q-s'); await pg.wait_for_timeout(200)
+        assert await pg.locator('#saveerr:not(.hidden)').count() == 1, 'yazma hatası gösterilmedi'
+        await shot('99-yazma-hatasi')
+        await pg.evaluate("void(Storage.prototype.setItem=window.__si)"); await pg.evaluate("document.querySelector('#sv-r').click()")
+        assert await pg.locator('#saveerr.hidden').count() == 1, 'yeniden deneme uyarıyı kapatmadı'
+        n = await pg.evaluate("[Object.keys(JSON.parse(localStorage.getItem('antrenman-defteri-v1')).sessions).length,Object.keys(window.__ad.S().sessions).length]")
+        assert n[0] == n[1], n
         assert not over, f'{width}px genişlikte yatay taşma var'
 
         await b.close()
