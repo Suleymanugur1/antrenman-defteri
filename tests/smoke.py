@@ -342,7 +342,8 @@ async def run(width):
         assert 'Odak bitti' in await pg.inner_text('#modal-c'); await pg.click('#modal-c [data-fw]'); await pg.wait_for_timeout(150)
         await go('bugun'); lt = await pg.inner_text('#t-life'); assert 'Randevu yarın' in lt and 'Annem' in lt, lt
         # kaydedilmiş seansı aç, düzenle; geçmiş güne salon
-        await pg.click('#t-hist [data-sv]'); await pg.wait_for_timeout(100)
+        await pg.locator('#t-hist [data-sv]', has_text='egzersiz').first.click();  # salon seansı; ilk satır deneme dakika değiştirirse başka seans olur
+        await pg.wait_for_timeout(100)
         if await pg.locator('#sv-e').count():
             await pg.click('#sv-e'); await pg.wait_for_timeout(200)
             if await pg.locator('#modal:not(.hidden) #m-k').count(): await pg.click('#m-y'); await pg.wait_for_timeout(200)
