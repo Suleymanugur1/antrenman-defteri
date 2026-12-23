@@ -630,5 +630,9 @@ async def main():
     f = await oneriler.check()
     assert not f, 'öneri tablosu: ' + ' | '.join(f)
     print('ÖNERİ TESTİ GEÇTİ')
+    import duzeltmeler
+    bad, n = await duzeltmeler.check()
+    assert not bad, 'düzeltmeler: ' + ' | '.join(bad)
+    print(f'DÜZELTME TESTİ GEÇTİ ({n})')
 
 asyncio.run(main())

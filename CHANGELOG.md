@@ -2,6 +2,12 @@
 
 Yeni satırlar en üste. İlk 6 satır uygulamadaki "Yenilikler" penceresinde görünür.
 
+- 2026-12-23 — Saat verisi: sabah kontrolünü kaydetmek saatten gelen adım, uyku ve nabzı artık eski değere döndürmez; aynı seans iki uygulamadan (Garmin ve Strava) gelirse bir kez alınır; günün ilk tartısı alınır ve sildiğin tartı geri gelmez
+- 2026-12-23 — Kilo: hedefine ulaşınca uygulama korumaya geçer, artık "kayıp hedefin altında" demez
+- 2026-12-23 — Kırmızı bayrak: hangi belirtide 112, acil ya da aynı gün değerlendirme gerektiği yazar; eyer bölgesinde uyuşma ve idrar değişikliği eklendi
+- 2026-12-23 — Yük önerisi: planlanan setlerin hepsi yapılmadan yük artmaz. Uzun koşunun hazır süresi son 30 günün en uzununu en çok %10 aşar
+- 2026-12-23 — Test sonuçları listelenir, düzeltilir ve silinir; olmayacak değer ve ileri tarih kabul edilmez. Eski kayıtların hepsi açılır; takvimde güne dokununca o günün seansları görünür
+- 2026-12-23 — Rehber'de arama I/ı/i ayırmaz (incline bulunur); yazarken not ve kilo kaybolmaz; yürüyüş tek başına Spor alışkanlığını işaretlemez
 - 2026-12-22 — Saat verisi: telefon ve saat aynı günü yazdıysa saatteki adım alınır; koşu hızı iki kaynaktan gelince ikiye katlanmaz; uykudan uyanık geçen süre düşülür ve çift kayıt bir kez sayılır
 - 2026-12-22 — Kilo hızı son 28 günün eğiminden hesaplanır (eskisi hızı olduğundan düşük gösteriyordu); haftalık sette koruma hareketleri plandaki gibi sayılmaz; 7 günlük protein tam 7 gün
 - 2026-12-22 — Adım: Bugün ekranında bugünkü ve dünkü sayı ayrı yazılır; eski günlerin adımı yarım toplamla ezilmez. Profil → Ayarlar → "Şimdi al" son 30 günü düzeltir
